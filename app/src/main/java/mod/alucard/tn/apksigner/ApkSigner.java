@@ -10,9 +10,12 @@ import com.android.apksig.KeyConfig;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.security.Key;
 import java.security.KeyFactory;
 import java.security.KeyStore;
 import java.security.PrivateKey;
@@ -29,13 +32,15 @@ import mod.jbk.build.BuiltInLibraries;
 
 public class ApkSigner {
 
-    private static final File EXTRACTED_TESTKEY_FILES_DIRECTORY = new File(BuiltInLibraries.EXTRACTED_COMPILE_ASSETS_PATH, "testkey");
+    private static final File EXTRACTED_TESTKEY_FILES_DIRECTORY =
+            new File(BuiltInLibraries.EXTRACTED_COMPILE_ASSETS_PATH, "testkey");
 
-    public void signWithTestKey(@NonNull String inputPath, @NonNull String outputPath, @Nullable LogCallback callback) {
+    public void signWithTestKey(@NonNull String inputPath, @NonNull String outputPath,
+                                @Nullable LogCallback callback) {
         LogCallback.errorCount.set(0);
         try (LogWriter logger = new LogWriter(callback)) {
-            long savedTimeMillis = System.currentTimeMillis();
-            logger.write("Signing APK with testkey using direct ApkSigner API...");
+            long startMs = System.currentTimeMillis();
+            logger.write("Signing APK with testkey using direct ApkSigner API...\n");
 
             File keyFile = new File(EXTRACTED_TESTKEY_FILES_DIRECTORY, "testkey.pk8");
             File certFile = new File(EXTRACTED_TESTKEY_FILES_DIRECTORY, "testkey.x509.pem");
@@ -43,24 +48,16 @@ public class ApkSigner {
             PrivateKey privateKey = readPrivateKey(keyFile);
             X509Certificate certificate = readCertificate(certFile);
 
-            KeyConfig keyConfig = new KeyConfig.Jca(privateKey);
-            SignerConfig signerConfig = new SignerConfig.Builder(
-                    "CERT", keyConfig, Collections.singletonList(certificate)
-            ).build();
+            signInternal(
+                    inputPath,
+                    outputPath,
+                    "CERT",
+                    privateKey,
+                    Collections.singletonList(certificate),
+                    logger
+            );
 
-            com.android.apksig.ApkSigner signer = new com.android.apksig.ApkSigner.Builder(
-                    Collections.singletonList(signerConfig)
-            )
-                    .setInputApk(new File(inputPath))
-                    .setOutputApk(new File(outputPath))
-                    .setV1SigningEnabled(true)
-                    .setV2SigningEnabled(true)
-                    .setV3SigningEnabled(true)
-                    .build();
-
-            signer.sign();
-
-            logger.write("Signing APK took " + (System.currentTimeMillis() - savedTimeMillis) + " ms");
+            logger.write("Signing APK took " + (System.currentTimeMillis() - startMs) + " ms\n");
         } catch (Exception e) {
             LogCallback.errorCount.incrementAndGet();
             if (callback != null) {
@@ -71,18 +68,24 @@ public class ApkSigner {
 
     public void signWithKeyStore(@NonNull String inputFilePath, @NonNull String outputFilePath,
                                  @NonNull String keyStorePath, @NonNull String keyStorePassword,
-                                 @NonNull String keyStoreKeyAlias, @NonNull String keyPassword, @Nullable LogCallback callback) {
+                                 @NonNull String keyStoreKeyAlias, @NonNull String keyPassword,
+                                 @Nullable LogCallback callback) {
         LogCallback.errorCount.set(0);
         try (LogWriter logger = new LogWriter(callback)) {
-            long savedTimeMillis = System.currentTimeMillis();
-            logger.write("Signing APK with Keystore using direct ApkSigner API...");
+            long startMs = System.currentTimeMillis();
+            logger.write("Signing APK with Keystore using direct ApkSigner API...\n");
 
-            KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
-            try (InputStream is = new FileInputStream(keyStorePath)) {
-                keyStore.load(is, keyStorePassword.toCharArray());
+            char[] storePass = keyStorePassword.toCharArray();
+            char[] keyPass = keyPassword.toCharArray();
+
+            KeyStore keyStore = loadKeyStoreWithFallback(new File(keyStorePath), storePass);
+
+            Key key = keyStore.getKey(keyStoreKeyAlias, keyPass);
+            if (!(key instanceof PrivateKey)) {
+                throw new IllegalStateException("Key for alias '" + keyStoreKeyAlias + "' is not a PrivateKey");
             }
+            PrivateKey privateKey = (PrivateKey) key;
 
-            PrivateKey privateKey = (PrivateKey) keyStore.getKey(keyStoreKeyAlias, keyPassword.toCharArray());
             Certificate[] certChain = keyStore.getCertificateChain(keyStoreKeyAlias);
             List<X509Certificate> certificates = new ArrayList<>();
             if (certChain != null) {
@@ -92,31 +95,79 @@ public class ApkSigner {
                     }
                 }
             }
+            if (certificates.isEmpty()) {
+                throw new IllegalStateException("Certificate chain is empty for alias '" + keyStoreKeyAlias + "'");
+            }
 
-            KeyConfig keyConfig = new KeyConfig.Jca(privateKey);
-            SignerConfig signerConfig = new SignerConfig.Builder(
-                    keyStoreKeyAlias, keyConfig, certificates
-            ).build();
+            signInternal(
+                    inputFilePath,
+                    outputFilePath,
+                    keyStoreKeyAlias,
+                    privateKey,
+                    certificates,
+                    logger
+            );
 
-            com.android.apksig.ApkSigner signer = new com.android.apksig.ApkSigner.Builder(
-                    Collections.singletonList(signerConfig)
-            )
-                    .setInputApk(new File(inputFilePath))
-                    .setOutputApk(new File(outputFilePath))
-                    .setV1SigningEnabled(true)
-                    .setV2SigningEnabled(true)
-                    .setV3SigningEnabled(true)
-                    .build();
-
-            signer.sign();
-
-            logger.write("Signing APK took " + (System.currentTimeMillis() - savedTimeMillis) + " ms");
+            logger.write("Signing APK took " + (System.currentTimeMillis() - startMs) + " ms\n");
         } catch (Exception e) {
             LogCallback.errorCount.incrementAndGet();
             if (callback != null) {
                 callback.onNewLineLogged("Failed to sign APK with Keystore: " + Log.getStackTraceString(e));
             }
         }
+    }
+
+    private void signInternal(String inputPath, String outputPath, String signerName,
+                              PrivateKey privateKey, List<X509Certificate> certificates,
+                              LogWriter logger) throws Exception {
+        File inputFile = new File(inputPath);
+        File outputFile = new File(outputPath);
+
+        if (!inputFile.exists()) {
+            throw new IllegalArgumentException("Input APK does not exist: " + inputPath);
+        }
+        File parentDir = outputFile.getParentFile();
+        if (parentDir != null && !parentDir.exists() && !parentDir.mkdirs()) {
+            logger.write("Warning: could not create output directory " + parentDir.getAbsolutePath() + "\n");
+        }
+        if (outputFile.exists() && !outputFile.delete()) {
+            logger.write("Warning: could not delete existing output APK before signing\n");
+        }
+
+        KeyConfig keyConfig = new KeyConfig.Jca(privateKey);
+        SignerConfig signerConfig = new SignerConfig.Builder(
+                signerName, keyConfig, certificates
+        ).build();
+
+        com.android.apksig.ApkSigner signer = new com.android.apksig.ApkSigner.Builder(
+                Collections.singletonList(signerConfig)
+        )
+                .setInputApk(inputFile)
+                .setOutputApk(outputFile)
+                .setV1SigningEnabled(true)
+                .setV2SigningEnabled(true)
+                .setV3SigningEnabled(true)
+                .build();
+
+        signer.sign();
+    }
+
+    private KeyStore loadKeyStoreWithFallback(File keyStoreFile, char[] password) throws Exception {
+        String[] types = new String[]{KeyStore.getDefaultType(), "JKS", "PKCS12"};
+        Exception lastError = null;
+
+        for (String type : types) {
+            try {
+                KeyStore ks = KeyStore.getInstance(type);
+                try (InputStream is = new FileInputStream(keyStoreFile)) {
+                    ks.load(is, password);
+                }
+                return ks;
+            } catch (Exception e) {
+                lastError = e;
+            }
+        }
+        throw lastError != null ? lastError : new IOException("Unable to load keystore");
     }
 
     private PrivateKey readPrivateKey(File keyFile) throws Exception {
@@ -140,7 +191,7 @@ public class ApkSigner {
     private static class LogWriter extends OutputStream {
 
         private final LogCallback mCallback;
-        private String mCache = "";
+        private final StringBuilder mCache = new StringBuilder();
 
         private LogWriter(LogCallback callback) {
             mCallback = callback;
@@ -150,20 +201,34 @@ public class ApkSigner {
         public void write(int b) {
             if (isLoggingDisabled()) return;
 
-            mCache += (char) b;
-
-            if (((char) b) == '\n') {
-                mCallback.onNewLineLogged(mCache);
-                mCache = "";
+            char c = (char) b;
+            mCache.append(c);
+            if (c == '\n') {
+                mCallback.onNewLineLogged(mCache.toString());
+                mCache.setLength(0);
             }
         }
 
         private void write(String s) {
-            if (isLoggingDisabled()) return;
+            if (isLoggingDisabled() || s == null) return;
 
-            for (byte b : s.getBytes()) {
+            byte[] bytes = s.getBytes(StandardCharsets.UTF_8);
+            for (byte b : bytes) {
                 write(b);
             }
+        }
+
+        @Override
+        public void flush() {
+            if (!isLoggingDisabled() && mCache.length() > 0) {
+                mCallback.onNewLineLogged(mCache.toString());
+                mCache.setLength(0);
+            }
+        }
+
+        @Override
+        public void close() {
+            flush();
         }
 
         private boolean isLoggingDisabled() {
