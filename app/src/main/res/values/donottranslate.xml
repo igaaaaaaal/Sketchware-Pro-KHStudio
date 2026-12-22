@@ -1,22 +1,18 @@
 <resources>
-    <string name="app_name" translatable="false">Sketchware Pro</string>
+    <string name="app_name" translatable="false">Sketchware Pro v8.0 KHStudio</string>
     <string name="design_manager_font_description_example_sentence" translatable="false">
-    An example sentence for preview
-    预览 的例句
-    عرض مثالي للتوضيح
-    プレビューの例文
-    Пример предложения для предварительного просмотра
+An example sentence for preview
     </string>
     <string name="firebase_database_url" translatable="false">https://dependable-flag-825.firebaseio.com</string>
-    <string name="link_github_release" translatable="false">https://github.com/Sketchware-Pro/Sketchware-Pro/releases</string>
+    <string name="link_github_release" translatable="false">https://github.com/igaaaaaaaal/Sketchware-Pro-KHStudio/releases</string>
     <string name="link_docs_url" translatable="false">https://docs.sketchware.pro</string>
-    <string name="link_ideas_url" translatable="false">https://discord.gg/4uxhMwCt</string>
-    <string name="link_discord_invite" translatable="false">https://discord.gg/kq39yhT4rX</string>
+    <string name="link_ideas_url" translatable="false">https://discord.gg/4ushNAc</string>
+    <string name="link_discord_invite" translatable="false">https://discord.gg/kq3LynT4rX</string>
     <string name="link_telegram_invite" translatable="false">https://t.me/sketchwarepro</string>
-    <string name="link_about_team" translatable="false">https://sketchware-pro.github.io/Sketchware-Pro/about.json</string>
-    <string name="link_github_commits_url" formatted="false" translatable="false">https://api.github.com/repos/Sketchware-Pro/Sketchware-Pro/commits?per_page=%s&amp;page=%s</string>
-    <string name="link_github_url" translatable="false">https://github.com/Sketchware-Pro/Sketchware-Pro</string>
-    <string name="link_sw_assist" translatable="false">https://play.google.com/store/apps/details?id=com.w3wide.swassist</string>
+    <string name="link_about_team" translatable="false">https://sketchware-pro.github.io/about.json</string>
+    <string name="link_github_commits_url" translatable="false">https://api.github.com/repos/igaaaaaaaal/Sketchware-Pro-KHStudio/commits</string>
+    <string name="link_github_url" translatable="false">https://github.com/igaaaaaaaal/Sketchware-Pro-KHStudio</string>
+    <string name="link_sw_assist" translatable="false">https://play.google.com/store/apps/details?id=com.w3wid.swassist</string>
     <string name="common_word_widget" translatable="false">Widget</string>
     <string name="common_word_contributor" translatable="false">Contributor</string>
     <string name="common_word_swassist" translatable="false">SwAssist</string>
