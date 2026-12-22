@@ -409,14 +409,9 @@ public class ZipSigner
             main.putValue("Created-By", "1.0 (Android SignApk)");
         }
 
-        // BASE64Encoder base64 = new BASE64Encoder();
         MessageDigest md = MessageDigest.getInstance("SHA1");
         byte[] buffer = new byte[512];
         int num;
-
-        // We sort the input entries by name, and add them to the
-        // output manifest in sorted order.  We expect that the output
-        // map will be deterministic.
 
         TreeMap<String, ZioEntry> byName = new TreeMap<String, ZioEntry>();
         byName.putAll( entries);
@@ -461,7 +456,6 @@ public class ZipSigner
         out.write( ("Created-By: 1.0 (Android SignApk)\r\n").getBytes());
 
 
-        // BASE64Encoder base64 = new BASE64Encoder();
         MessageDigest md = MessageDigest.getInstance("SHA1");
         PrintStream print = new PrintStream(
                 new DigestOutputStream(new ByteArrayOutputStream(), md),
@@ -499,9 +493,6 @@ public class ZipSigner
     {
         if (keySet.getSigBlockTemplate() != null) {
 
-            // Can't use default Signature on Android.  Although it generates a signature that can be verified by jarsigner,
-            // the recovery program appears to require a specific algorithm/mode/padding.  So we use the custom ZipSignature instead.
-            // Signature signature = Signature.getInstance("SHA1withRSA");
             ZipSignature signature = new ZipSignature();
             signature.initSign(keySet.getPrivateKey());
             signature.update(signatureFileBytes);
@@ -596,6 +587,43 @@ public class ZipSigner
         signZip( keystoreURL, keystoreType, keystorePw.toCharArray(), certAlias, certPw.toCharArray(), "SHA1withRSA", inputZipFilename, outputZipFilename);
     }
 
+    private KeyStore loadKeyStoreWithFallback(URL keystoreURL, String keystoreType, char[] keystorePw)
+        throws IOException, GeneralSecurityException
+    {
+        List<String> candidateTypes = new ArrayList<String>();
+        if (keystoreType != null && !keystoreType.trim().isEmpty()) {
+            candidateTypes.add(keystoreType);
+        }
+        String defaultType = KeyStore.getDefaultType();
+        if (!candidateTypes.contains(defaultType)) {
+            candidateTypes.add(defaultType);
+        }
+        if (!candidateTypes.contains("JKS")) {
+            candidateTypes.add("JKS");
+        }
+        if (!candidateTypes.contains("PKCS12")) {
+            candidateTypes.add("PKCS12");
+        }
+
+        Exception lastError = null;
+        for (String type : candidateTypes) {
+            try (InputStream keystoreStream = keystoreURL.openStream()) {
+                KeyStore keystore = KeyStore.getInstance(type);
+                keystore.load(keystoreStream, keystorePw);
+                return keystore;
+            } catch (Exception e) {
+                lastError = e;
+            }
+        }
+        if (lastError instanceof IOException) {
+            throw (IOException) lastError;
+        }
+        if (lastError instanceof GeneralSecurityException) {
+            throw (GeneralSecurityException) lastError;
+        }
+        throw new IOException("Unable to load keystore from " + keystoreURL, lastError);
+    }
+
     public void signZip( URL keystoreURL, 
             String keystoreType,
             char[] keystorePw,
@@ -607,32 +635,16 @@ public class ZipSigner
         throws ClassNotFoundException, IllegalAccessException, InstantiationException,
         IOException, GeneralSecurityException
     {
-        InputStream keystoreStream = null;
+        KeyStore keystore = loadKeyStoreWithFallback(keystoreURL, keystoreType, keystorePw);
+        Certificate cert = keystore.getCertificate(certAlias);
+        X509Certificate publicKey = (X509Certificate)cert;
+        Key key = keystore.getKey(certAlias, certPw);
+        PrivateKey privateKey = (PrivateKey)key;
 
+        setKeys( "custom", publicKey, privateKey, signatureAlgorithm, null);
 
-        try {
-            KeyStore keystore = null;
-            if (keystoreType == null) keystoreType = KeyStore.getDefaultType();
-            keystore = KeyStore.getInstance(keystoreType);
-
-            keystoreStream = keystoreURL.openStream();
-            keystore.load(keystoreStream, keystorePw);
-            Certificate cert = keystore.getCertificate(certAlias);
-            X509Certificate publicKey = (X509Certificate)cert;
-            Key key = keystore.getKey(certAlias, certPw);
-            PrivateKey privateKey = (PrivateKey)key;
-            
-            setKeys( "custom", publicKey, privateKey, signatureAlgorithm, null);
-
-            signZip( inputZipFilename, outputZipFilename);
-        }
-        finally {
-            if (keystoreStream != null) keystoreStream.close();
-        }
+        signZip( inputZipFilename, outputZipFilename);
     }
-
-
-    
 
     /** Sign the input with the default test key and certificate.  
      *  Save result to output file.
@@ -643,7 +655,6 @@ public class ZipSigner
         progressHelper.initProgress();        
         signZip( zioEntries, new FileOutputStream(outputZipFilename), outputZipFilename);
     }
-    
 
     /** Sign the file using the given public key cert, private key,
      *  and signature block template.  The signature block template
@@ -664,7 +675,9 @@ public class ZipSigner
         progressHelper.progress( ProgressEvent.PRORITY_IMPORTANT, resourceAdapter.getString(ResourceAdapter.Item.PARSING_CENTRAL_DIRECTORY));
         
         ZipInput input = ZipInput.read( inputZipFilename);
-        signZip( input.getEntries(), new FileOutputStream( outputZipFilename), outputZipFilename);
+        try (FileOutputStream fos = new FileOutputStream( outputZipFilename)) {
+            signZip( input.getEntries(), fos, outputZipFilename);
+        }
     }
     
     /** Sign the 
@@ -693,13 +706,9 @@ public class ZipSigner
             
         }
 
-
-        
         ZipOutput zipOutput = null;
 
         try {
-
-
             zipOutput = new ZipOutput( outputStream);
 
             if (KEY_NONE.equals(keySet.getName())) {
@@ -729,14 +738,12 @@ public class ZipSigner
             long timestamp = keySet.getPublicKey().getNotBefore().getTime() + 3600L * 1000;
             
             // MANIFEST.MF
-            // progress(ProgressEvent.PRORITY_NORMAL, JarFile.MANIFEST_NAME);
             Manifest manifest = addDigestsToManifest(zioEntries);
             if (canceled) return;
             ZioEntry ze = new ZioEntry( JarFile.MANIFEST_NAME);
             ze.setTime(timestamp);
             manifest.write(ze.getOutputStream());
             zipOutput.write(ze);
-
 
             // CERT.SF
             ze = new ZioEntry(CERT_SF_NAME);
@@ -767,7 +774,9 @@ public class ZipSigner
             
         }
         finally {
-            zipOutput.close();
+            if (zipOutput != null) {
+                zipOutput.close();
+            }
             if (canceled) {
                 try {
                     if (outputZipFilename != null) new File( outputZipFilename).delete();
