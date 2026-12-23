@@ -973,4 +973,6 @@ ACTION_VIEW
     <string name="khstudio_apk_analyzer_subtitle">Analyze source, resources &amp; APK size</string>
     <string name="khstudio_build_profiles_title">Build Profiles &amp; Health</string>
     <string name="khstudio_build_profiles_subtitle">Switch presets &amp; run pre-build checks</string>
+    <string name="khstudio_file_explorer_title">File Explorer</string>
+    <string name="khstudio_file_explorer_subtitle">Browse &amp; preview project files</string>
 </resources>
