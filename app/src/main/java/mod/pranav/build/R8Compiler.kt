@@ -10,7 +10,6 @@ import com.android.tools.r8.origin.Origin
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import mod.hey.studios.project.proguard.ProguardHandler
 import java.io.File
-import java.nio.file.Files
 import java.nio.file.Paths
 import java.util.concurrent.Executors
 
@@ -27,15 +26,22 @@ class R8Compiler(
         val outputDir = File(yq.binDirectoryPath, "dex")
         outputDir.deleteRecursively()
         outputDir.mkdirs()
-        val output = outputDir.toPath()
+
+        val mappingFile = File(yq.proguardMappingPath)
+        mappingFile.parentFile?.mkdirs()
+
+        val validInputs = inputs.filter { it.isNotBlank() && File(it).exists() }
+        val validConfigs = configs.filter { it.isNotBlank() && File(it).exists() }
+        val validLibs = libs.filter { it.isNotBlank() && File(it).exists() }
+
         val command = R8Command.builder()
-            .addProgramFiles(inputs.map { Paths.get(it) })
+            .addProgramFiles(validInputs.map { Paths.get(it) })
             .addProguardConfiguration(rules, Origin.unknown())
-            .addProguardConfigurationFiles(configs.map { Paths.get(it) })
-            .setProguardMapOutputPath(Paths.get(yq.proguardMappingPath))
+            .addProguardConfigurationFiles(validConfigs.map { Paths.get(it) })
+            .setProguardMapOutputPath(mappingFile.toPath())
             .setMinApiLevel(minApi)
-            .addLibraryFiles(libs.map { Paths.get(it) })
-            .setOutput(output, OutputMode.DexIndexed)
+            .addLibraryFiles(validLibs.map { Paths.get(it) })
+            .setOutput(outputDir.toPath(), OutputMode.DexIndexed)
             .setMode(CompilationMode.RELEASE)
             .build()
 
@@ -43,45 +49,49 @@ class R8Compiler(
          * By default, R8 uses every CPU core, which heats up phones and multiplies peak memory use.
          * Use a few low priority threads instead, it's slower but much cooler and more stable.
          */
-        val threads = ProguardHandler(yq.sc_id).getR8Threads()
-        fun telemetry(stage: String) {
+        val threads = ProguardHandler(yq.sc_id).getR8Threads().coerceAtLeast(1)
+        fun telemetry(stage: String, elapsedMs: Long = -1L) {
             try {
                 val runtime = Runtime.getRuntime()
                 val usedMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L)
                 val maxMb = runtime.maxMemory() / (1024L * 1024L)
                 val active = Thread.activeCount()
-                println("R8Compiler $stage: activeThreads=$active workerThreads=$threads heapUsed=${usedMb}MB/${maxMb}MB")
+                val timePart = if (elapsedMs >= 0L) " elapsed=${elapsedMs}ms" else ""
+                println("R8Compiler $stage: activeThreads=$active workerThreads=$threads heapUsed=${usedMb}MB/${maxMb}MB$timePart")
                 FirebaseCrashlytics.getInstance().apply {
                     setCustomKey("telemetry_stage", stage)
                     setCustomKey("active_threads", active)
                     setCustomKey("shrinker_worker_threads", threads)
                     setCustomKey("heap_used_mb", usedMb)
                     setCustomKey("heap_max_mb", maxMb)
+                    if (elapsedMs >= 0L) setCustomKey("r8_elapsed_ms", elapsedMs)
                 }
             } catch (_: Throwable) {
             }
         }
+
+        val startMs = System.currentTimeMillis()
         System.gc()
         telemetry("r8_run_start")
         val executor = Executors.newFixedThreadPool(threads) { runnable ->
             Thread {
-                Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT)
+                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
                 runnable.run()
             }
         }
 
         try {
             R8.run(command, executor)
-            telemetry("r8_run_success")
+            telemetry("r8_run_success", System.currentTimeMillis() - startMs)
         } catch (t: Throwable) {
-            telemetry("r8_run_failure")
+            telemetry("r8_run_failure", System.currentTimeMillis() - startMs)
             try {
                 val crashlytics = FirebaseCrashlytics.getInstance()
                 crashlytics.setCustomKey("compiler_phase", "R8.run")
                 crashlytics.setCustomKey("r8_threads", threads)
                 crashlytics.setCustomKey("r8_min_api", minApi)
-                crashlytics.setCustomKey("r8_inputs_count", inputs.size)
-                crashlytics.setCustomKey("r8_libs_count", libs.size)
+                crashlytics.setCustomKey("r8_inputs_count", validInputs.size)
+                crashlytics.setCustomKey("r8_libs_count", validLibs.size)
                 crashlytics.log("R8.run failed with ${t.javaClass.simpleName}: ${t.message}")
                 crashlytics.recordException(t)
             } catch (_: Throwable) {
