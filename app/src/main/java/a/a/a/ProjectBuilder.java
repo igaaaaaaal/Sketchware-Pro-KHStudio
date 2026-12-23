@@ -823,21 +823,27 @@ public class ProjectBuilder {
                 throw new IOException("Release keystore not found at " + keyPath + " (or release_key.p12)");
             }
         }
-        String algo = (signatureAlgorithm == null || signatureAlgorithm.trim().isEmpty())
-                ? "SHA256withRSA"
-                : signatureAlgorithm.trim();
         runZipalign(yq.unsignedUnalignedApkPath, yq.unsignedAlignedApkPath);
-        Security.addProvider(new BouncyCastleProvider());
-        CustomKeySigner.signZip(
-                new ZipSigner(),
-                keyPath,
-                keystorePassword.toCharArray(),
-                aliasName,
-                aliasPassword.toCharArray(),
-                algo,
+
+        final StringBuilder errorLog = new StringBuilder();
+        mod.alucard.tn.apksigner.ApkSigner apkSigner = new mod.alucard.tn.apksigner.ApkSigner();
+        apkSigner.signWithKeyStore(
                 yq.unsignedAlignedApkPath,
-                yq.finalToInstallApkPath
+                yq.finalToInstallApkPath,
+                keyPath,
+                keystorePassword,
+                aliasName,
+                aliasPassword,
+                line -> {
+                    if (line != null && !line.trim().isEmpty()) {
+                        errorLog.append(line).append("\n");
+                    }
+                }
         );
+
+        if (mod.alucard.tn.apksigner.ApkSigner.LogCallback.errorCount.get() > 0) {
+            throw new IOException("Release signing failed:\n" + errorLog.toString().trim());
+        }
     }
 
 
