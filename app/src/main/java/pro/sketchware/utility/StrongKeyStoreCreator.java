@@ -31,14 +31,14 @@ public final class StrongKeyStoreCreator {
     public static byte[] createKeystore(String distinguishedName, int validityYears,
                                         String alias, char[] password) throws Exception {
         String cleanAlias = alias == null ? "" : alias.trim();
-        if (cleanAlias.isEmpty()) {
-            throw new IllegalArgumentException("Keystore alias must not be empty");
+        if (cleanAlias.isEmpty() || !cleanAlias.matches("[A-Za-z0-9._-]{2,64}")) {
+            throw new IllegalArgumentException("Alias must be 2-64 chars (letters, numbers, ., _, -)");
         }
-        if (password == null || password.length == 0) {
-            throw new IllegalArgumentException("Keystore password must not be empty");
+        if (password == null || password.length < 8) {
+            throw new IllegalArgumentException("Keystore password must be at least 8 characters");
         }
 
-        int years = Math.max(validityYears, 1);
+        int years = Math.max(validityYears, DEFAULT_VALIDITY_YEARS);
         String dn = (distinguishedName == null || distinguishedName.trim().isEmpty())
                 ? DEFAULT_DN
                 : distinguishedName.trim();

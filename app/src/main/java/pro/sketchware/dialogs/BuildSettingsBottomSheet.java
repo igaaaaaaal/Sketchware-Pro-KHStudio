@@ -20,6 +20,12 @@ import static mod.hey.studios.build.BuildSettings.SETTING_NO_HTTP_LEGACY;
 import static mod.hey.studios.build.BuildSettings.SETTING_NO_WARNINGS;
 
 import android.os.Bundle;
+import pro.sketchware.utility.FileUtil;
+import a.a.a.wq;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.besome.sketch.tools.NewKeyStoreActivity;
+import java.io.File;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -113,6 +119,55 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
             com.google.android.material.button.MaterialButton btnAdvanced =
                     new com.google.android.material.button.MaterialButton(
                             requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            String currentMode = projectSettings.getValue(
+                    BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
+            File releaseKeyFile = new File(FileUtil.getExternalStorageDir(), wq.D);
+
+            com.google.android.material.button.MaterialButton btnBuildMode =
+                    new com.google.android.material.button.MaterialButton(
+                            requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            btnBuildMode.setAllCaps(false);
+            Runnable refreshModeLabel = () -> {
+                String mode = projectSettings.getValue(
+                        BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
+                boolean hasKey = releaseKeyFile.exists() && releaseKeyFile.length() > 0;
+                if (BuildSettings.SETTING_BUILD_MODE_RELEASE.equals(mode)) {
+                    btnBuildMode.setText("Build Mode: RELEASE (" + (hasKey ? "release_key.jks siap" : "belum ada key") + ")");
+                } else {
+                    btnBuildMode.setText("Build Mode: DEBUG (testkey bawaan)");
+                }
+            };
+            refreshModeLabel.run();
+            btnBuildMode.setOnClickListener(v -> {
+                String mode = projectSettings.getValue(
+                        BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
+                boolean hasKey = releaseKeyFile.exists() && releaseKeyFile.length() > 0;
+                if (BuildSettings.SETTING_BUILD_MODE_DEBUG.equals(mode)) {
+                    if (!hasKey) {
+                        new MaterialAlertDialogBuilder(requireContext())
+                                .setTitle("Release Key Belum Ada")
+                                .setMessage("File sketchware/keystore/release_key.jks belum ditemukan. Buat keystore rilis dulu?")
+                                .setNegativeButton("Batal", null)
+                                .setPositiveButton("Buat Keystore", (d, w) -> {
+                                    dismiss();
+                                    startActivity(new Intent(requireContext(), NewKeyStoreActivity.class));
+                                })
+                                .show();
+                    } else {
+                        projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_RELEASE);
+                        refreshModeLabel.run();
+                    }
+                } else {
+                    projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
+                    refreshModeLabel.run();
+                }
+            });
+            ViewGroup.MarginLayoutParams modeLp = new ViewGroup.MarginLayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            int modeMargin = Math.round(12 * getResources().getDisplayMetrics().density);
+            modeLp.setMargins(modeMargin, 0, modeMargin, modeMargin / 2);
+            container.addView(btnBuildMode, Math.max(0, container.indexOfChild(btnParent)), modeLp);
+
             btnAdvanced.setText("SDK (API 34-37), Desugaring & Health Check");
             btnAdvanced.setAllCaps(false);
             btnAdvanced.setOnClickListener(v -> {
