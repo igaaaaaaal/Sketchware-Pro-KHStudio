@@ -78,6 +78,10 @@ import mod.jbk.build.compiler.dex.DexCompiler;
 import mod.jbk.build.compiler.resource.ResourceCompiler;
 import mod.jbk.util.LogUtil;
 import mod.jbk.util.TestkeySignBridge;
+import kellinwood.security.zipsigner.optional.CustomKeySigner;
+import kellinwood.security.zipsigner.ZipSigner;
+import org.spongycastle.jce.provider.BouncyCastleProvider;
+import java.security.Security;
 import mod.pranav.build.JarBuilder;
 import mod.pranav.build.R8Compiler;
 import mod.pranav.viewbinding.ViewBindingBuilder;
@@ -797,8 +801,37 @@ public class ProjectBuilder {
      * <p>
      * This method uses apksigner, but kellinwood's zipsigner as fallback.
      */
+    public boolean isReleaseBuildMode() {
+        return BuildSettings.SETTING_BUILD_MODE_RELEASE.equals(
+                build_settings.getValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG));
+    }
+
     public void signDebugApk() throws GeneralSecurityException, IOException, ClassNotFoundException, IllegalAccessException, InstantiationException {
         TestkeySignBridge.signWithTestkey(yq.unsignedUnalignedApkPath, yq.finalToInstallApkPath);
+    }
+
+    public void signReleaseApk(String keystorePassword, String aliasName, String aliasPassword, String signatureAlgorithm)
+            throws Exception {
+        String keyPath = wq.j();
+        File keyFile = new File(keyPath);
+        if (!keyFile.exists() || keyFile.length() == 0) {
+            throw new IOException("Release keystore not found at " + keyPath);
+        }
+        String algo = (signatureAlgorithm == null || signatureAlgorithm.trim().isEmpty())
+                ? "SHA256withRSA"
+                : signatureAlgorithm.trim();
+        runZipalign(yq.unsignedUnalignedApkPath, yq.unsignedAlignedApkPath);
+        Security.addProvider(new BouncyCastleProvider());
+        CustomKeySigner.signZip(
+                new ZipSigner(),
+                keyPath,
+                keystorePassword,
+                aliasName,
+                aliasPassword,
+                algo,
+                yq.unsignedAlignedApkPath,
+                yq.finalToInstallApkPath
+        );
     }
 
 
