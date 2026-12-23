@@ -963,4 +963,6 @@ ACTION_VIEW
     <string name="property_custom_view_listview">Custom view</string>
     <string name="khstudio_direct_manifest_title">Direct Manifest Editor</string>
     <string name="khstudio_direct_manifest_subtitle">Edit raw AndroidManifest.xml with validation</string>
+    <string name="khstudio_gradle_editor_title">Dependencies (Gradle)</string>
+    <string name="khstudio_gradle_editor_subtitle">Edit build.gradle dependencies &amp; repositories</string>
 </resources>

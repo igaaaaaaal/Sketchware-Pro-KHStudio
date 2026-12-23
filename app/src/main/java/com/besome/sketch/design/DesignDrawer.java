@@ -1,6 +1,7 @@
 package com.besome.sketch.design;
 
 import pro.sketchware.khstudio.ide.KhStudioManifestEditorDialog;
+import pro.sketchware.khstudio.ide.KhStudioGradleEditorDialog;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -67,6 +68,9 @@ public class DesignDrawer extends LinearLayout {
         } else if (id == R.id.item_direct_manifest_editor) {
             String scId = designActivity.getIntent() != null ? designActivity.getIntent().getStringExtra("sc_id") : "";
             KhStudioManifestEditorDialog.show(designActivity, scId);
+        } else if (id == R.id.item_gradle_deps_editor) {
+            String scId = designActivity.getIntent() != null ? designActivity.getIntent().getStringExtra("sc_id") : "";
+            KhStudioGradleEditorDialog.show(designActivity, scId);
         } else if (id == R.id.item_used_custom_blocks) {
             designActivity.toCustomBlocksViewer();
         } else if (id == R.id.item_code_shrinking_manager) {
@@ -139,6 +143,7 @@ public class DesignDrawer extends LinearLayout {
         addDrawerItem(R.id.item_appcompat_manager, R.drawable.ic_mtrl_inject, R.string.design_drawer_menu_injection, R.string.design_drawer_menu_injection_subtitle, content);
         addDrawerItem(R.id.item_manifest_manager, R.drawable.ic_mtrl_deployed_code, R.string.design_drawer_menu_androidmanifest, R.string.design_drawer_menu_androidmanifest_subtitle, content);
         addDrawerItem(R.id.item_direct_manifest_editor, R.drawable.ic_mtrl_code, R.string.khstudio_direct_manifest_title, R.string.khstudio_direct_manifest_subtitle, content);
+        addDrawerItem(R.id.item_gradle_deps_editor, R.drawable.ic_mtrl_frame_source, R.string.khstudio_gradle_editor_title, R.string.khstudio_gradle_editor_subtitle, content);
         addDrawerItem(R.id.item_used_custom_blocks, R.drawable.ic_mtrl_block, R.string.design_drawer_menu_customblocks, R.string.design_drawer_menu_customblocks_subtitle, content);
         addDrawerItem(R.id.item_code_shrinking_manager, R.drawable.ic_mtrl_shield_lock, R.string.design_drawer_menu_proguard, R.string.design_drawer_menu_proguard_subtitle, content);
         addDrawerItem(R.id.item_show_src, R.drawable.ic_mtrl_frame_source, R.string.design_drawer_menu_title_source_code, R.string.design_drawer_menu_description_source_code, content);
