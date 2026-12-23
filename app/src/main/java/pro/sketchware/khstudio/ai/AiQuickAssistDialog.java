@@ -220,10 +220,7 @@ public class AiQuickAssistDialog {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         }
 
-        btnSettings.setOnClickListener(v -> {
-            AiSettingsDialog.show(context);
-            refreshStatus.run();
-        });
+        btnSettings.setOnClickListener(v -> AiSettingsDialog.show(context, refreshStatus));
 
         btnSend.setOnClickListener(v -> {
             String instruction = etInstruction.getText().toString().trim();
