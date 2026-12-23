@@ -503,6 +503,8 @@ public class SrcCodeEditor extends BaseAppCompatActivity {
             toolbarMenu.add(Menu.NONE, 9, Menu.NONE, R.string.code_editor_select_theme);
             toolbarMenu.add(Menu.NONE, 10, Menu.NONE, R.string.common_word_auto_complete).setCheckable(true).setChecked(local_pref.getBoolean("act_ac", true));
             toolbarMenu.add(Menu.NONE, 11, Menu.NONE, R.string.msg_auto_complete_symbol_pair).setCheckable(true).setChecked(local_pref.getBoolean("act_acsp", true));
+            toolbarMenu.add(Menu.NONE, 0x7F0A9904, Menu.NONE, "AI Assist");
+            toolbarMenu.add(Menu.NONE, 0x7F0A9903, Menu.NONE, "Snippets");
 
             binding.toolbar.setOnMenuItemClickListener(item -> {
                 switch (item.getItemId()) {
