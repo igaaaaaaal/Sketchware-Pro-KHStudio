@@ -1,5 +1,8 @@
 package com.besome.sketch.common;
 
+import pro.sketchware.khstudio.ide.KhStudioQuickSwitcherDialog;
+import pro.sketchware.khstudio.ide.KhStudioRecentFilesManager;
+
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
