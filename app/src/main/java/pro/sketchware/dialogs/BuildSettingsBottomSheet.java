@@ -122,6 +122,7 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
             String currentMode = projectSettings.getValue(
                     BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
             File releaseKeyFile = new File(FileUtil.getExternalStorageDir(), wq.D);
+            File releaseP12File = new File(releaseKeyFile.getParentFile(), "release_key.p12");
 
             com.google.android.material.button.MaterialButton btnBuildMode =
                     new com.google.android.material.button.MaterialButton(
@@ -130,9 +131,11 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
             Runnable refreshModeLabel = () -> {
                 String mode = projectSettings.getValue(
                         BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
-                boolean hasKey = releaseKeyFile.exists() && releaseKeyFile.length() > 0;
+                boolean hasJks = releaseKeyFile.exists() && releaseKeyFile.length() > 0;
+                boolean hasP12 = releaseP12File.exists() && releaseP12File.length() > 0;
                 if (BuildSettings.SETTING_BUILD_MODE_RELEASE.equals(mode)) {
-                    btnBuildMode.setText("Build Mode: RELEASE (" + (hasKey ? "release_key.jks siap" : "belum ada key") + ")");
+                    String keyLabel = hasJks ? "release_key.jks siap" : (hasP12 ? "release_key.p12 siap" : "belum ada key");
+                    btnBuildMode.setText("Build Mode: RELEASE (" + keyLabel + ")");
                 } else {
                     btnBuildMode.setText("Build Mode: DEBUG (testkey bawaan)");
                 }
@@ -141,7 +144,8 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
             btnBuildMode.setOnClickListener(v -> {
                 String mode = projectSettings.getValue(
                         BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
-                boolean hasKey = releaseKeyFile.exists() && releaseKeyFile.length() > 0;
+                boolean hasKey = (releaseKeyFile.exists() && releaseKeyFile.length() > 0)
+                        || (releaseP12File.exists() && releaseP12File.length() > 0);
                 if (BuildSettings.SETTING_BUILD_MODE_DEBUG.equals(mode)) {
                     if (!hasKey) {
                         new MaterialAlertDialogBuilder(requireContext())

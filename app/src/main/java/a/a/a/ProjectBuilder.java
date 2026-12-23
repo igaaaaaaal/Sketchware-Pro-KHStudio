@@ -815,7 +815,13 @@ public class ProjectBuilder {
         String keyPath = wq.j();
         File keyFile = new File(keyPath);
         if (!keyFile.exists() || keyFile.length() == 0) {
-            throw new IOException("Release keystore not found at " + keyPath);
+            File p12File = new File(keyFile.getParentFile(), "release_key.p12");
+            if (p12File.exists() && p12File.length() > 0) {
+                keyFile = p12File;
+                keyPath = p12File.getAbsolutePath();
+            } else {
+                throw new IOException("Release keystore not found at " + keyPath + " (or release_key.p12)");
+            }
         }
         String algo = (signatureAlgorithm == null || signatureAlgorithm.trim().isEmpty())
                 ? "SHA256withRSA"
