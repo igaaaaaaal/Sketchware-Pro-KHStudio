@@ -71,10 +71,7 @@ public class AsdDialog extends Dialog implements DialogInterface.OnDismissListen
                 binding.editor.undo();
             } else if (id == R.id.action_redo) {
                 binding.editor.redo();
-            } else if (id == getContext().getResources().getIdentifier("action_ai_assist", "id", getContext().getPackageName())) {
-            AiQuickAssistDialog.show(getContext(), editor != null && editor.getText() != null ? editor.getText().toString() : "");
-            return true;
-        } else if (id == R.id.action_pretty_print) {
+            } else if (id == R.id.action_pretty_print) {
                 StringBuilder sb = new StringBuilder();
                 String[] split = binding.editor.getText().toString().split("\n");
                 for (String s : split) {

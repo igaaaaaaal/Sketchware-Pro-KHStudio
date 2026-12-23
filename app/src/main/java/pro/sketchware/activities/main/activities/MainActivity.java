@@ -277,7 +277,6 @@ public class MainActivity extends BasePermissionAppCompatActivity {
             return projectsFragment;
         } else if (navItemId == getResources().getIdentifier("item_ai_settings", "id", getPackageName())) {
             AiSettingsDialog.show(this);
-            return true;
         } else if (navItemId == R.id.item_sketchub) {
             return projectsStoreFragment;
         }
