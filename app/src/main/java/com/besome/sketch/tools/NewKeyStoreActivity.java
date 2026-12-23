@@ -107,10 +107,10 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
 
             String countryCode = Helper.getText(country).trim().toUpperCase(java.util.Locale.ROOT);
             if (!countryCode.matches("^[A-Z]{2}$")) {
-                tilCountry.setError("Gunakan 2 huruf kode negara (contoh: ID, US)");
+                country.setError("Gunakan 2 huruf kode negara (contoh: ID, US)");
                 return;
             } else {
-                tilCountry.setError(null);
+                country.setError(null);
             }
 
             String dn = new StringBuilder("CN=")
