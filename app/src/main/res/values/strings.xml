@@ -967,4 +967,6 @@ ACTION_VIEW
     <string name="khstudio_gradle_editor_subtitle">Edit build.gradle dependencies &amp; repositories</string>
     <string name="khstudio_terminal_title">KHStudio Shell</string>
     <string name="khstudio_terminal_subtitle">Run quick shell commands in project folder</string>
+    <string name="khstudio_project_tools_title">Project Tools</string>
+    <string name="khstudio_project_tools_subtitle">Global search, zip snapshot &amp; cache cleaner</string>
 </resources>
