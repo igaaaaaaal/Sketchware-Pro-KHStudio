@@ -1,5 +1,7 @@
 package mod.hilal.saif.asd;
 
+import pro.sketchware.khstudio.ide.KhStudioSnippetDialog;
+
 import pro.sketchware.khstudio.ai.AiQuickAssistDialog;
 
 import android.app.Activity;
@@ -57,6 +59,9 @@ public class AsdDialog extends Dialog implements DialogInterface.OnDismissListen
         pref = SrcCodeEditor.pref;
 
         Menu menu = binding.toolbar.getMenu();
+        if (menu.findItem(0x7F0A9903) == null) {
+            menu.add(0, 0x7F0A9903, 99, "Snippets");
+        }
         MenuItem itemWordwrap = menu.findItem(R.id.action_word_wrap);
         MenuItem itemAutocomplete = menu.findItem(R.id.action_autocomplete);
         MenuItem itemAutocompleteSymbolPair = menu.findItem(R.id.action_autocomplete_symbol_pair);
@@ -66,6 +71,23 @@ public class AsdDialog extends Dialog implements DialogInterface.OnDismissListen
         itemAutocompleteSymbolPair.setChecked(pref.getBoolean("dlg_acsp", true));
 
         binding.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 0x7F0A9903) {
+                android.content.Context ctx = binding.editor.getContext();
+                while (ctx instanceof android.content.ContextWrapper && !(ctx instanceof android.app.Activity)) {
+                    ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
+                }
+                if (ctx instanceof android.app.Activity) {
+                    KhStudioSnippetDialog.show((android.app.Activity) ctx, code -> {
+                        try {
+                            binding.editor.insertText(code, code.length());
+                        } catch (Throwable ignored) {
+                            String cur = binding.editor.getText() != null ? binding.editor.getText().toString() : "";
+                            binding.editor.setText(cur.isEmpty() ? code : cur + "\n" + code);
+                        }
+                    });
+                }
+                return true;
+            }
             int id = item.getItemId();
             if (id == R.id.action_undo) {
                 binding.editor.undo();
