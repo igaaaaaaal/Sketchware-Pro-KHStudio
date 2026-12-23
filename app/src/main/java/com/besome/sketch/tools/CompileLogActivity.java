@@ -220,9 +220,20 @@ public class CompileLogActivity extends BaseAppCompatActivity {
     private void openAiExplainError() {
         String rawLog = "";
         try {
-            File logFile = new File(SKETCHWARE_DATA, sc_id + "/compile_log");
-            if (logFile.exists() && logFile.isFile()) {
-                rawLog = new String(Files.readAllBytes(logFile.toPath()), StandardCharsets.UTF_8);
+            String projectId = getIntent() != null ? getIntent().getStringExtra("sc_id") : null;
+            String[] candidates = new String[] {
+                projectId != null ? "/sdcard/sketchware/data/" + projectId + "/compile_log" : null,
+                projectId != null ? "/storage/emulated/0/sketchware/data/" + projectId + "/compile_log" : null,
+                binding != null && binding.topAppBar != null && binding.topAppBar.getSubtitle() != null
+                    ? binding.topAppBar.getSubtitle().toString() : null
+            };
+            for (String p : candidates) {
+                if (p == null) continue;
+                File logFile = new File(p);
+                if (logFile.exists() && logFile.isFile()) {
+                    rawLog = new String(Files.readAllBytes(logFile.toPath()), StandardCharsets.UTF_8);
+                    break;
+                }
             }
         } catch (Exception ignored) {
         }
