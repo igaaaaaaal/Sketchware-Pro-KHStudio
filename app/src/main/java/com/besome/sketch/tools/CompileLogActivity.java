@@ -4,6 +4,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import pro.sketchware.khstudio.ai.AiLogHelper;
+import pro.sketchware.khstudio.ide.KhStudioProblemsDialog;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -61,11 +62,20 @@ public class CompileLogActivity extends BaseAppCompatActivity {
         } else {
             binding.topAppBar.setTitle(R.string.common_word_compile_log);
         int aiActionId = getResources().getIdentifier("action_ai_assist", "id", getPackageName());
+        int probId = 0x7F0A9902;
+        if (binding.topAppBar.getMenu().findItem(probId) == null) {
+            binding.topAppBar.getMenu().add(0, probId, 1, "Problems");
+        }
         if (aiActionId != 0 && binding.topAppBar.getMenu().findItem(aiActionId) == null) {
             binding.topAppBar.getMenu().add(0, aiActionId, 0, "AI Assist");
         }
         binding.topAppBar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == aiActionId) {
+            if (item.getItemId() == 0x7F0A9902) {
+                KhStudioProblemsDialog.show(CompileLogActivity.this,
+                        getIntent() != null ? getIntent().getStringExtra("sc_id") : null,
+                        readCompileLogForProblems());
+                return true;
+            } else if (item.getItemId() == aiActionId) {
                 openAiExplainError();
                 return true;
             }
@@ -238,5 +248,24 @@ public class CompileLogActivity extends BaseAppCompatActivity {
         } catch (Exception ignored) {
         }
         AiLogHelper.openExplainError(this, rawLog);
+    }
+
+    private String readCompileLogForProblems() {
+        try {
+            String projectId = getIntent() != null ? getIntent().getStringExtra("sc_id") : null;
+            String[] candidates = new String[] {
+                projectId != null ? "/sdcard/sketchware/data/" + projectId + "/compile_log" : null,
+                projectId != null ? "/storage/emulated/0/sketchware/data/" + projectId + "/compile_log" : null
+            };
+            for (String p : candidates) {
+                if (p == null) continue;
+                File f = new File(p);
+                if (f.exists() && f.isFile()) {
+                    return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return "";
     }
 }
