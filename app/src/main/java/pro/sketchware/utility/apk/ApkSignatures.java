@@ -15,6 +15,7 @@ public class ApkSignatures {
 
     public ApkSignatures(Context context, String path) {
         this.context = context;
+        ApkUtils.setContext(context);
         ApkUtils.setApkPath(path);
         try {
             abMsg = "SHA-1: " + getSha1() + "\n\nSHA-256: " + getSha256();
