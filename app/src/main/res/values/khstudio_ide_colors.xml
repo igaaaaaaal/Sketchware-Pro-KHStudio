@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="khstudio_ide_bg">#12161F</color>
+    <color name="khstudio_ide_surface">#1B2230</color>
+    <color name="khstudio_ide_surface_elevated">#232C3D</color>
+    <color name="khstudio_ide_terminal_bg">#0D1117</color>
+    <color name="khstudio_ide_border">#2E394D</color>
+    <color name="khstudio_ide_accent">#2563EB</color>
+    <color name="khstudio_ide_accent_soft">#3B82F6</color>
+    <color name="khstudio_ide_text_primary">#F3F6FA</color>
+    <color name="khstudio_ide_text_secondary">#94A3B8</color>
+    <color name="khstudio_ide_error">#FCA5A5</color>
+    <color name="khstudio_ide_success">#86EFAC</color>
+</resources>
