@@ -831,9 +831,9 @@ public class ProjectBuilder {
         CustomKeySigner.signZip(
                 new ZipSigner(),
                 keyPath,
-                keystorePassword,
+                keystorePassword.toCharArray(),
                 aliasName,
-                aliasPassword,
+                aliasPassword.toCharArray(),
                 algo,
                 yq.unsignedAlignedApkPath,
                 yq.finalToInstallApkPath
