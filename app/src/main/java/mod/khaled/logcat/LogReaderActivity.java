@@ -174,7 +174,12 @@ public class LogReaderActivity extends BaseAppCompatActivity {
     private void applyFilters() {
         ArrayList<HashMap<String, Object>> filtered = new ArrayList<>();
         for (HashMap<String, Object> log : mainList) if (matchesFilters(log)) filtered.add(log);
-        binding.logsRecyclerView.setAdapter(new Adapter(filtered));
+        Adapter adapter = (Adapter) binding.logsRecyclerView.getAdapter();
+        if (adapter != null) {
+            adapter.replaceAll(filtered);
+        } else {
+            binding.logsRecyclerView.setAdapter(new Adapter(filtered));
+        }
     }
 
     private void updateEmptyState() {
@@ -296,8 +301,12 @@ public class LogReaderActivity extends BaseAppCompatActivity {
         }
         mainList.add(map);
         Adapter adapter = (Adapter) binding.logsRecyclerView.getAdapter();
-        if (remoteMode) while (mainList.size() > 500) adapter.removeLog(mainList.remove(0));
-        if (matchesFilters(map)) adapter.updateList(map);
+        int maxLogs = remoteMode ? 500 : 1000;
+        while (mainList.size() > maxLogs) {
+            HashMap<String, Object> removed = mainList.remove(0);
+            if (adapter != null) adapter.removeLog(removed);
+        }
+        if (adapter != null && matchesFilters(map)) adapter.updateList(map);
         updateEmptyState();
         if (!remoteMode) followLatest();
     }
@@ -318,8 +327,14 @@ public class LogReaderActivity extends BaseAppCompatActivity {
 
         public void updateList(HashMap<String, Object> _map) {
             data.add(_map);
-            binding.logsRecyclerView.getAdapter().notifyItemInserted(data.size() - 1);
+            notifyItemInserted(data.size() - 1);
+        }
 
+        public void replaceAll(ArrayList<HashMap<String, Object>> items) {
+            data.clear();
+            data.addAll(items);
+            notifyDataSetChanged();
+            updateEmptyState();
         }
 
         public void removeLog(HashMap<String, Object> log) {
@@ -332,7 +347,7 @@ public class LogReaderActivity extends BaseAppCompatActivity {
 
         public void deleteAll() {
             data.clear();
-            binding.logsRecyclerView.getAdapter().notifyDataSetChanged();
+            notifyDataSetChanged();
             updateEmptyState();
         }
 
@@ -360,18 +375,28 @@ public class LogReaderActivity extends BaseAppCompatActivity {
                 binding.dateHeader.setVisibility(View.VISIBLE);
                 binding.type.setText(safeGet(item, "type"));
                 binding.dateHeader.setText(safeGet(item, "date") + " | " + safeGet(item, "header"));
+                binding.type.setTextColor(0xFFFFFFFF);
+                int bodyColor = 0xFFE6EDF3;
                 switch (safeGet(item, "type")) {
                     case "A" -> binding.type.setBackgroundColor(0xFF9C27B0);
                     case "D" -> binding.type.setBackgroundColor(0xFF2196F3);
-                    case "E", "F" -> binding.type.setBackgroundColor(0xFFF44336);
+                    case "E", "F" -> {
+                        binding.type.setBackgroundColor(0xFFF44336);
+                        bodyColor = 0xFFFCA5A5;
+                    }
                     case "I" -> binding.type.setBackgroundColor(0xFF4CAF50);
                     case "V" -> binding.type.setBackgroundColor(0xFF000000);
-                    case "W" -> binding.type.setBackgroundColor(0xFFFFC107);
+                    case "W" -> {
+                        binding.type.setBackgroundColor(0xFFFFC107);
+                        binding.type.setTextColor(0xFF111827);
+                        bodyColor = 0xFFFDE68A;
+                    }
                     default -> {
                         binding.type.setBackgroundColor(0xFF000000);
                         binding.type.setText("U");
                     }
                 }
+                binding.log.setTextColor(bodyColor);
                 binding.log.setText(safeGet(item, "body"));
                 if (position + 1 < data.size() && safeGet(item, "date").equals(safeGet(data.get(position + 1), "date"))) {
                     HashMap<String, Object> next = data.get(position + 1);
