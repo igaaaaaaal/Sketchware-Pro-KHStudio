@@ -1,5 +1,9 @@
 package pro.sketchware.dialogs;
 
+import pro.sketchware.khstudio.ide.KhStudioBuildDoctor;
+import pro.sketchware.khstudio.ide.KhStudioBuildProfileManager;
+import java.util.List;
+
 import static mod.hey.studios.build.BuildSettings.SETTING_ANDROID_JAR_PATH;
 import static mod.hey.studios.build.BuildSettings.SETTING_CLASSPATH;
 import static mod.hey.studios.build.BuildSettings.SETTING_DEXER;
@@ -93,8 +97,8 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
         binding.tilAndroidJar.getEditText().setText(projectSettings.getValue(SETTING_ANDROID_JAR_PATH, ""));
         binding.tilClasspath.getEditText().setText(projectSettings.getValue(SETTING_CLASSPATH, ""));
 
-        setRadioGroupOptions(binding.rgDexer, new String[]{"Dx", "D8"}, SETTING_DEXER, "Dx");
-        setRadioGroupOptions(binding.rgJavaVersion, getAvailableJavaVersions(), SETTING_JAVA_VERSION, "1.7");
+        setRadioGroupOptions(binding.rgDexer, new String[]{"Dx", "D8"}, SETTING_DEXER, "D8");
+        setRadioGroupOptions(binding.rgJavaVersion, getAvailableJavaVersions(), SETTING_JAVA_VERSION, "11");
 
         setCheckboxValue(binding.cbNoWarnings, SETTING_NO_WARNINGS, true);
         setCheckboxValue(binding.cbNoHttpLegacy, SETTING_NO_HTTP_LEGACY, false);
@@ -102,6 +106,33 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
 
         binding.btnCancel.setOnClickListener(v -> dismiss());
         binding.btnSave.setOnClickListener(v -> {
+            String scId = getArguments() != null ? getArguments().getString("sc_id") : "";
+            String jarPath = binding.tilAndroidJar.getEditText() != null && binding.tilAndroidJar.getEditText().getText() != null
+                    ? binding.tilAndroidJar.getEditText().getText().toString().trim() : "";
+            String classpath = binding.tilClasspath.getEditText() != null && binding.tilClasspath.getEditText().getText() != null
+                    ? binding.tilClasspath.getEditText().getText().toString().trim() : "";
+            String dexer = getSelectedRadioText(binding.rgDexer, "D8");
+            String javaVer = getSelectedRadioText(binding.rgJavaVersion, "11");
+            boolean noWarnings = binding.cbNoWarnings.isChecked();
+            boolean noHttpLegacy = binding.cbNoHttpLegacy.isChecked();
+            boolean enableLogcat = binding.cbEnableLogcat.isChecked();
+
+            List<String> warnings = KhStudioBuildDoctor.validate(jarPath, classpath, dexer, javaVer);
+            if (!warnings.isEmpty() && getContext() != null) {
+                SketchwareUtil.toast(KhStudioBuildDoctor.formatWarnings(warnings));
+            }
+
+            KhStudioBuildProfileManager.saveProfile(
+                    getContext(),
+                    scId,
+                    "D8".equalsIgnoreCase(dexer) ? "Modern" : "Legacy",
+                    dexer,
+                    javaVer,
+                    noWarnings,
+                    noHttpLegacy,
+                    enableLogcat
+            );
+
             projectSettings.setValues(views);
             dismiss();
         });
