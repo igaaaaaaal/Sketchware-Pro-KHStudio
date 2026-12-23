@@ -1321,7 +1321,58 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
                 }
 
                 onProgress(Helper.getResString(R.string.design_progress_signing_apk), 20);
-                builder.signDebugApk();
+                if (builder.isReleaseBuildMode()) {
+                    final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+                    final String[] creds = new String[2];
+                    final boolean[] userCanceled = new boolean[]{false};
+
+                    activity.runOnUiThread(() -> {
+                        android.widget.LinearLayout layout = new android.widget.LinearLayout(activity);
+                        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+                        int pad = Math.round(16 * activity.getResources().getDisplayMetrics().density);
+                        layout.setPadding(pad, pad / 2, pad, 0);
+
+                        android.widget.EditText etAlias = new android.widget.EditText(activity);
+                        etAlias.setHint("Key Alias");
+                        layout.addView(etAlias);
+
+                        android.widget.EditText etPass = new android.widget.EditText(activity);
+                        etPass.setHint("Keystore / Alias Password");
+                        etPass.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                        layout.addView(etPass);
+
+                        new com.google.android.material.dialog.MaterialAlertDialogBuilder(activity)
+                                .setTitle("Sign Release APK")
+                                .setView(layout)
+                                .setCancelable(false)
+                                .setNegativeButton("Batal", (d, w) -> {
+                                    userCanceled[0] = true;
+                                    latch.countDown();
+                                })
+                                .setPositiveButton("Sign & Install", (d, w) -> {
+                                    creds[0] = etAlias.getText().toString().trim();
+                                    creds[1] = etPass.getText().toString();
+                                    latch.countDown();
+                                })
+                                .show();
+                    });
+
+                    try {
+                        latch.await();
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+
+                    if (userCanceled[0] || creds[0] == null || creds[0].isEmpty() || creds[1] == null || creds[1].isEmpty()) {
+                        canceled = true;
+                        return;
+                    }
+
+                    builder.signReleaseApk(creds[1], creds[0], creds[1], "SHA256withRSA");
+                } else {
+                    builder.signDebugApk();
+                }
                 if (canceled) {
                     return;
                 }
