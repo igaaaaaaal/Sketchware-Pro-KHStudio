@@ -1,21 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="KHStudio.Ide.Dialog" parent="Theme.MaterialComponents.Dialog.Alert">
+    <style name="KHStudio.Ide.Dialog" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@color/khstudio_ide_bg</item>
-        <item name="colorSurface">@color/khstudio_ide_surface</item>
         <item name="colorPrimary">@color/khstudio_ide_accent</item>
         <item name="android:textColor">@color/khstudio_ide_text_primary</item>
         <item name="android:textColorSecondary">@color/khstudio_ide_text_secondary</item>
     </style>
 
-    <style name="KHStudio.Ide.Toolbar" parent="Widget.MaterialComponents.Toolbar">
+    <style name="KHStudio.Ide.Toolbar" parent="Widget.AppCompat.Toolbar">
         <item name="android:background">@color/khstudio_ide_surface</item>
         <item name="titleTextColor">@color/khstudio_ide_text_primary</item>
         <item name="subtitleTextColor">@color/khstudio_ide_text_secondary</item>
     </style>
 
-    <style name="KHStudio.Ide.TerminalSurface">
+    <style name="KHStudio.Ide.TerminalSurface" parent="android:Widget">
         <item name="android:background">@color/khstudio_ide_terminal_bg</item>
-        <item name="android:textColor">@color/khstudio_ide_text_primary</item>
     </style>
 </resources>
