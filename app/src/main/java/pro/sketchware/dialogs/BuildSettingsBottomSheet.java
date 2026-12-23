@@ -19,28 +19,34 @@ import static mod.hey.studios.build.BuildSettings.SETTING_JAVA_VERSION_1_9;
 import static mod.hey.studios.build.BuildSettings.SETTING_NO_HTTP_LEGACY;
 import static mod.hey.studios.build.BuildSettings.SETTING_NO_WARNINGS;
 
-import android.os.Bundle;
-import pro.sketchware.utility.FileUtil;
-import a.a.a.wq;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.besome.sketch.tools.NewKeyStoreActivity;
-import java.io.File;
 import android.content.Intent;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import com.besome.sketch.tools.NewKeyStoreActivity;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.io.File;
+
+import a.a.a.wq;
 import mod.hey.studios.build.BuildSettings;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 import pro.sketchware.databinding.ProjectConfigLayoutBinding;
+import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
 
 public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
@@ -116,32 +122,91 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
         if (binding.btnSave.getParent() instanceof ViewGroup) {
             ViewGroup btnParent = (ViewGroup) binding.btnSave.getParent();
             ViewGroup container = btnParent.getParent() instanceof ViewGroup ? (ViewGroup) btnParent.getParent() : btnParent;
-            com.google.android.material.button.MaterialButton btnAdvanced =
-                    new com.google.android.material.button.MaterialButton(
-                            requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-            String currentMode = projectSettings.getValue(
-                    BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
+
+            float d = getResources().getDisplayMetrics().density;
+            int pad = Math.round(14 * d);
+            int sm = Math.round(8 * d);
+
             File releaseKeyFile = new File(FileUtil.getExternalStorageDir(), wq.D);
             File releaseP12File = new File(releaseKeyFile.getParentFile(), "release_key.p12");
 
-            com.google.android.material.button.MaterialButton btnBuildMode =
-                    new com.google.android.material.button.MaterialButton(
-                            requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-            btnBuildMode.setAllCaps(false);
+            // Card container serasi dengan card Toolchain / Classpath / Diagnostics
+            LinearLayout card = new LinearLayout(requireContext());
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setBackground(roundRect(0xFF131A26, 16 * d, 0xFF263144, 1 * d));
+            card.setPadding(pad, pad, pad, Math.round(10 * d));
+
+            TextView sectionHeader = new TextView(requireContext());
+            sectionHeader.setText("SIGNING & ADVANCED PROFILE");
+            sectionHeader.setTextColor(0xFF60A5FA);
+            sectionHeader.setTextSize(11f);
+            sectionHeader.setTypeface(Typeface.DEFAULT_BOLD);
+            sectionHeader.setLetterSpacing(0.08f);
+            sectionHeader.setPadding(0, 0, 0, sm);
+            card.addView(sectionHeader);
+
+            // Row 1: Build Mode (DEBUG / RELEASE)
+            LinearLayout modeRow = new LinearLayout(requireContext());
+            modeRow.setOrientation(LinearLayout.HORIZONTAL);
+            modeRow.setGravity(Gravity.CENTER_VERTICAL);
+            modeRow.setPadding(0, sm, 0, sm);
+            modeRow.setClickable(true);
+            modeRow.setFocusable(true);
+
+            LinearLayout modeTextCol = new LinearLayout(requireContext());
+            modeTextCol.setOrientation(LinearLayout.VERTICAL);
+
+            TextView modeTitle = new TextView(requireContext());
+            modeTitle.setText("Build Mode");
+            modeTitle.setTextColor(0xFFF1F5F9);
+            modeTitle.setTextSize(14f);
+            modeTitle.setTypeface(Typeface.DEFAULT_BOLD);
+            modeTextCol.addView(modeTitle);
+
+            TextView modeSub = new TextView(requireContext());
+            modeSub.setTextColor(0xFF8FA0B5);
+            modeSub.setTextSize(11.5f);
+            modeSub.setPadding(0, Math.round(2 * d), 0, 0);
+            modeTextCol.addView(modeSub);
+
+            modeRow.addView(modeTextCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView modeBadge = new TextView(requireContext());
+            modeBadge.setTextSize(11f);
+            modeBadge.setTypeface(Typeface.DEFAULT_BOLD);
+            modeBadge.setPadding(Math.round(10 * d), Math.round(4 * d), Math.round(10 * d), Math.round(4 * d));
+            LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            badgeLp.setMarginStart(sm);
+            modeRow.addView(modeBadge, badgeLp);
+
             Runnable refreshModeLabel = () -> {
                 String mode = projectSettings.getValue(
                         BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
                 boolean hasJks = releaseKeyFile.exists() && releaseKeyFile.length() > 0;
                 boolean hasP12 = releaseP12File.exists() && releaseP12File.length() > 0;
                 if (BuildSettings.SETTING_BUILD_MODE_RELEASE.equals(mode)) {
-                    String keyLabel = hasJks ? "release_key.jks siap" : (hasP12 ? "release_key.p12 siap" : "belum ada key");
-                    btnBuildMode.setText("Build Mode: RELEASE (" + keyLabel + ")");
+                    if (hasJks || hasP12) {
+                        modeBadge.setText("RELEASE");
+                        modeBadge.setTextColor(0xFF6EE7B7);
+                        modeBadge.setBackground(roundRect(0xFF0D2B22, 16 * d, 0xFF1F5C49, 1 * d));
+                        modeSub.setText("Keystore: " + (hasJks ? "release_key.jks" : "release_key.p12") + " siap");
+                    } else {
+                        modeBadge.setText("NO KEY");
+                        modeBadge.setTextColor(0xFFFCD34D);
+                        modeBadge.setBackground(roundRect(0xFF2E2411, 16 * d, 0xFF6B4F1D, 1 * d));
+                        modeSub.setText("Belum ada release_key.jks / .p12");
+                    }
                 } else {
-                    btnBuildMode.setText("Build Mode: DEBUG (testkey bawaan)");
+                    modeBadge.setText("DEBUG");
+                    modeBadge.setTextColor(0xFF93C5FD);
+                    modeBadge.setBackground(roundRect(0xFF14243D, 16 * d, 0xFF254878, 1 * d));
+                    modeSub.setText("Testkey bawaan (otomatis)");
                 }
             };
             refreshModeLabel.run();
-            btnBuildMode.setOnClickListener(v -> {
+
+            modeRow.setOnClickListener(v -> {
                 String mode = projectSettings.getValue(
                         BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
                 boolean hasKey = (releaseKeyFile.exists() && releaseKeyFile.length() > 0)
@@ -152,7 +217,7 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
                                 .setTitle("Release Key Belum Ada")
                                 .setMessage("File sketchware/keystore/release_key.jks belum ditemukan. Buat keystore rilis dulu?")
                                 .setNegativeButton("Batal", null)
-                                .setPositiveButton("Buat Keystore", (d, w) -> {
+                                .setPositiveButton("Buat Keystore", (dlg, w) -> {
                                     dismiss();
                                     startActivity(new Intent(requireContext(), NewKeyStoreActivity.class));
                                 })
@@ -166,27 +231,67 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
                     refreshModeLabel.run();
                 }
             });
-            ViewGroup.MarginLayoutParams modeLp = new ViewGroup.MarginLayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            int modeMargin = Math.round(12 * getResources().getDisplayMetrics().density);
-            modeLp.setMargins(modeMargin, 0, modeMargin, modeMargin / 2);
-            container.addView(btnBuildMode, Math.max(0, container.indexOfChild(btnParent)), modeLp);
+            card.addView(modeRow);
 
-            btnAdvanced.setText("SDK (API 34-37), Desugaring & Health Check");
-            btnAdvanced.setAllCaps(false);
-            btnAdvanced.setOnClickListener(v -> {
+            // Divider
+            View divider = new View(requireContext());
+            divider.setBackgroundColor(0xFF222D40);
+            LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(d)));
+            divLp.topMargin = Math.round(4 * d);
+            divLp.bottomMargin = Math.round(4 * d);
+            card.addView(divider, divLp);
+
+            // Row 2: SDK & Health Check
+            LinearLayout sdkRow = new LinearLayout(requireContext());
+            sdkRow.setOrientation(LinearLayout.HORIZONTAL);
+            sdkRow.setGravity(Gravity.CENTER_VERTICAL);
+            sdkRow.setPadding(0, sm, 0, Math.round(4 * d));
+            sdkRow.setClickable(true);
+            sdkRow.setFocusable(true);
+
+            LinearLayout sdkTextCol = new LinearLayout(requireContext());
+            sdkTextCol.setOrientation(LinearLayout.VERTICAL);
+
+            TextView sdkTitle = new TextView(requireContext());
+            sdkTitle.setText("SDK & Health Check");
+            sdkTitle.setTextColor(0xFFF1F5F9);
+            sdkTitle.setTextSize(14f);
+            sdkTitle.setTypeface(Typeface.DEFAULT_BOLD);
+            sdkTextCol.addView(sdkTitle);
+
+            TextView sdkSub = new TextView(requireContext());
+            sdkSub.setText("API 34-37, Desugaring & Build Doctor");
+            sdkSub.setTextColor(0xFF8FA0B5);
+            sdkSub.setTextSize(11.5f);
+            sdkSub.setPadding(0, Math.round(2 * d), 0, 0);
+            sdkTextCol.addView(sdkSub);
+
+            sdkRow.addView(sdkTextCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView chevron = new TextView(requireContext());
+            chevron.setText("›");
+            chevron.setTextColor(0xFF64748B);
+            chevron.setTextSize(22f);
+            chevron.setPadding(sm, 0, Math.round(2 * d), 0);
+            sdkRow.addView(chevron);
+
+            sdkRow.setOnClickListener(v -> {
                 String scId = getArguments() != null ? getArguments().getString("sc_id") : "";
                 if (getActivity() != null) {
                     dismiss();
                     KhStudioBuildProfileDialog.show(getActivity(), scId);
                 }
             });
-            ViewGroup.MarginLayoutParams mlp = new ViewGroup.MarginLayoutParams(
+            card.addView(sdkRow);
+
+            ViewGroup.MarginLayoutParams cardLp = new ViewGroup.MarginLayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            int m = Math.round(12 * getResources().getDisplayMetrics().density);
-            mlp.setMargins(m, 0, m, m);
-            container.addView(btnAdvanced, Math.max(0, container.indexOfChild(btnParent)), mlp);
+            int sideMargin = Math.round(12 * d);
+            cardLp.setMargins(sideMargin, 0, sideMargin, sideMargin);
+            container.addView(card, Math.max(0, container.indexOfChild(btnParent)), cardLp);
         }
+
         binding.btnSave.setOnClickListener(v -> {
             String scId = getArguments() != null ? getArguments().getString("sc_id") : "";
             String jarPath = binding.tilAndroidJar.getEditText() != null && binding.tilAndroidJar.getEditText().getText() != null
@@ -287,5 +392,15 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
             return ((RadioButton) checked).getText().toString().trim();
         }
         return fallback;
+    }
+
+    private static GradientDrawable roundRect(int fillColor, float radiusPx, int strokeColor, float strokeWidthPx) {
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(fillColor);
+        gd.setCornerRadius(radiusPx);
+        if (strokeWidthPx > 0) {
+            gd.setStroke(Math.round(strokeWidthPx), strokeColor);
+        }
+        return gd;
     }
 }
