@@ -1,5 +1,10 @@
 package com.besome.sketch.tools;
 
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import pro.sketchware.khstudio.ai.AiLogHelper;
+
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -55,6 +60,17 @@ public class CompileLogActivity extends BaseAppCompatActivity {
             binding.topAppBar.setTitle(R.string.compile_log_last_compile_log);
         } else {
             binding.topAppBar.setTitle(R.string.common_word_compile_log);
+        int aiActionId = getResources().getIdentifier("action_ai_assist", "id", getPackageName());
+        if (aiActionId != 0 && binding.topAppBar.getMenu().findItem(aiActionId) == null) {
+            binding.topAppBar.getMenu().add(0, aiActionId, 0, "AI Assist");
+        }
+        binding.topAppBar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == aiActionId) {
+                openAiExplainError();
+                return true;
+            }
+            return false;
+        });
         }
 
         String sc_id = getIntent().getStringExtra("sc_id");
@@ -199,5 +215,17 @@ public class CompileLogActivity extends BaseAppCompatActivity {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void openAiExplainError() {
+        String rawLog = "";
+        try {
+            File logFile = new File(SKETCHWARE_DATA, sc_id + "/compile_log");
+            if (logFile.exists() && logFile.isFile()) {
+                rawLog = new String(Files.readAllBytes(logFile.toPath()), StandardCharsets.UTF_8);
+            }
+        } catch (Exception ignored) {
+        }
+        AiLogHelper.openExplainError(this, rawLog);
     }
 }
