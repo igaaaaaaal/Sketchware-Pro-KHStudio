@@ -7,6 +7,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -188,12 +190,19 @@ public class KhStudioManifestEditorDialog {
             lineNumbers.setText(sb.toString());
             statusBar.setText("XML  •  UTF-8  •  " + count + " lines");
         };
+        Handler hlHandler = new Handler(Looper.getMainLooper());
+        Runnable hlRunnable = () -> KhStudioSyntaxHighlighter.highlightXml(editor.getText());
         syncLines.run();
+        hlRunnable.run();
 
         editor.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override public void afterTextChanged(Editable s) { syncLines.run(); }
+            @Override public void afterTextChanged(Editable s) {
+                syncLines.run();
+                hlHandler.removeCallbacks(hlRunnable);
+                hlHandler.postDelayed(hlRunnable, 180);
+            }
         });
 
         btnValidate.setOnClickListener(v -> {
