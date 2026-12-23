@@ -2,6 +2,7 @@ package pro.sketchware.dialogs;
 
 import pro.sketchware.khstudio.ide.KhStudioBuildDoctor;
 import pro.sketchware.khstudio.ide.KhStudioBuildProfileManager;
+import pro.sketchware.khstudio.ide.KhStudioBuildProfileDialog;
 import java.util.List;
 
 import static mod.hey.studios.build.BuildSettings.SETTING_ANDROID_JAR_PATH;
@@ -11,6 +12,7 @@ import static mod.hey.studios.build.BuildSettings.SETTING_ENABLE_LOGCAT;
 import static mod.hey.studios.build.BuildSettings.SETTING_JAVA_VERSION;
 import static mod.hey.studios.build.BuildSettings.SETTING_JAVA_VERSION_10;
 import static mod.hey.studios.build.BuildSettings.SETTING_JAVA_VERSION_11;
+import static mod.hey.studios.build.BuildSettings.SETTING_JAVA_VERSION_17;
 import static mod.hey.studios.build.BuildSettings.SETTING_JAVA_VERSION_1_7;
 import static mod.hey.studios.build.BuildSettings.SETTING_JAVA_VERSION_1_8;
 import static mod.hey.studios.build.BuildSettings.SETTING_JAVA_VERSION_1_9;
@@ -60,7 +62,7 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
     }
 
     public static String[] getAvailableJavaVersions() {
-        return new String[]{SETTING_JAVA_VERSION_1_7, SETTING_JAVA_VERSION_1_8, SETTING_JAVA_VERSION_1_9, SETTING_JAVA_VERSION_10, SETTING_JAVA_VERSION_11,};
+        return new String[]{SETTING_JAVA_VERSION_1_7, SETTING_JAVA_VERSION_1_8, SETTING_JAVA_VERSION_1_9, SETTING_JAVA_VERSION_10, SETTING_JAVA_VERSION_11, SETTING_JAVA_VERSION_17};
     }
 
     public static void handleJavaVersionChange(String choice) {
@@ -105,6 +107,27 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
         setCheckboxValue(binding.cbEnableLogcat, SETTING_ENABLE_LOGCAT, true);
 
         binding.btnCancel.setOnClickListener(v -> dismiss());
+        if (binding.btnSave.getParent() instanceof ViewGroup) {
+            ViewGroup btnParent = (ViewGroup) binding.btnSave.getParent();
+            ViewGroup container = btnParent.getParent() instanceof ViewGroup ? (ViewGroup) btnParent.getParent() : btnParent;
+            com.google.android.material.button.MaterialButton btnAdvanced =
+                    new com.google.android.material.button.MaterialButton(
+                            requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            btnAdvanced.setText("SDK (API 34-37), Desugaring & Health Check");
+            btnAdvanced.setAllCaps(false);
+            btnAdvanced.setOnClickListener(v -> {
+                String scId = getArguments() != null ? getArguments().getString("sc_id") : "";
+                if (getActivity() != null) {
+                    dismiss();
+                    KhStudioBuildProfileDialog.show(getActivity(), scId);
+                }
+            });
+            ViewGroup.MarginLayoutParams mlp = new ViewGroup.MarginLayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            int m = Math.round(12 * getResources().getDisplayMetrics().density);
+            mlp.setMargins(m, 0, m, m);
+            container.addView(btnAdvanced, Math.max(0, container.indexOfChild(btnParent)), mlp);
+        }
         binding.btnSave.setOnClickListener(v -> {
             String scId = getArguments() != null ? getArguments().getString("sc_id") : "";
             String jarPath = binding.tilAndroidJar.getEditText() != null && binding.tilAndroidJar.getEditText().getText() != null
