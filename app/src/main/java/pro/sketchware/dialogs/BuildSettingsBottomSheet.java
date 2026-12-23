@@ -195,4 +195,15 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
             }
         });
     }
+
+    private String getSelectedRadioText(RadioGroup group, String fallback) {
+        if (group == null) return fallback;
+        int checkedId = group.getCheckedRadioButtonId();
+        if (checkedId == -1) return fallback;
+        View checked = group.findViewById(checkedId);
+        if (checked instanceof RadioButton && ((RadioButton) checked).getText() != null) {
+            return ((RadioButton) checked).getText().toString().trim();
+        }
+        return fallback;
+    }
 }
