@@ -23,4 +23,5 @@
     <item name="item_collection_manager" type="id" />
     <item name="item_direct_manifest_editor" type="id" />
     <item name="item_gradle_deps_editor" type="id" />
+    <item name="item_khstudio_terminal" type="id" />
 </resources>

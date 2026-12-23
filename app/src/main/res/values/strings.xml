@@ -965,4 +965,6 @@ ACTION_VIEW
     <string name="khstudio_direct_manifest_subtitle">Edit raw AndroidManifest.xml with validation</string>
     <string name="khstudio_gradle_editor_title">Dependencies (Gradle)</string>
     <string name="khstudio_gradle_editor_subtitle">Edit build.gradle dependencies &amp; repositories</string>
+    <string name="khstudio_terminal_title">KHStudio Shell</string>
+    <string name="khstudio_terminal_subtitle">Run quick shell commands in project folder</string>
 </resources>
