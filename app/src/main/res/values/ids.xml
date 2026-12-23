@@ -25,4 +25,5 @@
     <item name="item_gradle_deps_editor" type="id" />
     <item name="item_khstudio_terminal" type="id" />
     <item name="item_khstudio_project_tools" type="id" />
+    <item name="item_khstudio_apk_analyzer" type="id" />
 </resources>

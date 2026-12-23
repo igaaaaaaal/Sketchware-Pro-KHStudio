@@ -969,4 +969,6 @@ ACTION_VIEW
     <string name="khstudio_terminal_subtitle">Run quick shell commands in project folder</string>
     <string name="khstudio_project_tools_title">Project Tools</string>
     <string name="khstudio_project_tools_subtitle">Global search, zip snapshot &amp; cache cleaner</string>
+    <string name="khstudio_apk_analyzer_title">APK Analyzer</string>
+    <string name="khstudio_apk_analyzer_subtitle">Analyze source, resources &amp; APK size</string>
 </resources>
