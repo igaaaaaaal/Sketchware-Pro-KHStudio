@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#12161F"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ai_settings_title"
+            android:textColor="#F3F6FA"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="14dp"
+            android:text="KHStudio v8.0 • OpenAI-compatible endpoint"
+            android:textColor="#8FA0B5"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/et_ai_base_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1B2230"
+            android:hint="@string/ai_base_url_hint"
+            android:inputType="textUri"
+            android:padding="12dp"
+            android:textColor="#E6EDF7"
+            android:textColorHint="#6C7C93"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/et_ai_model"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="#1B2230"
+            android:hint="@string/ai_model_hint"
+            android:inputType="text"
+            android:padding="12dp"
+            android:textColor="#E6EDF7"
+            android:textColorHint="#6C7C93"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/et_ai_api_key"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="#1B2230"
+            android:hint="@string/ai_api_key_hint"
+            android:inputType="textPassword"
+            android:padding="12dp"
+            android:textColor="#E6EDF7"
+            android:textColorHint="#6C7C93"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btn_ai_test"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:backgroundTint="#2563EB"
+                android:text="@string/ai_test_connection"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btn_ai_clear"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="#2A3241"
+                android:text="@string/ai_clear_token"
+                android:textAllCaps="false"
+                android:textColor="#FCA5A5" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_ai_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textColor="#94A3B8"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
