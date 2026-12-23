@@ -26,4 +26,5 @@
     <item name="item_khstudio_terminal" type="id" />
     <item name="item_khstudio_project_tools" type="id" />
     <item name="item_khstudio_apk_analyzer" type="id" />
+    <item name="item_khstudio_build_profiles" type="id" />
 </resources>

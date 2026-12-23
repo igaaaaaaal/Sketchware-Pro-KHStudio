@@ -971,4 +971,6 @@ ACTION_VIEW
     <string name="khstudio_project_tools_subtitle">Global search, zip snapshot &amp; cache cleaner</string>
     <string name="khstudio_apk_analyzer_title">APK Analyzer</string>
     <string name="khstudio_apk_analyzer_subtitle">Analyze source, resources &amp; APK size</string>
+    <string name="khstudio_build_profiles_title">Build Profiles &amp; Health</string>
+    <string name="khstudio_build_profiles_subtitle">Switch presets &amp; run pre-build checks</string>
 </resources>
