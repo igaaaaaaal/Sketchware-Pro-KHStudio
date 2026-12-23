@@ -1,5 +1,8 @@
 package mod.hey.studios.code;
 
+import pro.sketchware.khstudio.ai.AiQuickAssistDialog;
+import pro.sketchware.khstudio.ide.KhStudioSnippetDialog;
+
 import static pro.sketchware.utility.GsonUtils.getGson;
 
 import android.app.Activity;
@@ -592,7 +595,25 @@ public class SrcCodeEditor extends BaseAppCompatActivity {
                         }, 250);
                         break;
 
-                    case 9: // Select theme
+                    case 0x7F0A9904:
+    if (getContext() instanceof android.app.Activity) {
+        String code = editor != null && editor.getText() != null ? editor.getText().toString() : "";
+        AiQuickAssistDialog.show((android.app.Activity) getContext(), code);
+    }
+    return true;
+case 0x7F0A9903:
+    if (getContext() instanceof android.app.Activity) {
+        KhStudioSnippetDialog.show((android.app.Activity) getContext(), code -> {
+            try {
+                editor.insertText(code, code.length());
+            } catch (Throwable ignored) {
+                String cur = editor != null && editor.getText() != null ? editor.getText().toString() : "";
+                if (editor != null) editor.setText(cur.isEmpty() ? code : cur + "\n" + code);
+            }
+        });
+    }
+    return true;
+case 9: // Select theme
                         if (binding.editor.getColorScheme() instanceof TextMateColorScheme) {
                             showSwitchTextMateThemeDialog(this, binding.editor, (dialog, which) -> {
                                 applyEditorTheme(true, which);

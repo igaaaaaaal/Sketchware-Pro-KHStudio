@@ -257,7 +257,7 @@
     <string name="design_progress_signing_apk">Signing APK...</string>
     <string name="design_show_apk_signatures">Show Apk signatures</string>
     <string name="design_show_compile_log">Show compile log</string>
-    <string name="design_show_last_compile_error">Show last compile error</string>
+    <string name="design_show_last_compile_error">Build Output & Problems</string>
     <string name="design_show_source_code">Show source code</string>
     <string name="design_starting_build">Starting build...</string>
     <string name="design_stop">Stop</string>
