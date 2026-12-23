@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.os.Build;
 
+import java.io.File;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Formatter;
@@ -34,28 +35,40 @@ public class ApkUtils {
     @SuppressWarnings("deprecation")
     public static String getSignature(String algorithm) {
         if (apkPath == null || apkPath.isEmpty()) {
-            return "APK path must be set before computing signature.";
+            return "APK path belum diset.";
+        }
+        File apkFile = new File(apkPath);
+        if (!apkFile.exists() || apkFile.length() == 0) {
+            return "File APK tidak ditemukan: " + apkPath;
         }
         if (appContext == null) {
-            return "Context must be set before reading APK certificate.";
+            return "Context belum diset.";
         }
 
         try {
             PackageManager pm = appContext.getPackageManager();
-            Signature[] signatures;
+            Signature[] signatures = null;
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 PackageInfo info = pm.getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNING_CERTIFICATES);
-                if (info == null || info.signingInfo == null) return null;
-                signatures = info.signingInfo.hasMultipleSigners()
-                        ? info.signingInfo.getApkContentsSigners()
-                        : info.signingInfo.getSigningCertificateHistory();
-            } else {
-                PackageInfo info = pm.getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNATURES);
-                if (info == null) return null;
-                signatures = info.signatures;
+                if (info != null && info.signingInfo != null) {
+                    signatures = info.signingInfo.hasMultipleSigners()
+                            ? info.signingInfo.getApkContentsSigners()
+                            : info.signingInfo.getSigningCertificateHistory();
+                }
             }
 
-            if (signatures == null || signatures.length == 0) return null;
+            // Fallback ke GET_SIGNATURES (penting untuk APK yang hanya ditandatangani v1 / JAR)
+            if (signatures == null || signatures.length == 0) {
+                PackageInfo legacyInfo = pm.getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNATURES);
+                if (legacyInfo != null) {
+                    signatures = legacyInfo.signatures;
+                }
+            }
+
+            if (signatures == null || signatures.length == 0) {
+                return null;
+            }
             MessageDigest digest = MessageDigest.getInstance(algorithm);
             digest.update(signatures[0].toByteArray());
             return byteArrayToHex(digest.digest());
