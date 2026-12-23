@@ -1,5 +1,7 @@
 package pro.sketchware.activities.main.activities;
 
+import pro.sketchware.khstudio.ai.AiSettingsDialog;
+
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -273,6 +275,9 @@ public class MainActivity extends BasePermissionAppCompatActivity {
     private Fragment getFragmentForNavId(int navItemId) {
         if (navItemId == R.id.item_projects) {
             return projectsFragment;
+        } else if (navItemId == getResources().getIdentifier("item_ai_settings", "id", getPackageName())) {
+            AiSettingsDialog.show(this);
+            return true;
         } else if (navItemId == R.id.item_sketchub) {
             return projectsStoreFragment;
         }
