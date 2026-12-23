@@ -10,33 +10,41 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.beside.sketchware.R;
-
 public class AiSettingsDialog {
 
     public static void show(Context context) {
         AiTokenManager tokenManager = new AiTokenManager(context);
         AiAssistantClient client = new AiAssistantClient(tokenManager);
 
-        View view = LayoutInflater.from(context).inflate(R.layout.dialog_ai_settings, null, false);
-        EditText etBaseUrl = view.findViewById(R.id.et_ai_base_url);
-        EditText etModel = view.findViewById(R.id.et_ai_model);
-        EditText etApiKey = view.findViewById(R.id.et_ai_api_key);
-        Button btnTest = view.findViewById(R.id.btn_ai_test);
-        Button btnClear = view.findViewById(R.id.btn_ai_clear);
-        TextView tvStatus = view.findViewById(R.id.tv_ai_status);
+        int layoutId = context.getResources().getIdentifier(
+                "dialog_ai_settings", "layout", context.getPackageName());
+        if (layoutId == 0) {
+            Toast.makeText(context, "Layout dialog_ai_settings tidak ditemukan.", Toast.LENGTH_SHORT).show();
+            client.shutdown();
+            return;
+        }
+        View view = LayoutInflater.from(context).inflate(layoutId, null, false);
+        EditText etBaseUrl = view.findViewById(id(context, "et_ai_base_url"));
+        EditText etModel = view.findViewById(id(context, "et_ai_model"));
+        EditText etApiKey = view.findViewById(id(context, "et_ai_api_key"));
+        Button btnTest = view.findViewById(id(context, "btn_ai_test"));
+        Button btnClear = view.findViewById(id(context, "btn_ai_clear"));
+        TextView tvStatus = view.findViewById(id(context, "tv_ai_status"));
 
         etBaseUrl.setText(tokenManager.getBaseUrl());
         etModel.setText(tokenManager.getModel());
         etApiKey.setText(tokenManager.getApiKey());
         tvStatus.setText(tokenManager.hasApiKey() ? "Status: Token tersimpan" : "Status: Belum ada token");
 
+        int saveStringId = context.getResources().getIdentifier(
+                "common_message_complete_save", "string", context.getPackageName());
+        String saveLabel = saveStringId != 0 ? context.getString(saveStringId) : "Save";
+
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setView(view)
-                .setPositiveButton(R.string.common_message_complete_save, null)
+                .setPositiveButton(saveLabel, null)
                 .setNegativeButton(android.R.string.cancel, (d, w) -> client.shutdown())
                 .create();
-
         dialog.setOnShowListener(d -> {
             Button saveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             saveBtn.setOnClickListener(v -> {
@@ -45,7 +53,7 @@ public class AiSettingsDialog {
                         etModel.getText().toString(),
                         etApiKey.getText().toString()
                 );
-                Toast.makeText(context, R.string.common_message_complete_save, Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, saveLabel, Toast.LENGTH_SHORT).show();
                 client.shutdown();
                 dialog.dismiss();
             });
@@ -57,7 +65,6 @@ public class AiSettingsDialog {
             tvStatus.setText("Status: Token dihapus");
             tvStatus.setTextColor(0xFFFCA5A5);
         });
-
         btnTest.setOnClickListener(v -> {
             String key = etApiKey.getText().toString().trim();
             if (TextUtils.isEmpty(key)) {
@@ -81,7 +88,6 @@ public class AiSettingsDialog {
                     tvStatus.setText("Connected: " + content);
                     tvStatus.setTextColor(0xFF86EFAC);
                 }
-
                 @Override
                 public void onError(String message) {
                     btnTest.setEnabled(true);
@@ -93,5 +99,9 @@ public class AiSettingsDialog {
 
         dialog.setOnDismissListener(d -> client.shutdown());
         dialog.show();
+    }
+
+    private static int id(Context context, String name) {
+        return context.getResources().getIdentifier(name, "id", context.getPackageName());
     }
 }
