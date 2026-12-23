@@ -595,24 +595,24 @@ public class SrcCodeEditor extends BaseAppCompatActivity {
                         }, 250);
                         break;
 
-                    case 0x7F0A9904:
-    if (getContext() instanceof android.app.Activity) {
-        String code = editor != null && editor.getText() != null ? editor.getText().toString() : "";
-        AiQuickAssistDialog.show((android.app.Activity) getContext(), code);
-    }
-    return true;
-case 0x7F0A9903:
-    if (getContext() instanceof android.app.Activity) {
-        KhStudioSnippetDialog.show((android.app.Activity) getContext(), code -> {
-            try {
-                editor.insertText(code, code.length());
-            } catch (Throwable ignored) {
-                String cur = editor != null && editor.getText() != null ? editor.getText().toString() : "";
-                if (editor != null) editor.setText(cur.isEmpty() ? code : cur + "\n" + code);
-            }
-        });
-    }
-    return true;
+                    case 0x7F0A9904: {
+                        String code = (binding != null && binding.editor != null && binding.editor.getText() != null)
+                                ? binding.editor.getText().toString() : "";
+                        AiQuickAssistDialog.show(SrcCodeEditor.this, code);
+                        return true;
+                    }
+                    case 0x7F0A9903: {
+                        KhStudioSnippetDialog.show(SrcCodeEditor.this, code -> {
+                            if (binding == null || binding.editor == null) return;
+                            try {
+                                binding.editor.insertText(code, code.length());
+                            } catch (Throwable ignored) {
+                                String cur = binding.editor.getText() != null ? binding.editor.getText().toString() : "";
+                                binding.editor.setText(cur.isEmpty() ? code : cur + "\n" + code);
+                            }
+                        });
+                        return true;
+                    }
 case 9: // Select theme
                         if (binding.editor.getColorScheme() instanceof TextMateColorScheme) {
                             showSwitchTextMateThemeDialog(this, binding.editor, (dialog, which) -> {
