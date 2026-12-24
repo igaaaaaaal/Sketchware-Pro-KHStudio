@@ -1028,6 +1028,20 @@ public class ExtraPaletteBlock {
                     logicEditor.a(" ", "AsyncTaskExecute");
                     logicEditor.a(" ", "AsyncTaskPublishProgress");
                 }
+                if (extraBlocks.isComponentUsed(37)) {
+                    logicEditor.a("ClipboardManager", getTitleBgColor());
+                    logicEditor.a(" ", "clipboardCopy");
+                    logicEditor.a("s", "clipboardPaste");
+                }
+                if (extraBlocks.isComponentUsed(38)) {
+                    logicEditor.a("DownloadManager", getTitleBgColor());
+                    logicEditor.a(" ", "downloadManagerEnqueue");
+                }
+                if (extraBlocks.isComponentUsed(39)) {
+                    logicEditor.a("Snackbar", getTitleBgColor());
+                    logicEditor.a(" ", "snackbarShow");
+                    logicEditor.a(" ", "snackbarShowLong");
+                }
                 if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_DIALOG)
                         || extraBlocks.isCustomVarUsed("Dialog")) {
                     logicEditor.a("Dialog", getTitleBgColor());

@@ -303,6 +303,56 @@ public class BlocksHandler {
         arrayList.add(hashMap);
 
         hashMap = new HashMap<>();
+        hashMap.put("name", "clipboardCopy");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText(\"clip\", %s));");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "copy text %s to clipboard");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "clipboardPaste");
+        hashMap.put("type", "s");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "(((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).hasPrimaryClip() ? String.valueOf(((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).getPrimaryClip().getItemAt(0).getText()) : \"\")");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "get clipboard text");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "downloadManagerEnqueue");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "android.app.DownloadManager.Request _req = new android.app.DownloadManager.Request(android.net.Uri.parse(%s)); _req.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED); _req.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, %s); ((android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(_req);");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "download url %s as file %s");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "snackbarShow");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "com.google.android.material.snackbar.Snackbar.make(%s, %s, com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "show snackbar on %m.view message %s");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "snackbarShowLong");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "com.google.android.material.snackbar.Snackbar.make(%s, %s, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "show long snackbar on %m.view message %s");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
         hashMap.put("name", "progressdialogSetCanceledOutside");
         hashMap.put("type", " ");
         hashMap.put("typeName", "");

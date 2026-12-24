@@ -55,6 +55,15 @@ public class ComponentsHandler {
         if (name.equals("AsyncTask")) {
             return 36;
         }
+        if (name.equals("ClipboardManager")) {
+            return 37;
+        }
+        if (name.equals("DownloadManager")) {
+            return 38;
+        }
+        if (name.equals("Snackbar")) {
+            return 39;
+        }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -94,6 +103,15 @@ public class ComponentsHandler {
     public static String typeName(int id) {
         if (id == 36) {
             return "AsyncTask";
+        }
+        if (id == 37) {
+            return "ClipboardManager";
+        }
+        if (id == 38) {
+            return "DownloadManager";
+        }
+        if (id == 39) {
+            return "Snackbar";
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
@@ -137,6 +155,15 @@ public class ComponentsHandler {
         if (id == 36) {
             return "AsyncTask";
         }
+        if (id == 37) {
+            return "ClipboardManager";
+        }
+        if (id == 38) {
+            return "DownloadManager";
+        }
+        if (id == 39) {
+            return "Snackbar";
+        }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -177,6 +204,15 @@ public class ComponentsHandler {
     public static int icon(int id) {
         if (id == 36) {
             return R.drawable.ic_cycle_color_48dp;
+        }
+        if (id == 37) {
+            return R.drawable.ic_mtrl_edittext;
+        }
+        if (id == 38) {
+            return R.drawable.ic_mtrl_list;
+        }
+        if (id == 39) {
+            return R.drawable.ic_mtrl_badge;
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
@@ -313,6 +349,15 @@ public class ComponentsHandler {
         if (id == 36) {
             return "AsyncTask";
         }
+        if (id == 37) {
+            return "ClipboardManager";
+        }
+        if (id == 38) {
+            return "DownloadManager";
+        }
+        if (id == 39) {
+            return "Snackbar";
+        }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -357,6 +402,9 @@ public class ComponentsHandler {
     //structure : list.add(new ComponentBean(27));
     public static void add(ArrayList<ComponentBean> list) {
         list.add(new ComponentBean(36));
+        list.add(new ComponentBean(37));
+        list.add(new ComponentBean(38));
+        list.add(new ComponentBean(39));
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -383,7 +431,7 @@ public class ComponentsHandler {
      * @return The Custom Component's {@code typeName}, or "#" for AsyncTask
      */
     public static String getTypeName(int id) {
-        if (id == 36) {
+        if (id == 36 || id == 37 || id == 38 || id == 39) {
             return "#";
         }
 
@@ -459,6 +507,15 @@ public class ComponentsHandler {
     public static String getClassByTypeName(@NonNull String name) {
         if (name.equals("AsyncTask")) {
             return "Component.AsyncTask";
+        }
+        if (name.equals("ClipboardManager")) {
+            return "Component.ClipboardManager";
+        }
+        if (name.equals("DownloadManager")) {
+            return "Component.DownloadManager";
+        }
+        if (name.equals("Snackbar")) {
+            return "Component.Snackbar";
         }
 
         for (int i = 0, customComponentsSize = cachedCustomComponents.size(); i < customComponentsSize; i++) {
