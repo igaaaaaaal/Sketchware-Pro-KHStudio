@@ -4,6 +4,9 @@ import static android.text.TextUtils.isEmpty;
 import static com.besome.sketch.Config.VAR_DEFAULT_TARGET_SDK_VERSION;
 
 import android.Manifest;
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import android.app.Service;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -470,6 +473,14 @@ public class Ix {
             writePermission(a, Manifest.permission.WAKE_LOCK);
             writePermission(a, "com.google.android.c2dm.permission.RECEIVE");
         }
+        // Auto-permissions for v8 inline blocks (ID 37-51)
+        if (hasProjectBlockUsage(c.sc_id, "downloadManagerEnqueue")) {
+            writePermission(a, Manifest.permission.INTERNET);
+        }
+        if (hasProjectBlockUsage(c.sc_id, "connectivityIsConnected")
+                || hasProjectBlockUsage(c.sc_id, "connectivityIsWifi")) {
+            writePermission(a, Manifest.permission.ACCESS_NETWORK_STATE);
+        }
         AndroidManifestInjector.getP(a, c.sc_id);
 
         if (c.isAdMobEnabled || c.isTextToSpeechUsed || c.isSpeechToTextUsed) {
@@ -747,5 +758,36 @@ public class Ix {
             }
         }
         return new ArrayList<>();
+    }
+
+    private static boolean hasProjectBlockUsage(String scId, String token) {
+        if (scId == null || token == null) return false;
+        File[] dirs = {
+                new File("/sdcard/.sketchware/mysc/" + scId + "/app/src/main/java"),
+                new File("/sdcard/.sketchware/data/" + scId + "/logic")
+        };
+        for (File dir : dirs) {
+            if (dir.exists() && scanDirForToken(dir, token)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean scanDirForToken(File dir, String token) {
+        File[] children = dir.listFiles();
+        if (children == null) return false;
+        for (File child : children) {
+            if (child.isDirectory()) {
+                if (scanDirForToken(child, token)) return true;
+            } else if (child.length() < 2_000_000L) {
+                try {
+                    String content = new String(Files.readAllBytes(child.toPath()), StandardCharsets.UTF_8);
+                    if (content.contains(token)) return true;
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        return false;
     }
 }
