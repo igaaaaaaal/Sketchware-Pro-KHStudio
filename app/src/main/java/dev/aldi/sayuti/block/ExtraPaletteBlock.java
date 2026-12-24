@@ -1096,6 +1096,23 @@ public class ExtraPaletteBlock {
                     logicEditor.a("s", "appVersionName");
                     logicEditor.a(" ", "appOpenSettings");
                 }
+                if (extraBlocks.isComponentUsed(49)) {
+                    logicEditor.a("BrowserManager", getTitleBgColor());
+                    logicEditor.a(" ", "browserOpenUrl");
+                    logicEditor.a(" ", "browserOpenPlayStore");
+                }
+                if (extraBlocks.isComponentUsed(50)) {
+                    logicEditor.a("PhoneHelper", getTitleBgColor());
+                    logicEditor.a(" ", "phoneOpenDialer");
+                    logicEditor.a(" ", "phoneSendSms");
+                }
+                if (extraBlocks.isComponentUsed(51)) {
+                    logicEditor.a("StorageInfo", getTitleBgColor());
+                    logicEditor.a("d", "storageFreeMb");
+                    logicEditor.a("d", "storageTotalMb");
+                    logicEditor.a("s", "storageFilesDir");
+                    logicEditor.a("s", "storageCacheDir");
+                }
                 if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_DIALOG)
                         || extraBlocks.isCustomVarUsed("Dialog")) {
                     logicEditor.a("Dialog", getTitleBgColor());

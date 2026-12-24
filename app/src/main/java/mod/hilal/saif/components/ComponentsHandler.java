@@ -91,6 +91,15 @@ public class ComponentsHandler {
         if (name.equals("AppInfo")) {
             return 48;
         }
+        if (name.equals("BrowserManager")) {
+            return 49;
+        }
+        if (name.equals("PhoneHelper")) {
+            return 50;
+        }
+        if (name.equals("StorageInfo")) {
+            return 51;
+        }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -166,6 +175,15 @@ public class ComponentsHandler {
         }
         if (id == 48) {
             return "AppInfo";
+        }
+        if (id == 49) {
+            return "BrowserManager";
+        }
+        if (id == 50) {
+            return "PhoneHelper";
+        }
+        if (id == 51) {
+            return "StorageInfo";
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
@@ -303,6 +321,15 @@ public class ComponentsHandler {
         }
         if (id == 48) {
             return R.drawable.ic_mtrl_tabs;
+        }
+        if (id == 49) {
+            return R.drawable.ic_mtrl_login;
+        }
+        if (id == 50) {
+            return R.drawable.ic_mtrl_edittext;
+        }
+        if (id == 51) {
+            return R.drawable.ic_mtrl_list;
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
@@ -513,6 +540,9 @@ public class ComponentsHandler {
         list.add(new ComponentBean(46));
         list.add(new ComponentBean(47));
         list.add(new ComponentBean(48));
+        list.add(new ComponentBean(49));
+        list.add(new ComponentBean(50));
+        list.add(new ComponentBean(51));
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -539,7 +569,7 @@ public class ComponentsHandler {
      * @return The Custom Component's {@code typeName}, or "#" for AsyncTask
      */
     public static String getTypeName(int id) {
-        if (id == 36 || id == 37 || id == 38 || id == 39 || id == 40 || id == 41 || id == 42 || id == 43 || id == 44 || id == 45 || id == 46 || id == 47 || id == 48) {
+        if (id == 36 || id == 37 || id == 38 || id == 39 || id == 40 || id == 41 || id == 42 || id == 43 || id == 44 || id == 45 || id == 46 || id == 47 || id == 48 || id == 49 || id == 50 || id == 51) {
             return "#";
         }
 
@@ -651,6 +681,15 @@ public class ComponentsHandler {
         }
         if (name.equals("AppInfo")) {
             return "Component.AppInfo";
+        }
+        if (name.equals("BrowserManager")) {
+            return "Component.BrowserManager";
+        }
+        if (name.equals("PhoneHelper")) {
+            return "Component.PhoneHelper";
+        }
+        if (name.equals("StorageInfo")) {
+            return "Component.StorageInfo";
         }
 
         for (int i = 0, customComponentsSize = cachedCustomComponents.size(); i < customComponentsSize; i++) {
