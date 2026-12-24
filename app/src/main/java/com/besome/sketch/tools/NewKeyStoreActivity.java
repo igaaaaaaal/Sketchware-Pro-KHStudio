@@ -2,6 +2,8 @@ package com.besome.sketch.tools;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.EditText;
@@ -13,12 +15,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.File;
+import java.util.Locale;
 
-import a.a.a.RB;
 import a.a.a.SB;
+import a.a.a.UiUtils;
 import a.a.a.VB;
 import a.a.a.bB;
-import a.a.a.UiUtils;
 import a.a.a.oB;
 import a.a.a.wq;
 import mod.hey.studios.util.Helper;
@@ -30,21 +32,11 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
 
     public KeystoreNewBinding binding;
 
-    /**
-     * Which save request currently owns the keystore destination, across activity
-     * instances (back out and reopen re-runs save() on a fresh instance). An abandoned
-     * worker whose token no longer matches must not write the keystore or report success.
-     */
-    private static final java.util.concurrent.atomic.AtomicReference<String> activeSaveToken = new java.util.concurrent.atomic.AtomicReference<>(null);
+    private static final java.util.concurrent.atomic.AtomicReference<String> activeSaveToken =
+            new java.util.concurrent.atomic.AtomicReference<>(null);
     private String saveToken;
 
     private final int validityInYears = StrongKeyStoreCreator.DEFAULT_VALIDITY_YEARS;
-    private RB organizationValidator;
-    private RB localityValidator;
-    private RB stateValidator;
-    private RB countryValidator;
-    private RB commonNameValidator;
-    private RB organizationalUnitValidator;
     private EditText alias;
     private EditText password;
     private EditText passwordConfirm;
@@ -54,6 +46,14 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
     private EditText locality;
     private EditText state;
     private EditText country;
+
+    private TextInputLayout tilCommonName;
+    private TextInputLayout tilOrganizationalUnit;
+    private TextInputLayout tilOrganization;
+    private TextInputLayout tilLocality;
+    private TextInputLayout tilState;
+    private TextInputLayout tilCountry;
+
     private VB aliasValidator;
     private SB passwordValidator, passwordConfirmValidator;
 
@@ -84,6 +84,42 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
         dialog.show();
     }
 
+    private boolean validateDnField(TextInputLayout til, EditText et) {
+        String val = Helper.getText(et).trim();
+        if (val.isEmpty()) {
+            til.setError("Tidak boleh kosong");
+            return false;
+        }
+        if (!val.matches("^[A-Za-z0-9 _.\\-]+$")) {
+            til.setError("Gunakan huruf, angka, spasi, _, -, atau .");
+            return false;
+        }
+        til.setError(null);
+        return true;
+    }
+
+    private boolean validateCountryField() {
+        String code = Helper.getText(country).trim().toUpperCase(Locale.ROOT);
+        if (!code.matches("^[A-Z]{2}$")) {
+            tilCountry.setError("Gunakan 2 huruf kode negara (contoh: ID, US)");
+            return false;
+        }
+        tilCountry.setError(null);
+        return true;
+    }
+
+    private void clearErrorOnTyping(EditText et, TextInputLayout til) {
+        et.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (til.getError() != null) {
+                    til.setError(null);
+                }
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+    }
+
     private void save() {
         if (passwordValidator.b() && passwordConfirmValidator.b()) {
             String text = Helper.getText(password);
@@ -95,32 +131,21 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
             }
 
             if (!aliasValidator.b()) return;
-            if (!commonNameValidator.b()) return;
+            if (!validateDnField(tilCommonName, commonName)) return;
+            if (!validateDnField(tilOrganizationalUnit, organizationalUnit)) return;
+            if (!validateDnField(tilOrganization, organization)) return;
+            if (!validateDnField(tilLocality, locality)) return;
+            if (!validateDnField(tilState, state)) return;
+            if (!validateCountryField()) return;
 
-            if (!organizationalUnitValidator.b()) return;
+            String countryCode = Helper.getText(country).trim().toUpperCase(Locale.ROOT);
 
-            if (!organizationValidator.b()) return;
-
-            if (!localityValidator.b()) return;
-
-            if (!stateValidator.b()) return;
-
-            String countryCode = Helper.getText(country).trim().toUpperCase(java.util.Locale.ROOT);
-            if (!countryCode.matches("^[A-Z]{2}$")) {
-                country.setError("Gunakan 2 huruf kode negara (contoh: ID, US)");
-                return;
-            } else {
-                country.setError(null);
-            }
-
-            String dn = new StringBuilder("CN=")
-                    .append(Helper.getText(commonName))
-                    .append(", OU=").append(Helper.getText(organizationalUnit))
-                    .append(", O=").append(Helper.getText(organization))
-                    .append(", L=").append(Helper.getText(locality))
-                    .append(", ST=").append(Helper.getText(state))
-                    .append(", C=").append(countryCode)
-                    .toString();
+            String dn = "CN=" + Helper.getText(commonName).trim()
+                    + ", OU=" + Helper.getText(organizationalUnit).trim()
+                    + ", O=" + Helper.getText(organization).trim()
+                    + ", L=" + Helper.getText(locality).trim()
+                    + ", ST=" + Helper.getText(state).trim()
+                    + ", C=" + countryCode;
 
             try {
                 String keystorePath = wq.j();
@@ -131,28 +156,18 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
 
                 char[] pass = text.toCharArray();
                 String aliasText = Helper.getText(alias);
-                // Claim ownership of the destination: a stale worker from a previous
-                // instance must not overwrite this keystore (see activeSaveToken).
                 saveToken = java.util.UUID.randomUUID().toString();
                 activeSaveToken.set(saveToken);
-                // RSA key generation and filesystem writes can take seconds; keep them off
-                // the main thread and prevent duplicate submissions while running.
                 binding.btnKeystoreSave.setEnabled(false);
                 binding.btnKeystoreCancel.setEnabled(false);
                 binding.btnKeystoreSave.post(() -> new Thread(() -> {
                     try {
                         byte[] keystoreBytes = StrongKeyStoreCreator.createKeystore(
                                 dn, validityInYears, aliasText, pass);
-                        // Ownership check: if the user backed out and reopened the screen, a
-                        // newer save request owns this destination - an abandoned worker from
-                        // the dead instance must neither overwrite the keystore nor report
-                        // success with credentials the file doesn't match.
                         if (!saveToken.equals(activeSaveToken.get())) return;
                         new oB().a(keystorePath, keystoreBytes);
                         if (!saveToken.equals(activeSaveToken.get())) return;
                         runOnUiThread(() -> {
-                            // The user may have backed out during generation; a dead activity
-                            // can't show dialogs (BadTokenException on an invalid window token).
                             if (isFinishing() || isDestroyed()) return;
                             binding.btnKeystoreSave.setEnabled(true);
                             binding.btnKeystoreCancel.setEnabled(true);
@@ -173,7 +188,6 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
                 showDoneDialog(false, null);
             }
         }
-
     }
 
     @Override
@@ -191,8 +205,6 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
     @Override
     public void onDestroy() {
         super.onDestroy();
-        // Invalidate this instance's save request: its worker (if still running) must not
-        // commit the keystore or report success after the user left the screen.
         activeSaveToken.compareAndSet(saveToken, null);
     }
 
@@ -217,6 +229,7 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
 
         binding.btnKeystoreSave.setOnClickListener(this);
         binding.btnKeystoreCancel.setOnClickListener(this);
+
         alias = binding.etKeystoreAlias;
         TextInputLayout tilAlias = binding.tiKeystoreAlias;
         password = binding.etKeystorePasswd;
@@ -226,30 +239,30 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
         EditText validity = binding.etValidYear;
         validity.setText(String.valueOf(validityInYears));
         binding.tvCertTitle.setText(Helper.getResString(R.string.myprojects_sign_apk_new_certificate_title_certificate));
-        commonName = binding.etDnCn;
-        TextInputLayout tilCommonName = binding.tiDnCn;
-        organizationalUnit = binding.etDnOu;
-        TextInputLayout tilOrganizationalUnit = binding.tiDnOu;
-        organization = binding.etDnO;
-        TextInputLayout tilOrganization = binding.tiDnO;
-        locality = binding.etDnL;
-        TextInputLayout tilLocality = binding.tiDnL;
-        state = binding.etDnSt;
-        TextInputLayout tilState = binding.tiDnSt;
-        country = binding.etDnC;
-        TextInputLayout tilCountry = binding.tiDnC;
 
+        commonName = binding.etDnCn;
+        tilCommonName = binding.tiDnCn;
+        organizationalUnit = binding.etDnOu;
+        tilOrganizationalUnit = binding.tiDnOu;
+        organization = binding.etDnO;
+        tilOrganization = binding.tiDnO;
+        locality = binding.etDnL;
+        tilLocality = binding.tiDnL;
+        state = binding.etDnSt;
+        tilState = binding.tiDnSt;
+        country = binding.etDnC;
+        tilCountry = binding.tiDnC;
 
         aliasValidator = new VB(getApplicationContext(), tilAlias);
         passwordValidator = new SB(getApplicationContext(), tilPassword, 4, 32);
         passwordConfirmValidator = new SB(getApplicationContext(), tilPasswordConfirm, 4, 32);
-        commonNameValidator = new RB(getApplicationContext(), tilCommonName);
-        organizationalUnitValidator = new RB(getApplicationContext(), tilOrganizationalUnit);
-        organizationValidator = new RB(getApplicationContext(), tilOrganization);
-        localityValidator = new RB(getApplicationContext(), tilLocality);
-        stateValidator = new RB(getApplicationContext(), tilState);
-        countryValidator = new RB(getApplicationContext(), tilCountry);
 
+        clearErrorOnTyping(commonName, tilCommonName);
+        clearErrorOnTyping(organizationalUnit, tilOrganizationalUnit);
+        clearErrorOnTyping(organization, tilOrganization);
+        clearErrorOnTyping(locality, tilLocality);
+        clearErrorOnTyping(state, tilState);
+        clearErrorOnTyping(country, tilCountry);
 
         alias.setPrivateImeOptions("defaultInputmode=english;");
         commonName.setPrivateImeOptions("defaultInputmode=english;");
