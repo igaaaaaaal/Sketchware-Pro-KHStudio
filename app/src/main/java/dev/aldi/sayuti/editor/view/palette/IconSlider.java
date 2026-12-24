@@ -15,7 +15,7 @@ public class IconSlider extends IconBase implements AndroidxOrMaterialView {
     public IconSlider(Context context) {
         super(context);
         setWidgetName("Slider");
-        setIcon(R.drawable.ic_mtrl_seekbar);
+        setWidgetImage(R.drawable.ic_mtrl_seekbar);
     }
 
     @Override

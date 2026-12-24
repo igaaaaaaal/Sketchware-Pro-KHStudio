@@ -269,6 +269,7 @@ public class Gx {
 
             case "MaterialSwitch":
                 classInfos = "View.CompoundButton.Switch.MaterialSwitch";
+                break;
             case "Chip":
                 classInfos = "View.TextView.Button.CompoundButton.CheckBox.Chip";
                 break;
@@ -280,7 +281,6 @@ public class Gx {
                 break;
             case "MaterialDivider":
                 classInfos = "View.MaterialDivider";
-                break;
                 break;
 
             case "ShapeableImageView":

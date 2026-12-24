@@ -15,7 +15,7 @@ public class IconChip extends IconBase implements AndroidxOrMaterialView {
     public IconChip(Context context) {
         super(context);
         setWidgetName("Chip");
-        setIcon(R.drawable.ic_mtrl_badge);
+        setWidgetImage(R.drawable.ic_mtrl_badge);
     }
 
     @Override

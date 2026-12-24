@@ -15,7 +15,7 @@ public class IconMaterialDivider extends IconBase implements AndroidxOrMaterialV
     public IconMaterialDivider(Context context) {
         super(context);
         setWidgetName("MaterialDivider");
-        setIcon(R.drawable.ic_mtrl_rectangle);
+        setWidgetImage(R.drawable.ic_mtrl_rectangle);
     }
 
     @Override

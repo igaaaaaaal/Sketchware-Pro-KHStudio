@@ -526,9 +526,6 @@ public class mq {
             case "MaterialSwitch":
                 importList.add("com.google.android.material.materialswitch.MaterialSwitch");
                 break;
-            case "Chip":
-                importList.add("com.google.android.material.chip.Chip");
-                break;
             case "Slider":
                 importList.add("com.google.android.material.slider.Slider");
                 break;

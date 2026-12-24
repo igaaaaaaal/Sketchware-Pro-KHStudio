@@ -15,7 +15,7 @@ public class IconLinearProgressIndicator extends IconBase implements AndroidxOrM
     public IconLinearProgressIndicator(Context context) {
         super(context);
         setWidgetName("LinearProgressIndicator");
-        setIcon(R.drawable.ic_mtrl_progress);
+        setWidgetImage(R.drawable.ic_mtrl_progress);
     }
 
     @Override

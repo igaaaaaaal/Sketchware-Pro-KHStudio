@@ -40,6 +40,7 @@ public class ViewBeans {
     public static final int VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW = 50;
     public static final int VIEW_TYPE_LAYOUT_CHIPGROUP = 51;
     public static final int VIEW_TYPE_WIDGET_MATERIALSWITCH = 52;
+    public static final int VIEW_TYPE_WIDGET_RATINGBAR = 20;
     public static final int VIEW_TYPE_WIDGET_CHIP = 54;
     public static final int VIEW_TYPE_WIDGET_SLIDER = 55;
     public static final int VIEW_TYPE_WIDGET_LINEARPROGRESSINDICATOR = 56;
