@@ -326,7 +326,7 @@ public class BlocksHandler {
         hashMap.put("name", "downloadManagerEnqueue");
         hashMap.put("type", " ");
         hashMap.put("typeName", "");
-        hashMap.put("code", "android.app.DownloadManager.Request _req = new android.app.DownloadManager.Request(android.net.Uri.parse(%s)); _req.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED); _req.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, %s); ((android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(_req);");
+        hashMap.put("code", "{ android.app.DownloadManager.Request _req = new android.app.DownloadManager.Request(android.net.Uri.parse(%s)); _req.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED); _req.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, %s); ((android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(_req); }");
         hashMap.put("color", "#29A7E4");
         hashMap.put("palette", "7");
         hashMap.put("spec", "download url %s as file %s");
@@ -426,7 +426,7 @@ public class BlocksHandler {
         hashMap.put("name", "shareText");
         hashMap.put("type", " ");
         hashMap.put("typeName", "");
-        hashMap.put("code", "android.content.Intent _si = new android.content.Intent(android.content.Intent.ACTION_SEND); _si.setType(\"text/plain\"); _si.putExtra(android.content.Intent.EXTRA_TEXT, %s); startActivity(android.content.Intent.createChooser(_si, %s));");
+        hashMap.put("code", "{ android.content.Intent _si = new android.content.Intent(android.content.Intent.ACTION_SEND); _si.setType(\"text/plain\"); _si.putExtra(android.content.Intent.EXTRA_TEXT, %s); startActivity(android.content.Intent.createChooser(_si, %s)); }");
         hashMap.put("color", "#29A7E4");
         hashMap.put("palette", "7");
         hashMap.put("spec", "share text %s with title %s");
@@ -436,7 +436,7 @@ public class BlocksHandler {
         hashMap.put("name", "shareTextWithSubject");
         hashMap.put("type", " ");
         hashMap.put("typeName", "");
-        hashMap.put("code", "android.content.Intent _si = new android.content.Intent(android.content.Intent.ACTION_SEND); _si.setType(\"text/plain\"); _si.putExtra(android.content.Intent.EXTRA_SUBJECT, %s); _si.putExtra(android.content.Intent.EXTRA_TEXT, %s); startActivity(android.content.Intent.createChooser(_si, \"Share\"));");
+        hashMap.put("code", "{ android.content.Intent _si = new android.content.Intent(android.content.Intent.ACTION_SEND); _si.setType(\"text/plain\"); _si.putExtra(android.content.Intent.EXTRA_SUBJECT, %s); _si.putExtra(android.content.Intent.EXTRA_TEXT, %s); startActivity(android.content.Intent.createChooser(_si, \"Share\")); }");
         hashMap.put("color", "#29A7E4");
         hashMap.put("palette", "7");
         hashMap.put("spec", "share subject %s text %s");
@@ -466,7 +466,7 @@ public class BlocksHandler {
         hashMap.put("name", "screenHideKeyboard");
         hashMap.put("type", " ");
         hashMap.put("typeName", "");
-        hashMap.put("code", "android.view.View _v = getCurrentFocus(); if (_v != null) { ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(_v.getWindowToken(), 0); }");
+        hashMap.put("code", "{ android.view.View _v = getCurrentFocus(); if (_v != null) { ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(_v.getWindowToken(), 0); } }");
         hashMap.put("color", "#29A7E4");
         hashMap.put("palette", "7");
         hashMap.put("spec", "hide keyboard");
@@ -616,7 +616,7 @@ public class BlocksHandler {
         hashMap.put("name", "appOpenSettings");
         hashMap.put("type", " ");
         hashMap.put("typeName", "");
-        hashMap.put("code", "android.content.Intent _ai = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse(\"package:\" + getPackageName())); startActivity(_ai);");
+        hashMap.put("code", "{ android.content.Intent _ai = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse(\"package:\" + getPackageName())); startActivity(_ai); }");
         hashMap.put("color", "#29A7E4");
         hashMap.put("palette", "7");
         hashMap.put("spec", "open app settings");
@@ -656,7 +656,7 @@ public class BlocksHandler {
         hashMap.put("name", "phoneSendSms");
         hashMap.put("type", " ");
         hashMap.put("typeName", "");
-        hashMap.put("code", "android.content.Intent _sm = new android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse(\"smsto:\" + %s)); _sm.putExtra(\"sms_body\", %s); startActivity(_sm);");
+        hashMap.put("code", "{ android.content.Intent _sm = new android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse(\"smsto:\" + %s)); _sm.putExtra(\"sms_body\", %s); startActivity(_sm); }");
         hashMap.put("color", "#29A7E4");
         hashMap.put("palette", "7");
         hashMap.put("spec", "open SMS to %s message %s");
