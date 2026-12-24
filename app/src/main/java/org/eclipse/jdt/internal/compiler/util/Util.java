@@ -479,7 +479,7 @@ public class Util implements SuffixConstants {
 	 * @throws IOException if a problem occurred reading the stream.
 	 */
 	public static byte[] readNBytes(InputStream input, int byteLength) throws IOException {
-		return input.readNBytes(byteLength);
+		return readNBytesCompat(input, byteLength);
 	}
 
 	private static Map<String, byte[]> bomByEncoding = new HashMap<String, byte[]>();
@@ -1648,6 +1648,24 @@ byte[] buffer = new byte[8192];
 int read;
 while ((read = input.read(buffer)) != -1) {
 baos.write(buffer, 0, read);
+}
+return baos.toByteArray();
+}
+
+private static byte[] readNBytesCompat(InputStream input, int len) throws IOException {
+if (len < 0) {
+throw new IllegalArgumentException("len < 0");
+}
+java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream(Math.min(len, 8192));
+byte[] buffer = new byte[8192];
+int remaining = len;
+while (remaining > 0) {
+int read = input.read(buffer, 0, Math.min(buffer.length, remaining));
+if (read == -1) {
+break;
+}
+baos.write(buffer, 0, read);
+remaining -= read;
 }
 return baos.toByteArray();
 }
