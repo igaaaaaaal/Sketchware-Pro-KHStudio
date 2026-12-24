@@ -11,6 +11,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.besome.sketch.beans.ComponentBean;
 import com.besome.sketch.beans.ProjectFileBean;
+import androidx.recyclerview.widget.GridLayoutManager;
+
 import com.google.android.flexbox.AlignItems;
 import com.google.android.flexbox.FlexDirection;
 import com.google.android.flexbox.FlexWrap;
@@ -108,19 +110,17 @@ public class AddComponentBottomSheet extends BottomSheetDialogFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        FlexboxLayoutManager flexboxLayoutManager = new FlexboxLayoutManager(getContext(), FlexDirection.ROW, FlexWrap.WRAP);
-        flexboxLayoutManager.setJustifyContent(JustifyContent.FLEX_START);
-        flexboxLayoutManager.setAlignItems(AlignItems.CENTER);
+        GridLayoutManager gridLayoutManager = new GridLayoutManager(getContext(), 4);
 
         binding.title.setText(Helper.getResString(R.string.component_title_add_component));
         binding.componentList.setHasFixedSize(true);
         binding.componentList.setAdapter(new ComponentsAdapter());
-        binding.componentList.setLayoutManager(flexboxLayoutManager);
+        binding.componentList.setLayoutManager(gridLayoutManager);
 
         binding.componentList.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                FlexboxLayoutManager lm = (FlexboxLayoutManager) recyclerView.getLayoutManager();
+                GridLayoutManager lm = (GridLayoutManager) recyclerView.getLayoutManager();
                 if (lm == null) return;
                 int first = lm.findFirstCompletelyVisibleItemPosition();
                 int last = lm.findLastCompletelyVisibleItemPosition();
