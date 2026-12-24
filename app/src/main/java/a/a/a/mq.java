@@ -221,6 +221,11 @@ public class mq {
             case "nestedscrollview" -> "NestedScrollView";
             case "chipgroup" -> "ChipGroup";
             case "materialswitch" -> "MaterialSwitch";
+            case "chip" -> "Chip";
+            case "slider" -> "Slider";
+            case "linearprogressindicator" -> "LinearProgressIndicator";
+            case "materialdivider" -> "MaterialDivider";
+            case "ratingbar" -> "RatingBar";
             case "shapeableimageview" -> "ShapeableImageView";
             case "signinbutton" -> "SignInButton";
             case "materialButton" -> "MaterialButton";
@@ -522,6 +527,19 @@ public class mq {
 
             case "MaterialSwitch":
                 importList.add("com.google.android.material.materialswitch.MaterialSwitch");
+                break;
+            case "Chip":
+                importList.add("com.google.android.material.chip.Chip");
+                break;
+            case "Slider":
+                importList.add("com.google.android.material.slider.Slider");
+                break;
+            case "LinearProgressIndicator":
+                importList.add("com.google.android.material.progressindicator.LinearProgressIndicator");
+                break;
+            case "MaterialDivider":
+                importList.add("com.google.android.material.divider.MaterialDivider");
+                break;
                 return importList;
 
             case "ShapeableImageView":

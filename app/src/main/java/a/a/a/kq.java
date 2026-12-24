@@ -245,6 +245,11 @@ public class kq {
             case "nestedscrollview" -> "NestedScrollView";
             case "chipgroup" -> "ChipGroup";
             case "materialswitch" -> "MaterialSwitch";
+            case "chip" -> "Chip";
+            case "slider" -> "Slider";
+            case "linearprogressindicator" -> "LinearProgressIndicator";
+            case "materialdivider" -> "MaterialDivider";
+            case "ratingbar" -> "RatingBar";
             case "shapeableimageview" -> "ShapeableImageView";
             case "signinbutton" -> "SignInButton";
             case "materialButton" -> "MaterialButton";

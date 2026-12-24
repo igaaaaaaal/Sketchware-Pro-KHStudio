@@ -41,6 +41,11 @@ public class ViewBeans {
     public static final int VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW = 50;
     public static final int VIEW_TYPE_LAYOUT_CHIPGROUP = 51;
     public static final int VIEW_TYPE_WIDGET_MATERIALSWITCH = 52;
+    public static final int VIEW_TYPE_WIDGET_CHIP = 54;
+    public static final int VIEW_TYPE_WIDGET_SLIDER = 55;
+    public static final int VIEW_TYPE_WIDGET_LINEARPROGRESSINDICATOR = 56;
+    public static final int VIEW_TYPE_WIDGET_MATERIALDIVIDER = 57;
+    public static final int VIEW_TYPE_WIDGET_RATINGBAR = 58;
     public static final int VIEW_TYPE_WIDGET_SHAPEABLEIMAGEVIEW = 53;
 
     /**
@@ -81,6 +86,11 @@ public class ViewBeans {
             .put(VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW, "NestedScrollView")
             .put(VIEW_TYPE_LAYOUT_CHIPGROUP, "ChipGroup")
             .put(VIEW_TYPE_WIDGET_MATERIALSWITCH, "MaterialSwitch")
+            .put(VIEW_TYPE_WIDGET_CHIP, "Chip")
+            .put(VIEW_TYPE_WIDGET_SLIDER, "Slider")
+            .put(VIEW_TYPE_WIDGET_LINEARPROGRESSINDICATOR, "LinearProgressIndicator")
+            .put(VIEW_TYPE_WIDGET_MATERIALDIVIDER, "MaterialDivider")
+            .put(VIEW_TYPE_WIDGET_RATINGBAR, "RatingBar")
             .put(VIEW_TYPE_WIDGET_SHAPEABLEIMAGEVIEW, "ShapeableImageView")
             .build();
 
@@ -122,6 +132,11 @@ public class ViewBeans {
             case VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW -> R.drawable.ic_mtrl_list;
             case VIEW_TYPE_LAYOUT_CHIPGROUP -> R.drawable.ic_mtrl_badge;
             case VIEW_TYPE_WIDGET_MATERIALSWITCH -> R.drawable.ic_mtrl_radio_btn;
+            case VIEW_TYPE_WIDGET_CHIP -> R.drawable.ic_mtrl_badge;
+            case VIEW_TYPE_WIDGET_SLIDER -> R.drawable.ic_mtrl_seekbar;
+            case VIEW_TYPE_WIDGET_LINEARPROGRESSINDICATOR -> R.drawable.ic_mtrl_progress;
+            case VIEW_TYPE_WIDGET_MATERIALDIVIDER -> R.drawable.ic_mtrl_rectangle;
+            case VIEW_TYPE_WIDGET_RATINGBAR -> R.drawable.ic_mtrl_star;
             case VIEW_TYPE_WIDGET_SHAPEABLEIMAGEVIEW -> R.drawable.ic_mtrl_camera;
             case VIEW_TYPE_LAYOUT_RADIOGROUP -> R.drawable.ic_mtrl_radio_partitial;
             case VIEW_TYPE_WIDGET_MATERIALBUTTON -> R.drawable.ic_mtrl_button_click;

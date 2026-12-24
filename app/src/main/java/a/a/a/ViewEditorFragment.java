@@ -322,6 +322,11 @@ public class ViewEditorFragment extends qA {
         viewEditor.extraWidget("", "RadioButton", "RadioButton");
         viewEditor.addWidget(PaletteWidget.b.i, "", "Switch", "Switch");
         viewEditor.extraWidget("", "MaterialSwitch", "MaterialSwitch");
+        viewEditor.extraWidget("", "Chip", "Chip");
+        viewEditor.extraWidget("", "Slider", "Slider");
+        viewEditor.extraWidget("", "LinearProgressIndicator", "LinearProgressIndicator");
+        viewEditor.extraWidget("", "MaterialDivider", "MaterialDivider");
+        viewEditor.extraWidget("", "RatingBar", "RatingBar");
         viewEditor.addWidget(PaletteWidget.b.j, "", "SeekBar", "SeekBar");
         viewEditor.addWidget(PaletteWidget.b.m, "", "ProgressBar", "ProgressBar");
         viewEditor.extraWidget("", "RatingBar", "RatingBar");

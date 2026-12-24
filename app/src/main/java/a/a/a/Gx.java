@@ -269,6 +269,21 @@ public class Gx {
 
             case "MaterialSwitch":
                 classInfos = "View.CompoundButton.Switch.MaterialSwitch";
+            case "Chip":
+                classInfos = "View.TextView.Button.CompoundButton.CheckBox.Chip";
+                break;
+            case "Slider":
+                classInfos = "View.Slider";
+                break;
+            case "LinearProgressIndicator":
+                classInfos = "View.ProgressBar.LinearProgressIndicator";
+                break;
+            case "MaterialDivider":
+                classInfos = "View.MaterialDivider";
+                break;
+            case "RatingBar":
+                classInfos = "View.ProgressBar.AbsSeekBar.RatingBar";
+                break;
                 break;
 
             case "ShapeableImageView":
