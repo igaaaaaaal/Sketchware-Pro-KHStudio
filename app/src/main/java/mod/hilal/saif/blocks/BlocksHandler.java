@@ -423,6 +423,126 @@ public class BlocksHandler {
         arrayList.add(hashMap);
 
         hashMap = new HashMap<>();
+        hashMap.put("name", "shareText");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "android.content.Intent _si = new android.content.Intent(android.content.Intent.ACTION_SEND); _si.setType(\"text/plain\"); _si.putExtra(android.content.Intent.EXTRA_TEXT, %s); startActivity(android.content.Intent.createChooser(_si, %s));");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "share text %s with title %s");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "shareTextWithSubject");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "android.content.Intent _si = new android.content.Intent(android.content.Intent.ACTION_SEND); _si.setType(\"text/plain\"); _si.putExtra(android.content.Intent.EXTRA_SUBJECT, %s); _si.putExtra(android.content.Intent.EXTRA_TEXT, %s); startActivity(android.content.Intent.createChooser(_si, \"Share\"));");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "share subject %s text %s");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "screenKeepOn");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "keep screen on");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "screenClearKeepOn");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "stop keep screen on");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "screenHideKeyboard");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "android.view.View _v = getCurrentFocus(); if (_v != null) { ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(_v.getWindowToken(), 0); }");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "hide keyboard");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "screenIsDarkMode");
+        hashMap.put("type", "b");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES)");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "is dark mode enabled");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "deviceModel");
+        hashMap.put("type", "s");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "android.os.Build.MODEL");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "get device model");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "deviceBrand");
+        hashMap.put("type", "s");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "android.os.Build.BRAND");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "get device brand");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "deviceAndroidVersion");
+        hashMap.put("type", "s");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "android.os.Build.VERSION.RELEASE");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "get android version");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "deviceSdkInt");
+        hashMap.put("type", "d");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((double) android.os.Build.VERSION.SDK_INT)");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "get android SDK int");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "deviceScreenWidth");
+        hashMap.put("type", "d");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((double) getResources().getDisplayMetrics().widthPixels)");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "get screen width px");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "deviceScreenHeight");
+        hashMap.put("type", "d");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((double) getResources().getDisplayMetrics().heightPixels)");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "get screen height px");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
         hashMap.put("name", "progressdialogSetCanceledOutside");
         hashMap.put("type", " ");
         hashMap.put("typeName", "");

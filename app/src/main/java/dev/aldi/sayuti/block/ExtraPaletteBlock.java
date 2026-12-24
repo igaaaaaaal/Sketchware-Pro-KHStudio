@@ -1058,6 +1058,27 @@ public class ExtraPaletteBlock {
                     logicEditor.a("d", "audioGetMediaVolume");
                     logicEditor.a("b", "audioIsMuted");
                 }
+                if (extraBlocks.isComponentUsed(43)) {
+                    logicEditor.a("ShareManager", getTitleBgColor());
+                    logicEditor.a(" ", "shareText");
+                    logicEditor.a(" ", "shareTextWithSubject");
+                }
+                if (extraBlocks.isComponentUsed(44)) {
+                    logicEditor.a("ScreenManager", getTitleBgColor());
+                    logicEditor.a(" ", "screenKeepOn");
+                    logicEditor.a(" ", "screenClearKeepOn");
+                    logicEditor.a(" ", "screenHideKeyboard");
+                    logicEditor.a("b", "screenIsDarkMode");
+                }
+                if (extraBlocks.isComponentUsed(45)) {
+                    logicEditor.a("DeviceInfo", getTitleBgColor());
+                    logicEditor.a("s", "deviceModel");
+                    logicEditor.a("s", "deviceBrand");
+                    logicEditor.a("s", "deviceAndroidVersion");
+                    logicEditor.a("d", "deviceSdkInt");
+                    logicEditor.a("d", "deviceScreenWidth");
+                    logicEditor.a("d", "deviceScreenHeight");
+                }
                 if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_DIALOG)
                         || extraBlocks.isCustomVarUsed("Dialog")) {
                     logicEditor.a("Dialog", getTitleBgColor());
