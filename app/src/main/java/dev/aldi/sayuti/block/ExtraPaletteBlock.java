@@ -581,10 +581,19 @@ public class ExtraPaletteBlock {
                         || extraBlocks.isCustomVarUsed("VideoView");
                 boolean webViewUsed = isWidgetUsed("WebView")
                         || extraBlocks.isCustomVarUsed("WebView");
+                boolean chipUsed = isWidgetUsed("Chip")
+                        || extraBlocks.isCustomVarUsed("Chip");
+                boolean sliderUsed = isWidgetUsed("Slider")
+                        || extraBlocks.isCustomVarUsed("Slider");
+                boolean linearProgressIndicatorUsed = isWidgetUsed("LinearProgressIndicator")
+                        || extraBlocks.isCustomVarUsed("LinearProgressIndicator");
+                boolean materialDividerUsed = isWidgetUsed("MaterialDivider")
+                        || extraBlocks.isCustomVarUsed("MaterialDivider");
 
                 if (textViewUsed || compoundButtonUsed || autoCompleteTextViewUsed
                         || multiAutoCompleteTextViewUsed || imageViewUsed || ratingBarUsed
-                        || seekBarUsed || progressBarUsed || videoViewUsed || webViewUsed) {
+                        || seekBarUsed || progressBarUsed || videoViewUsed || webViewUsed
+                        || chipUsed || sliderUsed || linearProgressIndicatorUsed || materialDividerUsed) {
                     logicEditor.a(Helper.getResString(R.string.view_panel_title_widgets), getTitleBgColor());
 
                     if (textViewUsed) {
@@ -612,6 +621,31 @@ public class ExtraPaletteBlock {
                     if (compoundButtonUsed) {
                         logicEditor.a(" ", "setChecked");
                         logicEditor.a("b", "getChecked");
+                    }
+
+                    if (chipUsed) {
+                        logicEditor.a(" ", "chipSetChecked");
+                        logicEditor.a("b", "chipIsChecked");
+                    }
+
+                    if (sliderUsed) {
+                        logicEditor.a(" ", "sliderSetValue");
+                        logicEditor.a("d", "sliderGetValue");
+                    }
+
+                    if (linearProgressIndicatorUsed) {
+                        logicEditor.a(" ", "linearProgressSetProgress");
+                        logicEditor.a(" ", "linearProgressSetIndeterminate");
+                    }
+
+                    if (materialDividerUsed) {
+                        logicEditor.a(" ", "materialDividerSetThickness");
+                        logicEditor.a(" ", "materialDividerSetColor");
+                    }
+
+                    if (ratingBarUsed) {
+                        logicEditor.a(" ", "ratingBarSetRating");
+                        logicEditor.a("d", "ratingBarGetRating");
                     }
 
                     if (autoCompleteTextViewUsed) {

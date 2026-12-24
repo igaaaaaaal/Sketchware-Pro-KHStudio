@@ -303,6 +303,106 @@ public class BlocksHandler {
         arrayList.add(hashMap);
 
         hashMap = new HashMap<>();
+        hashMap.put("name", "chipSetChecked");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((com.google.android.material.chip.Chip) %s).setChecked(%s);");
+        hashMap.put("color", "#4A6CD4");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "chip %m.view setChecked %b");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "chipIsChecked");
+        hashMap.put("type", "b");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((com.google.android.material.chip.Chip) %s).isChecked()");
+        hashMap.put("color", "#4A6CD4");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "chip %m.view isChecked");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "sliderSetValue");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((com.google.android.material.slider.Slider) %s).setValue((float) %s);");
+        hashMap.put("color", "#4A6CD4");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "slider %m.view setValue %d");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "sliderGetValue");
+        hashMap.put("type", "d");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((double) ((com.google.android.material.slider.Slider) %s).getValue())");
+        hashMap.put("color", "#4A6CD4");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "slider %m.view getValue");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "linearProgressSetProgress");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((com.google.android.material.progressindicator.LinearProgressIndicator) %s).setProgress((int) %s);");
+        hashMap.put("color", "#4A6CD4");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "linearProgress %m.view setProgress %d");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "linearProgressSetIndeterminate");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((com.google.android.material.progressindicator.LinearProgressIndicator) %s).setIndeterminate(%s);");
+        hashMap.put("color", "#4A6CD4");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "linearProgress %m.view setIndeterminate %b");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "materialDividerSetThickness");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((com.google.android.material.divider.MaterialDivider) %s).setDividerThickness((int) %s);");
+        hashMap.put("color", "#4A6CD4");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "divider %m.view setThickness px %d");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "materialDividerSetColor");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((com.google.android.material.divider.MaterialDivider) %s).setDividerColor(%s);");
+        hashMap.put("color", "#4A6CD4");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "divider %m.view setColor %m.color");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "ratingBarSetRating");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((android.widget.RatingBar) %s).setRating((float) %s);");
+        hashMap.put("color", "#4A6CD4");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "ratingBar %m.view setRating %d");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "ratingBarGetRating");
+        hashMap.put("type", "d");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((double) ((android.widget.RatingBar) %s).getRating())");
+        hashMap.put("color", "#4A6CD4");
+        hashMap.put("palette", "-1");
+        hashMap.put("spec", "ratingBar %m.view getRating");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
         hashMap.put("name", "clipboardCopy");
         hashMap.put("type", " ");
         hashMap.put("typeName", "");
@@ -606,10 +706,10 @@ public class BlocksHandler {
         hashMap.put("name", "appVersionName");
         hashMap.put("type", "s");
         hashMap.put("typeName", "");
-        hashMap.put("code", "getApplicationContext().getApplicationInfo().loadLabel(getPackageManager()).toString()");
+        hashMap.put("code", "((java.util.concurrent.Callable<String>) () -> { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception _e) { return \"\"; } }).call()");
         hashMap.put("color", "#29A7E4");
         hashMap.put("palette", "7");
-        hashMap.put("spec", "get app label name");
+        hashMap.put("spec", "get app version name");
         arrayList.add(hashMap);
 
         hashMap = new HashMap<>();
