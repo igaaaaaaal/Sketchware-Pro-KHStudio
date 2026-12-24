@@ -197,6 +197,21 @@ public class mq {
             case "circleimageview" -> "CircleImageView";
             case "customViews" -> "CustomView";
             case "asynctask" -> "AsyncTask";
+            case "clipboardmanager" -> "ClipboardManager";
+            case "downloadmanager" -> "DownloadManager";
+            case "snackbar" -> "Snackbar";
+            case "connectivitymanager" -> "ConnectivityManager";
+            case "batterymanager" -> "BatteryManager";
+            case "audiomanager" -> "AudioManager";
+            case "sharemanager" -> "ShareManager";
+            case "screenmanager" -> "ScreenManager";
+            case "deviceinfo" -> "DeviceInfo";
+            case "flashlight" -> "Flashlight";
+            case "textencoder" -> "TextEncoder";
+            case "appinfo" -> "AppInfo";
+            case "browsermanager" -> "BrowserManager";
+            case "phonehelper" -> "PhoneHelper";
+            case "storageinfo" -> "StorageInfo";
             case "activity" -> "Context";
             case "otpview" -> "OTPView";
             case "lottie" -> "LottieAnimation";
@@ -537,6 +552,32 @@ public class mq {
 
             case "MaterialDivider":
                 importList.add("com.google.android.material.divider.MaterialDivider");
+                return importList;
+
+            case "ClipboardManager":
+                importList.add("android.content.ClipboardManager");
+                importList.add("android.content.ClipData");
+                return importList;
+
+            case "DownloadManager":
+                importList.add("android.app.DownloadManager");
+                return importList;
+
+            case "Snackbar":
+                importList.add("com.google.android.material.snackbar.Snackbar");
+                return importList;
+
+            case "ConnectivityManager":
+                importList.add("android.net.ConnectivityManager");
+                importList.add("android.net.NetworkInfo");
+                return importList;
+
+            case "BatteryManager":
+                importList.add("android.os.BatteryManager");
+                return importList;
+
+            case "AudioManager":
+                importList.add("android.media.AudioManager");
                 return importList;
 
             case "ShapeableImageView":
