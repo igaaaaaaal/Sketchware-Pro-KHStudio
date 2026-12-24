@@ -348,10 +348,10 @@ public class ViewPane extends RelativeLayout {
             case ViewBean.VIEW_TYPE_LAYOUT_VSCROLLVIEW -> new ItemVerticalScrollView(context);
             case ViewBean.VIEW_TYPE_WIDGET_SWITCH,
                  ViewBeans.VIEW_TYPE_WIDGET_MATERIALSWITCH -> new ItemSwitch(context);
-                 ViewBeans.VIEW_TYPE_WIDGET_CHIP -> new ItemButton(context);
-                 ViewBeans.VIEW_TYPE_WIDGET_SLIDER -> new ItemSeekBar(context);
-                 ViewBeans.VIEW_TYPE_WIDGET_LINEARPROGRESSINDICATOR -> new ItemProgressBar(context);
-                 ViewBeans.VIEW_TYPE_WIDGET_MATERIALDIVIDER -> new ItemTextView(context);
+                 case ViewBeans.VIEW_TYPE_WIDGET_CHIP -> new ItemButton(context);
+                 case ViewBeans.VIEW_TYPE_WIDGET_SLIDER -> new ItemSeekBar(context);
+                 case ViewBeans.VIEW_TYPE_WIDGET_LINEARPROGRESSINDICATOR -> new ItemProgressBar(context);
+                 case ViewBeans.VIEW_TYPE_WIDGET_MATERIALDIVIDER -> new ItemTextView(context);
                  ViewBeans.VIEW_TYPE_WIDGET_RATINGBAR -> new ItemSeekBar(context);
             case ViewBean.VIEW_TYPE_WIDGET_SEEKBAR -> new ItemSeekBar(context);
             case ViewBean.VIEW_TYPE_WIDGET_CALENDARVIEW -> new ItemCalendarView(context);
