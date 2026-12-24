@@ -244,6 +244,9 @@ public class PaletteWidget extends LinearLayout {
             case "CardView" -> new IconCardView(context);
             case "TextInputLayout" -> new IconTextInputLayout(context);
             case "RelativeLayout" -> new IconRelativeLayout(context);
+            case "FrameLayout" -> new IconFrameLayout(context);
+            case "NestedScrollView" -> new IconNestedScrollView(context);
+            case "ChipGroup" -> new IconChipGroup(context);
             default -> new IconBase(context);
         };
         if (tag != null && !tag.isEmpty()) {
