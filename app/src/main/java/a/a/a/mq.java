@@ -525,16 +525,18 @@ public class mq {
 
             case "MaterialSwitch":
                 importList.add("com.google.android.material.materialswitch.MaterialSwitch");
-                break;
+                return importList;
+
             case "Slider":
                 importList.add("com.google.android.material.slider.Slider");
-                break;
+                return importList;
+
             case "LinearProgressIndicator":
                 importList.add("com.google.android.material.progressindicator.LinearProgressIndicator");
-                break;
+                return importList;
+
             case "MaterialDivider":
                 importList.add("com.google.android.material.divider.MaterialDivider");
-                break;
                 return importList;
 
             case "ShapeableImageView":
