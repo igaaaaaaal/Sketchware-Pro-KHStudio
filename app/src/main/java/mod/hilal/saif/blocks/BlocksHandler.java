@@ -353,6 +353,76 @@ public class BlocksHandler {
         arrayList.add(hashMap);
 
         hashMap = new HashMap<>();
+        hashMap.put("name", "connectivityIsConnected");
+        hashMap.put("type", "b");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "(((android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo() != null && ((android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo().isConnected())");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "is internet connected");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "connectivityIsWifi");
+        hashMap.put("type", "b");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "(((android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo() != null && ((android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo().getType() == android.net.ConnectivityManager.TYPE_WIFI)");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "is connected via WiFi");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "batteryGetLevel");
+        hashMap.put("type", "d");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((double) ((android.os.BatteryManager) getSystemService(BATTERY_SERVICE)).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY))");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "get battery level");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "batteryIsCharging");
+        hashMap.put("type", "b");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "(((android.os.BatteryManager) getSystemService(BATTERY_SERVICE)).isCharging())");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "is battery charging");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "audioSetMediaVolume");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (int)%s, 0);");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "set media volume %d");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "audioGetMediaVolume");
+        hashMap.put("type", "d");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "((double) ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).getStreamVolume(android.media.AudioManager.STREAM_MUSIC))");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "get media volume");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "audioIsMuted");
+        hashMap.put("type", "b");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "(((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL)");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "is ringer muted or vibrate");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
         hashMap.put("name", "progressdialogSetCanceledOutside");
         hashMap.put("type", " ");
         hashMap.put("typeName", "");

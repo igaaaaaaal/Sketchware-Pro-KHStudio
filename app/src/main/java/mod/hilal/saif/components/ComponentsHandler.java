@@ -64,6 +64,15 @@ public class ComponentsHandler {
         if (name.equals("Snackbar")) {
             return 39;
         }
+        if (name.equals("ConnectivityManager")) {
+            return 40;
+        }
+        if (name.equals("BatteryManager")) {
+            return 41;
+        }
+        if (name.equals("AudioManager")) {
+            return 42;
+        }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -112,6 +121,15 @@ public class ComponentsHandler {
         }
         if (id == 39) {
             return "Snackbar";
+        }
+        if (id == 40) {
+            return "ConnectivityManager";
+        }
+        if (id == 41) {
+            return "BatteryManager";
+        }
+        if (id == 42) {
+            return "AudioManager";
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
@@ -164,6 +182,15 @@ public class ComponentsHandler {
         if (id == 39) {
             return "Snackbar";
         }
+        if (id == 40) {
+            return "ConnectivityManager";
+        }
+        if (id == 41) {
+            return "BatteryManager";
+        }
+        if (id == 42) {
+            return "AudioManager";
+        }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -213,6 +240,15 @@ public class ComponentsHandler {
         }
         if (id == 39) {
             return R.drawable.ic_mtrl_badge;
+        }
+        if (id == 40) {
+            return R.drawable.ic_mtrl_refresh;
+        }
+        if (id == 41) {
+            return R.drawable.ic_mtrl_time;
+        }
+        if (id == 42) {
+            return R.drawable.ic_mtrl_star;
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
@@ -358,6 +394,15 @@ public class ComponentsHandler {
         if (id == 39) {
             return "Snackbar";
         }
+        if (id == 40) {
+            return "ConnectivityManager";
+        }
+        if (id == 41) {
+            return "BatteryManager";
+        }
+        if (id == 42) {
+            return "AudioManager";
+        }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -405,6 +450,9 @@ public class ComponentsHandler {
         list.add(new ComponentBean(37));
         list.add(new ComponentBean(38));
         list.add(new ComponentBean(39));
+        list.add(new ComponentBean(40));
+        list.add(new ComponentBean(41));
+        list.add(new ComponentBean(42));
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -431,7 +479,7 @@ public class ComponentsHandler {
      * @return The Custom Component's {@code typeName}, or "#" for AsyncTask
      */
     public static String getTypeName(int id) {
-        if (id == 36 || id == 37 || id == 38 || id == 39) {
+        if (id == 36 || id == 37 || id == 38 || id == 39 || id == 40 || id == 41 || id == 42) {
             return "#";
         }
 
@@ -516,6 +564,15 @@ public class ComponentsHandler {
         }
         if (name.equals("Snackbar")) {
             return "Component.Snackbar";
+        }
+        if (name.equals("ConnectivityManager")) {
+            return "Component.ConnectivityManager";
+        }
+        if (name.equals("BatteryManager")) {
+            return "Component.BatteryManager";
+        }
+        if (name.equals("AudioManager")) {
+            return "Component.AudioManager";
         }
 
         for (int i = 0, customComponentsSize = cachedCustomComponents.size(); i < customComponentsSize; i++) {

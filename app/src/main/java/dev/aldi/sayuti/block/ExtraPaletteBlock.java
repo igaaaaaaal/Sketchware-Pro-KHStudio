@@ -1042,6 +1042,22 @@ public class ExtraPaletteBlock {
                     logicEditor.a(" ", "snackbarShow");
                     logicEditor.a(" ", "snackbarShowLong");
                 }
+                if (extraBlocks.isComponentUsed(40)) {
+                    logicEditor.a("ConnectivityManager", getTitleBgColor());
+                    logicEditor.a("b", "connectivityIsConnected");
+                    logicEditor.a("b", "connectivityIsWifi");
+                }
+                if (extraBlocks.isComponentUsed(41)) {
+                    logicEditor.a("BatteryManager", getTitleBgColor());
+                    logicEditor.a("d", "batteryGetLevel");
+                    logicEditor.a("b", "batteryIsCharging");
+                }
+                if (extraBlocks.isComponentUsed(42)) {
+                    logicEditor.a("AudioManager", getTitleBgColor());
+                    logicEditor.a(" ", "audioSetMediaVolume");
+                    logicEditor.a("d", "audioGetMediaVolume");
+                    logicEditor.a("b", "audioIsMuted");
+                }
                 if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_DIALOG)
                         || extraBlocks.isCustomVarUsed("Dialog")) {
                     logicEditor.a("Dialog", getTitleBgColor());
