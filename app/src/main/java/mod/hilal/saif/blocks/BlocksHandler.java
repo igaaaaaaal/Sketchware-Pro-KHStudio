@@ -543,6 +543,86 @@ public class BlocksHandler {
         arrayList.add(hashMap);
 
         hashMap = new HashMap<>();
+        hashMap.put("name", "flashlightSet");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "try { android.hardware.camera2.CameraManager _cm = (android.hardware.camera2.CameraManager) getSystemService(CAMERA_SERVICE); _cm.setTorchMode(_cm.getCameraIdList()[0], %s); } catch (Exception _e) {}");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "set flashlight %b");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "encodeBase64");
+        hashMap.put("type", "s");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "android.util.Base64.encodeToString(%s.getBytes(java.nio.charset.StandardCharsets.UTF_8), android.util.Base64.NO_WRAP)");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "base64 encode %s");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "decodeBase64");
+        hashMap.put("type", "s");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "new String(android.util.Base64.decode(%s, android.util.Base64.DEFAULT), java.nio.charset.StandardCharsets.UTF_8)");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "base64 decode %s");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "encodeUrl");
+        hashMap.put("type", "s");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "android.net.Uri.encode(%s)");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "URL encode %s");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "decodeUrl");
+        hashMap.put("type", "s");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "android.net.Uri.decode(%s)");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "URL decode %s");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "appPackageName");
+        hashMap.put("type", "s");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "getPackageName()");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "get app package name");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "appVersionName");
+        hashMap.put("type", "s");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "getApplicationContext().getApplicationInfo().loadLabel(getPackageManager()).toString()");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "get app label name");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
+        hashMap.put("name", "appOpenSettings");
+        hashMap.put("type", " ");
+        hashMap.put("typeName", "");
+        hashMap.put("code", "android.content.Intent _ai = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse(\"package:\" + getPackageName())); startActivity(_ai);");
+        hashMap.put("color", "#29A7E4");
+        hashMap.put("palette", "7");
+        hashMap.put("spec", "open app settings");
+        arrayList.add(hashMap);
+
+        hashMap = new HashMap<>();
         hashMap.put("name", "progressdialogSetCanceledOutside");
         hashMap.put("type", " ");
         hashMap.put("typeName", "");

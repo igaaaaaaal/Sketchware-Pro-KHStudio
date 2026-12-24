@@ -1079,6 +1079,23 @@ public class ExtraPaletteBlock {
                     logicEditor.a("d", "deviceScreenWidth");
                     logicEditor.a("d", "deviceScreenHeight");
                 }
+                if (extraBlocks.isComponentUsed(46)) {
+                    logicEditor.a("Flashlight", getTitleBgColor());
+                    logicEditor.a(" ", "flashlightSet");
+                }
+                if (extraBlocks.isComponentUsed(47)) {
+                    logicEditor.a("TextEncoder", getTitleBgColor());
+                    logicEditor.a("s", "encodeBase64");
+                    logicEditor.a("s", "decodeBase64");
+                    logicEditor.a("s", "encodeUrl");
+                    logicEditor.a("s", "decodeUrl");
+                }
+                if (extraBlocks.isComponentUsed(48)) {
+                    logicEditor.a("AppInfo", getTitleBgColor());
+                    logicEditor.a("s", "appPackageName");
+                    logicEditor.a("s", "appVersionName");
+                    logicEditor.a(" ", "appOpenSettings");
+                }
                 if (extraBlocks.isComponentUsed(ComponentBean.COMPONENT_TYPE_DIALOG)
                         || extraBlocks.isCustomVarUsed("Dialog")) {
                     logicEditor.a("Dialog", getTitleBgColor());
