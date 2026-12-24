@@ -228,22 +228,49 @@ public class ComponentsHandler {
             return "AsyncTask";
         }
         if (id == 37) {
-            return "ClipboardManager";
+            return "Clipboard";
         }
         if (id == 38) {
-            return "DownloadManager";
+            return "Download";
         }
         if (id == 39) {
             return "Snackbar";
         }
         if (id == 40) {
-            return "ConnectivityManager";
+            return "Network";
         }
         if (id == 41) {
-            return "BatteryManager";
+            return "Battery";
         }
         if (id == 42) {
-            return "AudioManager";
+            return "Audio";
+        }
+        if (id == 43) {
+            return "Share";
+        }
+        if (id == 44) {
+            return "Screen";
+        }
+        if (id == 45) {
+            return "Device Info";
+        }
+        if (id == 46) {
+            return "Flashlight";
+        }
+        if (id == 47) {
+            return "Text Encoder";
+        }
+        if (id == 48) {
+            return "App Info";
+        }
+        if (id == 49) {
+            return "Browser";
+        }
+        if (id == 50) {
+            return "Phone";
+        }
+        if (id == 51) {
+            return "Storage Info";
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
@@ -483,6 +510,33 @@ public class ComponentsHandler {
         }
         if (id == 42) {
             return "AudioManager";
+        }
+        if (id == 43) {
+            return "ShareManager";
+        }
+        if (id == 44) {
+            return "ScreenManager";
+        }
+        if (id == 45) {
+            return "DeviceInfo";
+        }
+        if (id == 46) {
+            return "Flashlight";
+        }
+        if (id == 47) {
+            return "TextEncoder";
+        }
+        if (id == 48) {
+            return "AppInfo";
+        }
+        if (id == 49) {
+            return "BrowserManager";
+        }
+        if (id == 50) {
+            return "PhoneHelper";
+        }
+        if (id == 51) {
+            return "StorageInfo";
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
