@@ -219,6 +219,9 @@ public class mq {
             case "swiperefreshlayout" -> "SwipeRefreshLayout";
             case "framelayout" -> "FrameLayout";
             case "nestedscrollview" -> "NestedScrollView";
+            case "chipgroup" -> "ChipGroup";
+            case "materialswitch" -> "MaterialSwitch";
+            case "shapeableimageview" -> "ShapeableImageView";
             case "signinbutton" -> "SignInButton";
             case "materialButton" -> "MaterialButton";
             case "fragmentAdapter" -> "FragmentAdapter";
@@ -511,6 +514,18 @@ public class mq {
 
             case "NestedScrollView":
                 importList.add("androidx.core.widget.NestedScrollView");
+                return importList;
+
+            case "ChipGroup":
+                importList.add("com.google.android.material.chip.ChipGroup");
+                return importList;
+
+            case "MaterialSwitch":
+                importList.add("com.google.android.material.materialswitch.MaterialSwitch");
+                return importList;
+
+            case "ShapeableImageView":
+                importList.add("com.google.android.material.imageview.ShapeableImageView");
                 return importList;
 
             case "PatternLockView":

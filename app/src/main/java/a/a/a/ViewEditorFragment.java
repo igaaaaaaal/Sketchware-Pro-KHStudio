@@ -307,6 +307,7 @@ public class ViewEditorFragment extends qA {
         viewEditor.extraWidgetLayout("", "TextInputLayout");
         viewEditor.extraWidgetLayout("", "SwipeRefreshLayout");
         viewEditor.extraWidgetLayout("", "NestedScrollView");
+        viewEditor.extraWidgetLayout("", "ChipGroup");
         widgetsCreatorManager.addWidgetsByTitle("AndroidX");
 
         viewEditor.addWidget(PaletteWidget.b.c, "", "EditText", "Edit Text");
@@ -316,9 +317,11 @@ public class ViewEditorFragment extends qA {
         viewEditor.extraWidget("", "MaterialButton", "MaterialButton");
         viewEditor.addWidget(PaletteWidget.b.d, "", "ImageView", "default_image");
         viewEditor.extraWidget("", "CircleImageView", "default_image");
+        viewEditor.extraWidget("", "ShapeableImageView", "default_image");
         viewEditor.addWidget(PaletteWidget.b.g, "", "CheckBox", "CheckBox");
         viewEditor.extraWidget("", "RadioButton", "RadioButton");
         viewEditor.addWidget(PaletteWidget.b.i, "", "Switch", "Switch");
+        viewEditor.extraWidget("", "MaterialSwitch", "MaterialSwitch");
         viewEditor.addWidget(PaletteWidget.b.j, "", "SeekBar", "SeekBar");
         viewEditor.addWidget(PaletteWidget.b.m, "", "ProgressBar", "ProgressBar");
         viewEditor.extraWidget("", "RatingBar", "RatingBar");

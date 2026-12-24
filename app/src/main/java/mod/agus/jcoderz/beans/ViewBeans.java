@@ -39,6 +39,9 @@ public class ViewBeans {
     public static final int VIEW_TYPE_WIDGET_RECYCLERVIEW = 48;
     public static final int VIEW_TYPE_LAYOUT_FRAMELAYOUT = 49;
     public static final int VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW = 50;
+    public static final int VIEW_TYPE_LAYOUT_CHIPGROUP = 51;
+    public static final int VIEW_TYPE_WIDGET_MATERIALSWITCH = 52;
+    public static final int VIEW_TYPE_WIDGET_SHAPEABLEIMAGEVIEW = 53;
 
     /**
      * Map that stores both a view's type and type name.
@@ -76,6 +79,9 @@ public class ViewBeans {
             .put(VIEW_TYPE_WIDGET_RECYCLERVIEW, "RecyclerView")
             .put(VIEW_TYPE_LAYOUT_FRAMELAYOUT, "FrameLayout")
             .put(VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW, "NestedScrollView")
+            .put(VIEW_TYPE_LAYOUT_CHIPGROUP, "ChipGroup")
+            .put(VIEW_TYPE_WIDGET_MATERIALSWITCH, "MaterialSwitch")
+            .put(VIEW_TYPE_WIDGET_SHAPEABLEIMAGEVIEW, "ShapeableImageView")
             .build();
 
     public static String buildClassInfo(int id) {
@@ -114,6 +120,9 @@ public class ViewBeans {
             case VIEW_TYPE_LAYOUT_SWIPEREFRESHLAYOUT -> R.drawable.ic_mtrl_refresh;
             case VIEW_TYPE_LAYOUT_FRAMELAYOUT -> R.drawable.ic_mtrl_rectangle;
             case VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW -> R.drawable.ic_mtrl_list;
+            case VIEW_TYPE_LAYOUT_CHIPGROUP -> R.drawable.ic_mtrl_badge;
+            case VIEW_TYPE_WIDGET_MATERIALSWITCH -> R.drawable.ic_mtrl_radio_btn;
+            case VIEW_TYPE_WIDGET_SHAPEABLEIMAGEVIEW -> R.drawable.ic_mtrl_camera;
             case VIEW_TYPE_LAYOUT_RADIOGROUP -> R.drawable.ic_mtrl_radio_partitial;
             case VIEW_TYPE_WIDGET_MATERIALBUTTON -> R.drawable.ic_mtrl_button_click;
             case VIEW_TYPE_WIDGET_SIGNINBUTTON -> R.drawable.ic_mtrl_login;

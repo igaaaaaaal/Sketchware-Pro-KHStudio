@@ -263,6 +263,18 @@ public class Gx {
                 classInfos = "View.ViewGroup.NestedScrollView";
                 break;
 
+            case "ChipGroup":
+                classInfos = "View.ViewGroup.ChipGroup";
+                break;
+
+            case "MaterialSwitch":
+                classInfos = "View.CompoundButton.Switch.MaterialSwitch";
+                break;
+
+            case "ShapeableImageView":
+                classInfos = "View.ImageView.ShapeableImageView";
+                break;
+
             case "TextInputLayout":
                 classInfos = "View.ViewGroup.TextInputLayout";
                 break;

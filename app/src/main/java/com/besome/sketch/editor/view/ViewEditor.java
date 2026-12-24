@@ -703,6 +703,9 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                              ViewBeans.VIEW_TYPE_LAYOUT_TEXTINPUTLAYOUT,
                              ViewBeans.VIEW_TYPE_LAYOUT_SWIPEREFRESHLAYOUT,
                              ViewBeans.VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW,
+                             ViewBeans.VIEW_TYPE_LAYOUT_CHIPGROUP,
+                             ViewBeans.VIEW_TYPE_WIDGET_MATERIALSWITCH,
+                             ViewBeans.VIEW_TYPE_WIDGET_SHAPEABLEIMAGEVIEW,
                              ViewBeans.VIEW_TYPE_LAYOUT_CARDVIEW -> isAppCompatViewUsed = true;
                     }
                     if (isAppCompatViewUsed) {

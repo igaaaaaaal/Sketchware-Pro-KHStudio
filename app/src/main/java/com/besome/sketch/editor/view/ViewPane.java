@@ -330,6 +330,7 @@ public class ViewPane extends RelativeLayout {
                  ViewBeans.VIEW_TYPE_LAYOUT_SWIPEREFRESHLAYOUT,
                  ViewBeans.VIEW_TYPE_LAYOUT_FRAMELAYOUT,
                  ViewBeans.VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW,
+                 ViewBeans.VIEW_TYPE_LAYOUT_CHIPGROUP,
                  ViewBeans.VIEW_TYPE_LAYOUT_RADIOGROUP -> new ItemLinearLayout(context);
             case ViewBean.VIEW_TYPE_LAYOUT_RELATIVE -> new ItemRelativeLayout(context);
             case ViewBeans.VIEW_TYPE_LAYOUT_CARDVIEW -> new ItemCardView(context);
@@ -337,14 +338,16 @@ public class ViewPane extends RelativeLayout {
             case ViewBean.VIEW_TYPE_WIDGET_BUTTON -> new ItemButton(context);
             case ViewBean.VIEW_TYPE_WIDGET_TEXTVIEW -> new ItemTextView(context);
             case ViewBean.VIEW_TYPE_WIDGET_EDITTEXT -> new ItemEditText(context);
-            case ViewBean.VIEW_TYPE_WIDGET_IMAGEVIEW -> new ItemImageView(context);
+            case ViewBean.VIEW_TYPE_WIDGET_IMAGEVIEW,
+                 ViewBeans.VIEW_TYPE_WIDGET_SHAPEABLEIMAGEVIEW -> new ItemImageView(context);
             case ViewBean.VIEW_TYPE_WIDGET_WEBVIEW -> new ItemWebView(context);
             case ViewBean.VIEW_TYPE_WIDGET_PROGRESSBAR -> new ItemProgressBar(context);
             case ViewBean.VIEW_TYPE_WIDGET_LISTVIEW -> new ItemListView(context);
             case ViewBean.VIEW_TYPE_WIDGET_SPINNER -> new ItemSpinner(context);
             case ViewBean.VIEW_TYPE_WIDGET_CHECKBOX -> new ItemCheckBox(context);
             case ViewBean.VIEW_TYPE_LAYOUT_VSCROLLVIEW -> new ItemVerticalScrollView(context);
-            case ViewBean.VIEW_TYPE_WIDGET_SWITCH -> new ItemSwitch(context);
+            case ViewBean.VIEW_TYPE_WIDGET_SWITCH,
+                 ViewBeans.VIEW_TYPE_WIDGET_MATERIALSWITCH -> new ItemSwitch(context);
             case ViewBean.VIEW_TYPE_WIDGET_SEEKBAR -> new ItemSeekBar(context);
             case ViewBean.VIEW_TYPE_WIDGET_CALENDARVIEW -> new ItemCalendarView(context);
             case ViewBean.VIEW_TYPE_WIDGET_ADVIEW -> new ItemAdView(context);
@@ -1195,6 +1198,7 @@ public class ViewPane extends RelativeLayout {
                  ViewBeans.VIEW_TYPE_LAYOUT_SWIPEREFRESHLAYOUT,
                  ViewBeans.VIEW_TYPE_LAYOUT_FRAMELAYOUT,
                  ViewBeans.VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW,
+                 ViewBeans.VIEW_TYPE_LAYOUT_CHIPGROUP,
                  ViewBeans.VIEW_TYPE_LAYOUT_RADIOGROUP ->
                     effectiveParentType = ViewBean.VIEW_TYPE_LAYOUT_LINEAR;
         }
