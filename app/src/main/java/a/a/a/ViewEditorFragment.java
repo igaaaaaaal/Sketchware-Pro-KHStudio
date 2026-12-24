@@ -298,6 +298,7 @@ public class ViewEditorFragment extends qA {
         viewEditor.extraWidgetLayout("", "RelativeLayout");
         widgetsCreatorManager.addWidgetsByTitle("Layouts");
 
+        viewEditor.extraWidgetLayout("", "FrameLayout");
         viewEditor.paletteWidget.extraTitle("AndroidX", 0);
         viewEditor.extraWidgetLayout("", "TabLayout");
         viewEditor.extraWidgetLayout("", "BottomNavigationView");
@@ -305,6 +306,7 @@ public class ViewEditorFragment extends qA {
         viewEditor.extraWidgetLayout("", "CardView");
         viewEditor.extraWidgetLayout("", "TextInputLayout");
         viewEditor.extraWidgetLayout("", "SwipeRefreshLayout");
+        viewEditor.extraWidgetLayout("", "NestedScrollView");
         widgetsCreatorManager.addWidgetsByTitle("AndroidX");
 
         viewEditor.addWidget(PaletteWidget.b.c, "", "EditText", "Edit Text");

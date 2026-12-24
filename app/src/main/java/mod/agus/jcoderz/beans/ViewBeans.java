@@ -37,6 +37,8 @@ public class ViewBeans {
     public static final int VIEW_TYPE_WIDGET_OTPVIEW = 46;
     public static final int VIEW_TYPE_WIDGET_CODEVIEW = 47;
     public static final int VIEW_TYPE_WIDGET_RECYCLERVIEW = 48;
+    public static final int VIEW_TYPE_LAYOUT_FRAMELAYOUT = 49;
+    public static final int VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW = 50;
 
     /**
      * Map that stores both a view's type and type name.
@@ -72,6 +74,8 @@ public class ViewBeans {
             .put(VIEW_TYPE_WIDGET_OTPVIEW, "OTPView")
             .put(VIEW_TYPE_WIDGET_CODEVIEW, "CodeView")
             .put(VIEW_TYPE_WIDGET_RECYCLERVIEW, "RecyclerView")
+            .put(VIEW_TYPE_LAYOUT_FRAMELAYOUT, "FrameLayout")
+            .put(VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW, "NestedScrollView")
             .build();
 
     public static String buildClassInfo(int id) {
@@ -108,6 +112,8 @@ public class ViewBeans {
             case VIEW_TYPE_LAYOUT_CARDVIEW -> R.drawable.ic_mtrl_rectangle;
             case VIEW_TYPE_LAYOUT_COLLAPSINGTOOLBARLAYOUT -> R.drawable.ic_mtrl_collapsing_toolbar;
             case VIEW_TYPE_LAYOUT_SWIPEREFRESHLAYOUT -> R.drawable.ic_mtrl_refresh;
+            case VIEW_TYPE_LAYOUT_FRAMELAYOUT -> R.drawable.ic_mtrl_rectangle;
+            case VIEW_TYPE_LAYOUT_NESTEDSCROLLVIEW -> R.drawable.ic_mtrl_list;
             case VIEW_TYPE_LAYOUT_RADIOGROUP -> R.drawable.ic_mtrl_radio_partitial;
             case VIEW_TYPE_WIDGET_MATERIALBUTTON -> R.drawable.ic_mtrl_button_click;
             case VIEW_TYPE_WIDGET_SIGNINBUTTON -> R.drawable.ic_mtrl_login;

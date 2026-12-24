@@ -241,6 +241,8 @@ public class kq {
             case "datepicker" -> "DatePicker";
             case "timepicker" -> "TimePicker";
             case "swiperefreshlayout" -> "SwipeRefreshLayout";
+            case "framelayout" -> "FrameLayout";
+            case "nestedscrollview" -> "NestedScrollView";
             case "signinbutton" -> "SignInButton";
             case "materialButton" -> "MaterialButton";
             case "fragmentAdapter" -> "FragmentAdapter";

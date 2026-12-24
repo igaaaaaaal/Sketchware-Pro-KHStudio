@@ -217,6 +217,8 @@ public class mq {
             case "datepicker" -> "DatePicker";
             case "timepicker" -> "TimePicker";
             case "swiperefreshlayout" -> "SwipeRefreshLayout";
+            case "framelayout" -> "FrameLayout";
+            case "nestedscrollview" -> "NestedScrollView";
             case "signinbutton" -> "SignInButton";
             case "materialButton" -> "MaterialButton";
             case "fragmentAdapter" -> "FragmentAdapter";
@@ -501,6 +503,14 @@ public class mq {
             case "SwipeRefreshLayout":
                 importList.add("androidx.swiperefreshlayout.widget.SwipeRefreshLayout");
                 importList.add("androidx.swiperefreshlayout.widget.SwipeRefreshLayout.OnRefreshListener");
+                return importList;
+
+            case "FrameLayout":
+                importList.add("android.widget.FrameLayout");
+                return importList;
+
+            case "NestedScrollView":
+                importList.add("androidx.core.widget.NestedScrollView");
                 return importList;
 
             case "PatternLockView":

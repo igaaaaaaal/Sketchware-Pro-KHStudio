@@ -255,6 +255,14 @@ public class Gx {
                 classInfos = "View.ViewGroup.SwipeRefreshLayout";
                 break;
 
+            case "FrameLayout":
+                classInfos = "View.ViewGroup.FrameLayout";
+                break;
+
+            case "NestedScrollView":
+                classInfos = "View.ViewGroup.NestedScrollView";
+                break;
+
             case "TextInputLayout":
                 classInfos = "View.ViewGroup.TextInputLayout";
                 break;
