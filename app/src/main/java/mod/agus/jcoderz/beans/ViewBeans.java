@@ -8,7 +8,6 @@ import pro.sketchware.R;
 public class ViewBeans {
 
     public static final int VIEW_TYPE_WIDGET_RADIOBUTTON = 19;
-    public static final int VIEW_TYPE_WIDGET_RATINGBAR = 20;
     public static final int VIEW_TYPE_WIDGET_VIDEOVIEW = 21;
     public static final int VIEW_TYPE_WIDGET_SEARCHVIEW = 22;
     public static final int VIEW_TYPE_WIDGET_AUTOCOMPLETETEXTVIEW = 23;
@@ -45,7 +44,6 @@ public class ViewBeans {
     public static final int VIEW_TYPE_WIDGET_SLIDER = 55;
     public static final int VIEW_TYPE_WIDGET_LINEARPROGRESSINDICATOR = 56;
     public static final int VIEW_TYPE_WIDGET_MATERIALDIVIDER = 57;
-    public static final int VIEW_TYPE_WIDGET_RATINGBAR = 58;
     public static final int VIEW_TYPE_WIDGET_SHAPEABLEIMAGEVIEW = 53;
 
     /**
@@ -53,7 +51,6 @@ public class ViewBeans {
      */
     static BiMap<Integer, String> views = new ImmutableBiMap.Builder<Integer, String>()
             .put(VIEW_TYPE_WIDGET_RADIOBUTTON, "RadioButton")
-            .put(VIEW_TYPE_WIDGET_RATINGBAR, "RatingBar")
             .put(VIEW_TYPE_WIDGET_VIDEOVIEW, "VideoView")
             .put(VIEW_TYPE_WIDGET_SEARCHVIEW, "SearchView")
             .put(VIEW_TYPE_WIDGET_AUTOCOMPLETETEXTVIEW, "AutoCompleteTextView")
@@ -90,7 +87,6 @@ public class ViewBeans {
             .put(VIEW_TYPE_WIDGET_SLIDER, "Slider")
             .put(VIEW_TYPE_WIDGET_LINEARPROGRESSINDICATOR, "LinearProgressIndicator")
             .put(VIEW_TYPE_WIDGET_MATERIALDIVIDER, "MaterialDivider")
-            .put(VIEW_TYPE_WIDGET_RATINGBAR, "RatingBar")
             .put(VIEW_TYPE_WIDGET_SHAPEABLEIMAGEVIEW, "ShapeableImageView")
             .build();
 
@@ -109,7 +105,6 @@ public class ViewBeans {
     public static int getViewTypeResId(int id) {
         return switch (id) {
             case VIEW_TYPE_WIDGET_RADIOBUTTON -> R.drawable.ic_mtrl_radio_btn;
-            case VIEW_TYPE_WIDGET_RATINGBAR -> R.drawable.ic_mtrl_star;
             case VIEW_TYPE_WIDGET_VIDEOVIEW -> R.drawable.ic_mtrl_video;
             case VIEW_TYPE_WIDGET_SEARCHVIEW -> R.drawable.ic_mtrl_search;
             case VIEW_TYPE_WIDGET_AUTOCOMPLETETEXTVIEW, VIEW_TYPE_WIDGET_MULTIAUTOCOMPLETETEXTVIEW,
@@ -136,7 +131,6 @@ public class ViewBeans {
             case VIEW_TYPE_WIDGET_SLIDER -> R.drawable.ic_mtrl_seekbar;
             case VIEW_TYPE_WIDGET_LINEARPROGRESSINDICATOR -> R.drawable.ic_mtrl_progress;
             case VIEW_TYPE_WIDGET_MATERIALDIVIDER -> R.drawable.ic_mtrl_rectangle;
-            case VIEW_TYPE_WIDGET_RATINGBAR -> R.drawable.ic_mtrl_star;
             case VIEW_TYPE_WIDGET_SHAPEABLEIMAGEVIEW -> R.drawable.ic_mtrl_camera;
             case VIEW_TYPE_LAYOUT_RADIOGROUP -> R.drawable.ic_mtrl_radio_partitial;
             case VIEW_TYPE_WIDGET_MATERIALBUTTON -> R.drawable.ic_mtrl_button_click;

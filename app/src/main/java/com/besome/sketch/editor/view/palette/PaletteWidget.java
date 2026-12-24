@@ -33,7 +33,6 @@ import dev.aldi.sayuti.editor.view.palette.IconChip;
 import dev.aldi.sayuti.editor.view.palette.IconSlider;
 import dev.aldi.sayuti.editor.view.palette.IconLinearProgressIndicator;
 import dev.aldi.sayuti.editor.view.palette.IconMaterialDivider;
-import dev.aldi.sayuti.editor.view.palette.IconRatingBar;
 import dev.aldi.sayuti.editor.view.palette.IconShapeableImageView;
 import dev.aldi.sayuti.editor.view.palette.IconOTPView;
 import dev.aldi.sayuti.editor.view.palette.IconPatternLockView;
@@ -194,7 +193,6 @@ public class PaletteWidget extends LinearLayout {
         Context context = getContext();
         iconBase = switch (title) {
             case "DatePicker" -> new IconDatePicker(context);
-            case "RatingBar" -> new IconRatingBar(context);
             case "SearchView" -> new IconSearchView(context);
             case "DigitalClock" -> new IconDigitalClock(context);
             case "RadioButton" -> new IconRadioButton(context);
@@ -228,7 +226,6 @@ public class PaletteWidget extends LinearLayout {
             case "Slider" -> new IconSlider(context);
             case "LinearProgressIndicator" -> new IconLinearProgressIndicator(context);
             case "MaterialDivider" -> new IconMaterialDivider(context);
-            case "RatingBar" -> new IconRatingBar(context);
             case "ShapeableImageView" -> new IconShapeableImageView(context);
             default -> new IconBase(context);
         };

@@ -183,7 +183,6 @@ public class mq {
             case "bluetoothconnect" -> "BluetoothConnect";
             case "locationmanager" -> "LocationManager";
             case "radiobutton" -> "RadioButton";
-            case "ratingbar" -> "RatingBar";
             case "videoview" -> "VideoView";
             case "searchview" -> "SearchView";
             case "gridview" -> "GridView";
@@ -225,7 +224,6 @@ public class mq {
             case "slider" -> "Slider";
             case "linearprogressindicator" -> "LinearProgressIndicator";
             case "materialdivider" -> "MaterialDivider";
-            case "ratingbar" -> "RatingBar";
             case "shapeableimageview" -> "ShapeableImageView";
             case "signinbutton" -> "SignInButton";
             case "materialButton" -> "MaterialButton";

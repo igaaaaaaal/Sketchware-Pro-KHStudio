@@ -281,9 +281,6 @@ public class Gx {
             case "MaterialDivider":
                 classInfos = "View.MaterialDivider";
                 break;
-            case "RatingBar":
-                classInfos = "View.ProgressBar.AbsSeekBar.RatingBar";
-                break;
                 break;
 
             case "ShapeableImageView":

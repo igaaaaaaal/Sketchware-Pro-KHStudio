@@ -30,7 +30,6 @@ public class ViewBeanFactory {
             case "Slider" -> ViewBean.VIEW_TYPE_WIDGET_SEEKBAR;
             case "LinearProgressIndicator" -> ViewBean.VIEW_TYPE_WIDGET_PROGRESSBAR;
             case "MaterialDivider" -> ViewBean.VIEW_TYPE_WIDGET_TEXTVIEW;
-            case "RatingBar" -> ViewBean.VIEW_TYPE_WIDGET_SEEKBAR;
             case "MaterialCardView", "CardView" -> ViewBeans.VIEW_TYPE_LAYOUT_CARDVIEW;
             case "TextInputEditText" -> ViewBean.VIEW_TYPE_WIDGET_EDITTEXT;
             //idk should I use ImageView(ViewBean.VIEW_TYPE_WIDGET_IMAGEVIEW) or Button(ViewBean.VIEW_TYPE_WIDGET_BUTTON)?

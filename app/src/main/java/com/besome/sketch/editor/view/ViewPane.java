@@ -352,13 +352,11 @@ public class ViewPane extends RelativeLayout {
                  case ViewBeans.VIEW_TYPE_WIDGET_SLIDER -> new ItemSeekBar(context);
                  case ViewBeans.VIEW_TYPE_WIDGET_LINEARPROGRESSINDICATOR -> new ItemProgressBar(context);
                  case ViewBeans.VIEW_TYPE_WIDGET_MATERIALDIVIDER -> new ItemTextView(context);
-            case ViewBeans.VIEW_TYPE_WIDGET_RATINGBAR -> new ItemRatingBar(context);
             case ViewBean.VIEW_TYPE_WIDGET_SEEKBAR -> new ItemSeekBar(context);
             case ViewBean.VIEW_TYPE_WIDGET_CALENDARVIEW -> new ItemCalendarView(context);
             case ViewBean.VIEW_TYPE_WIDGET_ADVIEW -> new ItemAdView(context);
             case ViewBean.VIEW_TYPE_WIDGET_MAPVIEW -> new ItemMapView(context);
             case ViewBeans.VIEW_TYPE_WIDGET_RADIOBUTTON -> new ItemRadioButton(context);
-            case ViewBeans.VIEW_TYPE_WIDGET_RATINGBAR -> new ItemRatingBar(context);
             case ViewBeans.VIEW_TYPE_WIDGET_VIDEOVIEW -> new ItemVideoView(context);
             case ViewBeans.VIEW_TYPE_WIDGET_SEARCHVIEW -> new ItemSearchView(context);
             case ViewBeans.VIEW_TYPE_WIDGET_AUTOCOMPLETETEXTVIEW ->

@@ -326,10 +326,8 @@ public class ViewEditorFragment extends qA {
         viewEditor.extraWidget("", "Slider", "Slider");
         viewEditor.extraWidget("", "LinearProgressIndicator", "LinearProgressIndicator");
         viewEditor.extraWidget("", "MaterialDivider", "MaterialDivider");
-        viewEditor.extraWidget("", "RatingBar", "RatingBar");
         viewEditor.addWidget(PaletteWidget.b.j, "", "SeekBar", "SeekBar");
         viewEditor.addWidget(PaletteWidget.b.m, "", "ProgressBar", "ProgressBar");
-        viewEditor.extraWidget("", "RatingBar", "RatingBar");
         viewEditor.extraWidget("", "SearchView", "SearchView");
         viewEditor.extraWidget("", "VideoView", "VideoView");
         viewEditor.addWidget(PaletteWidget.b.h, "", "WebView", "WebView");

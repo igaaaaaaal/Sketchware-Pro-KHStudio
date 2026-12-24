@@ -199,7 +199,6 @@ public class kq {
             case "varBool" -> "Boolean";
             case "gridview" -> "GridView";
             case "gyroscope" -> "Gyroscope";
-            case "ratingbar" -> "RatingBar";
             case "videoad" -> "VideoAd";
             case "mediaplayer" -> "MediaPlayer";
             case "notification" -> "Notification";
@@ -249,7 +248,6 @@ public class kq {
             case "slider" -> "Slider";
             case "linearprogressindicator" -> "LinearProgressIndicator";
             case "materialdivider" -> "MaterialDivider";
-            case "ratingbar" -> "RatingBar";
             case "shapeableimageview" -> "ShapeableImageView";
             case "signinbutton" -> "SignInButton";
             case "materialButton" -> "MaterialButton";
