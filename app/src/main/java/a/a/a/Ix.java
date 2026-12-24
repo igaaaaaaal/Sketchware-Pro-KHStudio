@@ -34,6 +34,8 @@ import pro.sketchware.utility.FileUtil;
 import pro.sketchware.xml.XmlBuilder;
 
 public class Ix {
+    private final Set<String> writtenPermissions = new HashSet<>();
+
     private final BuiltInLibraryManager builtInLibraryManager;
     public XmlBuilder a = new XmlBuilder("manifest");
     public ArrayList<ProjectFileBean> b;
