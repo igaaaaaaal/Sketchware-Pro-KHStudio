@@ -251,8 +251,50 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
                                 .show();
                     }
                 } else {
-                    projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
-                    refreshModeLabel.run();
+                    String activePath = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
+                    String activeName = new File(activePath).getName();
+                    new MaterialAlertDialogBuilder(requireContext())
+                            .setTitle("Mode Release")
+                            .setMessage("Keystore aktif: " + activeName)
+                            .setNegativeButton("Batal", null)
+                            .setNeutralButton("Ke Debug", (dlg, w) -> {
+                                projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
+                                refreshModeLabel.run();
+                            })
+                            .setPositiveButton("Ganti Keystore", (dlg, w) -> {
+                                if (keystores.size() <= 1) {
+                                    new MaterialAlertDialogBuilder(requireContext())
+                                            .setTitle("Hanya 1 Keystore")
+                                            .setMessage("Baru ada " + activeName + ". Mau buat keystore baru?")
+                                            .setNegativeButton("Batal", null)
+                                            .setPositiveButton("Buat Keystore", (d2, w2) -> {
+                                                dismiss();
+                                                startActivity(new Intent(requireContext(), NewKeyStoreActivity.class));
+                                            })
+                                            .show();
+                                    return;
+                                }
+                                String[] names = new String[keystores.size()];
+                                int checked = 0;
+                                for (int i = 0; i < keystores.size(); i++) {
+                                    names[i] = keystores.get(i).getName();
+                                    if (keystores.get(i).getAbsolutePath().equals(activePath)) {
+                                        checked = i;
+                                    }
+                                }
+                                final int[] selected = new int[]{checked};
+                                new MaterialAlertDialogBuilder(requireContext())
+                                        .setTitle("Pilih Keystore Release")
+                                        .setSingleChoiceItems(names, checked, (d2, which) -> selected[0] = which)
+                                        .setNegativeButton("Batal", null)
+                                        .setPositiveButton("Pakai Keystore", (d2, w2) -> {
+                                            pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
+                                                    keystores.get(selected[0]).getAbsolutePath());
+                                            refreshModeLabel.run();
+                                        })
+                                        .show();
+                            })
+                            .show();
                 }
             });
             card.addView(modeRow);
