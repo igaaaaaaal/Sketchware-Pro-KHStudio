@@ -18,6 +18,7 @@ import java.nio.file.Files;
 import java.security.Key;
 import java.security.KeyFactory;
 import java.security.KeyStore;
+import kellinwood.security.zipsigner.optional.KeyStoreFileManager;
 import java.security.PrivateKey;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
@@ -153,9 +154,17 @@ public class ApkSigner {
     }
 
     private KeyStore loadKeyStoreWithFallback(File keyStoreFile, char[] password) throws Exception {
-        String[] types = new String[]{KeyStore.getDefaultType(), "JKS", "PKCS12"};
         Exception lastError = null;
 
+        // 1. Coba loader bawaan ZipSigner (JksKeyStore asli + BKS SpongyCastle)
+        try {
+            return KeyStoreFileManager.loadKeyStore(keyStoreFile.getAbsolutePath(), password);
+        } catch (Exception e) {
+            lastError = e;
+        }
+
+        // 2. Fallback ke KeyStore standar Android (PKCS12, BKS, default)
+        String[] types = new String[]{"PKCS12", "BKS", KeyStore.getDefaultType(), "JKS"};
         for (String type : types) {
             try {
                 KeyStore ks = KeyStore.getInstance(type);

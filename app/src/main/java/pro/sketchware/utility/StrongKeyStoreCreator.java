@@ -30,6 +30,11 @@ public final class StrongKeyStoreCreator {
 
     public static byte[] createKeystore(String distinguishedName, int validityYears,
                                         String alias, char[] password) throws Exception {
+        return createKeystore(distinguishedName, validityYears, alias, password, "release_key.jks");
+    }
+
+    public static byte[] createKeystore(String distinguishedName, int validityYears,
+                                        String alias, char[] password, String fileName) throws Exception {
         String cleanAlias = alias == null ? "" : alias.trim();
         if (cleanAlias.isEmpty() || !cleanAlias.matches("[A-Za-z0-9._-]{2,64}")) {
             throw new IllegalArgumentException("Alias must be 2-64 chars (letters, numbers, ., _, -)");
@@ -46,7 +51,8 @@ public final class StrongKeyStoreCreator {
         KeyPair keyPair = generateKeyPair();
         X509Certificate certificate = generateCertificate(dn, years, keyPair);
 
-        KeyStore keyStore = KeyStoreFileManager.createKeyStore("release_key.jks", password);
+        String targetName = (fileName == null || fileName.trim().isEmpty()) ? "release_key.jks" : fileName.trim();
+        KeyStore keyStore = KeyStoreFileManager.createKeyStore(targetName, password);
         keyStore.setKeyEntry(cleanAlias, keyPair.getPrivate(), password, new Certificate[]{certificate});
 
         ByteArrayOutputStream output = new ByteArrayOutputStream();

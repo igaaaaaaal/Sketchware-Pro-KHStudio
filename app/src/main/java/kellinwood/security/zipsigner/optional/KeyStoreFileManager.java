@@ -60,10 +60,14 @@ public class KeyStoreFileManager {
         throws Exception
     {
         KeyStore ks = null;
-        if (keystorePath.toLowerCase(Locale.ROOT).endsWith(".bks")) {
+        String lower = keystorePath.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".bks")) {
             ks = KeyStore.getInstance("bks", new BouncyCastleProvider());
+        } else if (lower.endsWith(".p12") || lower.endsWith(".pfx")) {
+            ks = KeyStore.getInstance("PKCS12");
+        } else {
+            ks = new JksKeyStore();
         }
-        else ks = new JksKeyStore();
         ks.load(null, password);
 
         return ks;

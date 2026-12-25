@@ -147,46 +147,7 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
                     + ", ST=" + Helper.getText(state).trim()
                     + ", C=" + countryCode;
 
-            try {
-                String keystorePath = wq.j();
-                File keystoreDir = new File(keystorePath).getParentFile();
-                if (keystoreDir != null && !keystoreDir.exists() && !keystoreDir.mkdirs()) {
-                    throw new Exception("Failed to create keystore directory: " + keystoreDir);
-                }
-
-                char[] pass = text.toCharArray();
-                String aliasText = Helper.getText(alias);
-                saveToken = java.util.UUID.randomUUID().toString();
-                activeSaveToken.set(saveToken);
-                binding.btnKeystoreSave.setEnabled(false);
-                binding.btnKeystoreCancel.setEnabled(false);
-                binding.btnKeystoreSave.post(() -> new Thread(() -> {
-                    try {
-                        byte[] keystoreBytes = StrongKeyStoreCreator.createKeystore(
-                                dn, validityInYears, aliasText, pass);
-                        if (!saveToken.equals(activeSaveToken.get())) return;
-                        new oB().a(keystorePath, keystoreBytes);
-                        if (!saveToken.equals(activeSaveToken.get())) return;
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) return;
-                            binding.btnKeystoreSave.setEnabled(true);
-                            binding.btnKeystoreCancel.setEnabled(true);
-                            showDoneDialog(true, text);
-                        });
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) return;
-                            binding.btnKeystoreSave.setEnabled(true);
-                            binding.btnKeystoreCancel.setEnabled(true);
-                            showDoneDialog(false, null);
-                        });
-                    }
-                }).start());
-            } catch (Exception e) {
-                e.printStackTrace();
-                showDoneDialog(false, null);
-            }
+            showSaveOptionsDialog(dn, text, Helper.getText(alias));
         }
     }
 
@@ -278,6 +239,118 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
         super.onResume();
         if (!super.isStoragePermissionGranted()) {
             finish();
+        }
+    }
+
+    private void showSaveOptionsDialog(String dn, String passwordText, String aliasText) {
+        String defaultPath = wq.j();
+        File keystoreDir = new File(defaultPath).getParentFile();
+        if (keystoreDir == null) {
+            showDoneDialog(false, null);
+            return;
+        }
+
+        android.widget.LinearLayout container = new android.widget.LinearLayout(this);
+        container.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        container.setPadding(pad, pad / 2, pad, 0);
+
+        android.widget.TextView nameLabel = new android.widget.TextView(this);
+        nameLabel.setText("Keystore file name");
+        container.addView(nameLabel);
+
+        android.widget.EditText nameInput = new android.widget.EditText(this);
+        nameInput.setHint("release_key");
+        nameInput.setSingleLine(true);
+        nameInput.setText(aliasText != null && !aliasText.trim().isEmpty() ? aliasText.trim() : "release_key");
+        container.addView(nameInput);
+
+        android.widget.TextView formatLabel = new android.widget.TextView(this);
+        formatLabel.setText("Keystore format");
+        formatLabel.setPadding(0, pad / 2, 0, 0);
+        container.addView(formatLabel);
+
+        final String[] extensions = new String[]{".p12", ".pfx", ".bks", ".jks"};
+        final String[] labels = new String[]{
+                "PKCS12 (.p12) - Recommended",
+                "PKCS12 (.pfx)",
+                "BKS (.bks)",
+                "JKS (.jks)"
+        };
+        android.widget.Spinner formatSpinner = new android.widget.Spinner(this);
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_dropdown_item, labels);
+        formatSpinner.setAdapter(adapter);
+        container.addView(formatSpinner);
+
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Save Keystore")
+                .setView(container)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save", (dialog, which) -> {
+                    String rawName = nameInput.getText().toString().trim();
+                    if (rawName.isEmpty()) rawName = "release_key";
+                    rawName = rawName.replaceAll("(?i)\.(p12|pfx|bks|jks)$", "");
+                    rawName = rawName.replaceAll("[^A-Za-z0-9._-]", "_");
+                    if (rawName.isEmpty()) rawName = "release_key";
+
+                    String ext = extensions[formatSpinner.getSelectedItemPosition()];
+                    String targetFileName = rawName + ext;
+                    File targetFile = new File(keystoreDir, targetFileName);
+
+                    if (targetFile.exists()) {
+                        new android.app.AlertDialog.Builder(this)
+                                .setTitle("File already exists")
+                                .setMessage(targetFileName + " already exists. Overwrite it?")
+                                .setNegativeButton("Cancel", null)
+                                .setPositiveButton("Overwrite", (d2, w2) ->
+                                        executeKeystoreSave(dn, passwordText, aliasText, keystoreDir, targetFileName))
+                                .show();
+                    } else {
+                        executeKeystoreSave(dn, passwordText, aliasText, keystoreDir, targetFileName);
+                    }
+                })
+                .show();
+    }
+
+    private void executeKeystoreSave(String dn, String passwordText, String aliasText,
+                                     File keystoreDir, String targetFileName) {
+        try {
+            if (!keystoreDir.exists() && !keystoreDir.mkdirs()) {
+                throw new Exception("Failed to create keystore directory: " + keystoreDir);
+            }
+            String targetPath = new File(keystoreDir, targetFileName).getAbsolutePath();
+            char[] pass = passwordText.toCharArray();
+            saveToken = java.util.UUID.randomUUID().toString();
+            activeSaveToken.set(saveToken);
+            binding.btnKeystoreSave.setEnabled(false);
+            binding.btnKeystoreCancel.setEnabled(false);
+            binding.btnKeystoreSave.post(() -> new Thread(() -> {
+                try {
+                    byte[] keystoreBytes = StrongKeyStoreCreator.createKeystore(
+                            dn, validityInYears, aliasText, pass, targetFileName);
+                    if (!saveToken.equals(activeSaveToken.get())) return;
+                    new oB().a(targetPath, keystoreBytes);
+                    if (!saveToken.equals(activeSaveToken.get())) return;
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        binding.btnKeystoreSave.setEnabled(true);
+                        binding.btnKeystoreCancel.setEnabled(true);
+                        showDoneDialog(true, passwordText);
+                    });
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        binding.btnKeystoreSave.setEnabled(true);
+                        binding.btnKeystoreCancel.setEnabled(true);
+                        showDoneDialog(false, null);
+                    });
+                }
+            }).start());
+        } catch (Exception e) {
+            e.printStackTrace();
+            showDoneDialog(false, null);
         }
     }
 }
