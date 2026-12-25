@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Sketchware Pro v8.0 KHStudio</string>
+    <string name="app_name" translatable="false">KHStudio Code</string>
     <string name="design_manager_font_description_example_sentence" translatable="false">
 An example sentence for preview
     </string>

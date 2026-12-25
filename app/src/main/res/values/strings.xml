@@ -26,7 +26,7 @@ Please make room and try again"</string>
     <string name="common_message_name_unavailable">Current name is unavailable</string>
     <string name="common_message_permission_denied">Permission denied</string>
     <string name="common_message_permission_need_load_project">We need your permission to Storage to save and load projects</string>
-    <string name="common_message_permission_storage">To access photos, media, and files, please give Sketchware permission in the next step</string>
+    <string name="common_message_permission_storage">To access photos, media, and files, please give KHStudio Code permission in the next step</string>
     <string name="common_message_permission_storage1">"Permission Denied.
 Please click on Settings to allow permission for Storage. Without this permission, some features may not function properly"</string>
     <string name="common_message_permission_title_storage">Permission Required</string>
@@ -568,7 +568,7 @@ ACTION_VIEW
     <string name="title_compatible_chrome_browser">Chrome Browser Required</string>
     <string name="title_discord_community">Discord</string>
     <string name="title_telegram_community">Telegram</string>
-    <string name="title_sketchware">Sketchware Pro</string>
+    <string name="title_sketchware">KHStudio Code</string>
     <string name="view_panel_title_layouts">Layouts</string>
     <string name="view_panel_title_widgets">Widgets</string>
     <string name="view_widget_favorites_delete_message">Are you sure you want to delete your saved widget from My Collection? This action can not be undone.</string>
@@ -623,7 +623,7 @@ ACTION_VIEW
     <string name="code_shrinker_full_mode_def">Use specific local libraries in the shrinking process.</string>
     <string name="code_shrinking_full_mode_count">Full mode (%1$d selected)</string>
     <string name="code_shrinking_full_mode_none">Full mode (none selected)</string>
-    <string name="code_shrinking_full_mode_note">Note: this ignores the selected libraries\' DEX files and forces Sketchware to compile them to dex, making builds noticeably slower.</string>
+    <string name="code_shrinking_full_mode_note">Note: this ignores the selected libraries\' DEX files and forces KHStudio Code to compile them to dex, making builds noticeably slower.</string>
     <string name="code_shrinking_full_mode_empty">Add a local library first to use Full mode.</string>
     <string name="code_shrinking_full_mode_select_all">Select all</string>
     <string name="code_shrinking_full_mode_clear">Clear</string>
@@ -664,8 +664,8 @@ ACTION_VIEW
     <string name="local_library_manager_skip_downloading_dependencies">Skip downloading sub-dependencies</string>
     <string name="signatures_title">Signatures</string>
     <string name="settings_appearance">Appearance</string>
-    <string name="settings_appearance_description">Change the Sketchware appearance</string>
-    <string name="settings_appearance_theme">Sketchware Theme</string>
+    <string name="settings_appearance_description">Change the KHStudio Code appearance</string>
+    <string name="settings_appearance_theme">KHStudio Code Theme</string>
     <string name="settings_appearance_theme_system">System default</string>
     <string name="settings_appearance_theme_light">Light theme</string>
     <string name="settings_appearance_theme_dark">Dark theme</string>
@@ -685,7 +685,7 @@ ACTION_VIEW
     <string name="assets_manager_rename">Rename</string>
 
     <!--  about the team screen  -->
-    <string name="about_title">About Sketchware Pro</string>
+    <string name="about_title">About KHStudio Code</string>
     <string name="about_team_title">The team</string>
     <string name="about_changelog_title">Changelog</string>
     <string name="about_beta_changes_title">Beta Changes</string>
@@ -815,7 +815,7 @@ ACTION_VIEW
     <string name="pref_enable_block_text_input_highlightin">Enable block text input highlighting</string>
     <string name="pref_default_is_quot_projectname_v">Default is &amp;quot;$projectName v$versionName ($pkgName, $versionCode) $time(yyyy-MM-dd\'T\'HHmmss)&amp;quot;</string>
     <string name="pref_backup_filename_format">Backup filename format</string>
-    <string name="pref_show_floating_build_progress_when">Show floating build progress when Sketchware Pro is paused. Requires overlay permission.</string>
+    <string name="pref_show_floating_build_progress_when">Show floating build progress when KHStudio Code is paused. Requires overlay permission.</string>
     <string name="pref_background_building">Background building</string>
     <string name="msg_add_to_androidmanifest">Add to AndroidManifest</string>
     <string name="msg_edit_with">Edit with...</string>
