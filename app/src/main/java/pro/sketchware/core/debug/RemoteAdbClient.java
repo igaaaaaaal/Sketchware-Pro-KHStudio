@@ -49,7 +49,7 @@ final class RemoteAdbClient extends AbsAdbConnectionManager {
             privateKey = pair.getPrivate();
             Security.addProvider(new BouncyCastleProvider());
             X509V3CertificateGenerator cert = new X509V3CertificateGenerator();
-            X509Principal name = new X509Principal("CN=Sketchware Pro Wireless Debugging");
+            X509Principal name = new X509Principal("CN=KHStudio Code Wireless Debugging");
             cert.setSerialNumber(new BigInteger(128, new SecureRandom()).add(BigInteger.ONE));
             cert.setIssuerDN(name);
             cert.setSubjectDN(name);

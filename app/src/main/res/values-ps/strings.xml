@@ -20,7 +20,7 @@
     <string name="common_message_name_unavailable">اوسنی نوم د کارولو وړ نه دی</string>
     <string name="common_message_permission_denied">اجازه رد شوه</string>
     <string name="common_message_permission_need_load_project">موږ د پروژو د ساتلو او پورته کولو لپاره د حافظې اجازې ته اړتیا لرو</string>
-    <string name="common_message_permission_storage">د عکسونو، رسنیو او دوتنو د لاسرسي لپاره، مهرباني وکړئ په راتلونکي پړاو کې Sketchware ته اجازه ورکړئ</string>
+    <string name="common_message_permission_storage">د عکسونو، رسنیو او دوتنو د لاسرسي لپاره، مهرباني وکړئ په راتلونکي پړاو کې KHStudio Code ته اجازه ورکړئ</string>
     <string name="common_message_permission_storage1">"اجازه رد شوه.
 مهرباني وکړئ د حافظې اجازې ورکولو لپاره په «تنظیمات» کلیک وکړئ. له دې اجازې پرته، ځینې ځانګړتیاوې ممکن په سمه توګه کار ونکړي"</string>
     <string name="common_message_permission_title_storage">اجازې ته اړتیا ده</string>
@@ -561,7 +561,7 @@ ACTION_VIEW
     <string name="title_compatible_chrome_browser">د کروم لټونګر ته اړتیا ده</string>
     <string name="title_discord_community">ډیسکارډ</string>
     <string name="title_telegram_community">ټیلیګرام</string>
-    <string name="title_sketchware">سکیچویر پرو (Sketchware Pro)</string>
+    <string name="title_sketchware">KHStudio Code</string>
     <string name="view_panel_title_layouts">ډیزاینونه (Layouts)</string>
     <string name="view_panel_title_widgets">ویجټونه</string>
     <string name="view_widget_favorites_delete_message">آیا ډاډه یاست چې غواړئ خپل خوندي شوی ویجټ له «زما ټولګه» څخه ړنګ کړئ؟ دا عمل نشي بېرته ګرځیدلی.</string>

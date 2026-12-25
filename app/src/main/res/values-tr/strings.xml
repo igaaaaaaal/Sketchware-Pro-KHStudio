@@ -21,7 +21,7 @@ Lütfen yer açıp tekrar deneyin"</string>
     <string name="common_message_name_unavailable">Bu ad kullanılamıyor</string>
     <string name="common_message_permission_denied">İzin reddedildi</string>
     <string name="common_message_permission_need_load_project">Projeleri kaydetmek ve yüklemek için depolama iznine ihtiyacımız var</string>
-    <string name="common_message_permission_storage">Fotoğraflara, medyaya ve dosyalara erişmek için lütfen sonraki adımda Sketchware\'e izin verin</string>
+    <string name="common_message_permission_storage">Fotoğraflara, medyaya ve dosyalara erişmek için lütfen sonraki adımda KHStudio Code\'a izin verin</string>
     <string name="common_message_permission_storage1">"İzin reddedildi.
 Depolama iznini vermek için lütfen Ayarlar'a dokunun. Bu izin olmadan bazı özellikler düzgün çalışmayabilir"</string>
     <string name="common_message_permission_title_storage">İzin Gerekli</string>
@@ -560,7 +560,7 @@ ACTION_VIEW
     <string name="title_compatible_chrome_browser">Chrome Tarayıcı Gerekli</string>
     <string name="title_discord_community">Discord</string>
     <string name="title_telegram_community">Telegram</string>
-    <string name="title_sketchware">Sketchware Pro</string>
+    <string name="title_sketchware">KHStudio Code</string>
     <string name="view_panel_title_layouts">Düzenler</string>
     <string name="view_panel_title_widgets">Widget\'lar</string>
     <string name="view_widget_favorites_delete_message">Kaydettiğiniz widget\'ı Koleksiyonum\'dan silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</string>
@@ -612,7 +612,7 @@ ACTION_VIEW
     <string name="code_shrinker_warning">R8/ProGuard kullanmak belirli ölçüde riskli olabilir. Projenizi bozmamak için uygun bir kural yapılandırma dosyası sağladığınızdan emin olun.</string>
     <string name="code_shrinker_rules">Kod Küçültücü Kuralları</string>
     <string name="code_shrinker_configure_shrinker">Kurallar dosyasını düzenleyerek R8/ProGuard\'ı yapılandırın. Bu adım gereklidir; çünkü uygun bir yapılandırma olmadan ProGuard projenizi bozabilir.</string>
-    <string name="code_shrinker_full_mode_def">Bununla, belirli yerel kütüphanelerin R8/ProGuard sürecine dahil edilmesini yapılandırabilirsiniz. (Not: Bunu etkinleştirmek, seçtiğiniz yerel kütüphanelerin DEX dosyalarını yok sayar ve Sketchware\'i bunları dex\'e derlemeye zorlar; bu da derlemeyi belirgin şekilde yavaşlatır.)</string>
+    <string name="code_shrinker_full_mode_def">Bununla, belirli yerel kütüphanelerin R8/ProGuard sürecine dahil edilmesini yapılandırabilirsiniz. (Not: Bunu etkinleştirmek, seçtiğiniz yerel kütüphanelerin DEX dosyalarını yok sayar ve KHStudio Code\'u bunları dex\'e derlemeye zorlar; bu da derlemeyi belirgin şekilde yavaşlatır.)</string>
     <string name="code_shrinker_generate_debug_files">Hata ayıklama dosyaları oluştur</string>
     <string name="local_library_manager_dependency_example">Örnek: org.ow2.asm:asm:9.5</string>
     <string name="local_library_manager_download">Kütüphane indir</string>
@@ -622,8 +622,8 @@ ACTION_VIEW
     <string name="local_library_manager_skip_downloading_dependencies">Alt bağımlılıkları indirmeyi atla</string>
     <string name="signatures_title">İmzalar</string>
     <string name="settings_appearance">Görünüm</string>
-    <string name="settings_appearance_description">Sketchware\'in görünümünü değiştir</string>
-    <string name="settings_appearance_theme">Sketchware Teması</string>
+    <string name="settings_appearance_description">KHStudio Code\'un görünümünü değiştir</string>
+    <string name="settings_appearance_theme">KHStudio Code Teması</string>
     <string name="settings_appearance_theme_system">Sistem varsayılanı</string>
     <string name="settings_appearance_theme_light">Açık tema</string>
     <string name="settings_appearance_theme_dark">Koyu tema</string>
@@ -639,7 +639,7 @@ ACTION_VIEW
     <string name="assets_manager_nofiles_title">Burada dosya yok</string>
     <string name="assets_manager_nofiles_body">Burada henüz hiç dosyanız yok, bir tane oluşturmayı deneyin.</string>
     <string name="assets_manager_rename">Yeniden adlandır</string>
-    <string name="about_title">Sketchware Pro Hakkında</string>
+    <string name="about_title">KHStudio Code Hakkında</string>
     <string name="about_team_title">Ekip</string>
     <string name="about_changelog_title">Değişiklik günlüğü</string>
     <string name="about_beta_changes_title">Beta Değişiklikleri</string>
@@ -760,7 +760,7 @@ ACTION_VIEW
     <string name="pref_enable_block_text_input_highlightin">Blok metin girişi vurgulamasını etkinleştir</string>
     <string name="pref_default_is_quot_projectname_v">Varsayılan: &amp;quot;$projectName v$versionName ($pkgName, $versionCode) $time(yyyy-MM-dd\'T\'HHmmss)&amp;quot;</string>
     <string name="pref_backup_filename_format">Yedek dosya adı biçimi</string>
-    <string name="pref_show_floating_build_progress_when">Sketchware Pro duraklatıldığında kayan derleme ilerlemesini göster. Üstte gösterme izni gerektirir.</string>
+    <string name="pref_show_floating_build_progress_when">KHStudio Code duraklatıldığında kayan derleme ilerlemesini göster. Üstte gösterme izni gerektirir.</string>
     <string name="pref_background_building">Arka planda derleme</string>
     <string name="msg_add_to_androidmanifest">AndroidManifest\'e ekle</string>
     <string name="msg_edit_with">Şununla düzenle...</string>
