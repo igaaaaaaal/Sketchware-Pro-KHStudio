@@ -54,63 +54,47 @@ public class AboutActivity extends BaseAppCompatActivity {
 
     private void initViews() {
         binding.toolbar.setNavigationOnClickListener(Helper.getBackPressedClickListener(this));
-        binding.discordButton.setOnClickListener(v -> {
-            String discordLink = aboutAppData.getDiscordInviteLink().getValue();
-            if (discordLink != null) {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(discordLink)));
-            }
-        });
+        binding.discordButton.setVisibility(android.view.View.GONE);
         AboutAdapter adapter = new AboutAdapter(this);
-        binding.viewPager.setOffscreenPageLimit(3);
+        binding.viewPager.setOffscreenPageLimit(2);
         binding.viewPager.setAdapter(adapter);
 
         String[] tabTitles = new String[]{
                 Helper.getResString(R.string.about_team_title),
-                Helper.getResString(R.string.about_changelog_title),
-                Helper.getResString(R.string.about_beta_changes_title)
+                Helper.getResString(R.string.about_changelog_title)
         };
 
         new TabLayoutMediator(binding.tabLayout, binding.viewPager, (tab, position) -> tab.setText(tabTitles[position])).attach();
 
-        binding.viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-            @Override
-            public void onPageSelected(int position) {
-                if (position == 0) {
-                    binding.discordButton.extend();
-                } else {
-                    binding.discordButton.shrink();
-                }
-            }
-        });
+        // discordButton disembunyikan di KHStudio Code
 
         String toSelect = getIntent().getStringExtra("select");
         if (toSelect != null) {
             if ("changelog".equals(toSelect)) {
                 binding.viewPager.setCurrentItem(1);
-            } else if ("betaChanges".equals(toSelect)) {
-                binding.viewPager.setCurrentItem(2);
             }
         }
     }
 
     private void initData() {
-        network.get(Helper.getResString(R.string.link_about_team), response -> {
-            if (response != null) {
-                sharedPref.edit().putString("aboutData", response).apply();
-            } else {
-                response = sharedPref.getString("aboutData", null);
-            }
-            if (response == null) return;
+        String localAboutJson = "{"
+                + "\"discordInviteLink\": \"\","
+                + "\"team\": ["
+                + "  {\"user_username\": \"KHStudio\", \"description\": \"Creator & Lead Developer of KHStudio Code\", \"user_img\": \"\", \"is_core_team\": true, \"is_active\": true}"
+                + "],"
+                + "\"changelog\": ["
+                + "  {\"title\": \"KHStudio Code\", \"description\": \"Custom IDE rebrand with .khstudio storage migration and .khs backup support.\", \"releaseDate\": 1798243200000, \"isBeta\": false, \"isTitled\": true}"
+                + "]"
+                + "}";
 
-            Gson gson = new Gson();
-            try {
-                AboutResponseModel aboutResponseModel = gson.fromJson(response, AboutResponseModel.class);
-                aboutAppData.setDiscordInviteLink(aboutResponseModel.getDiscordInviteLink());
-                aboutAppData.setTeamMembers(aboutResponseModel.getTeam());
-                aboutAppData.setChangelog(aboutResponseModel.getChangelog());
-            } catch (JsonSyntaxException ignored) {
-            }
-        });
+        Gson gson = new Gson();
+        try {
+            AboutResponseModel aboutResponseModel = gson.fromJson(localAboutJson, AboutResponseModel.class);
+            aboutAppData.setDiscordInviteLink("");
+            aboutAppData.setTeamMembers(aboutResponseModel.getTeam());
+            aboutAppData.setChangelog(aboutResponseModel.getChangelog());
+        } catch (JsonSyntaxException ignored) {
+        }
     }
 
     // ----------------- classes ----------------- //
@@ -125,14 +109,13 @@ public class AboutActivity extends BaseAppCompatActivity {
         public Fragment createFragment(int position) {
             return switch (position) {
                 case 1 -> new ChangeLogFragment();
-                case 2 -> new BetaChangesFragment();
                 default -> new TeamFragment();
             };
         }
 
         @Override
         public int getItemCount() {
-            return 3;
+            return 2;
         }
     }
 }
