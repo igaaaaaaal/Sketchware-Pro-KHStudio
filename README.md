@@ -1,3 +1,19 @@
+# KHStudio Code
+
+**KHStudio Code** is a customized Android IDE build based on [Sketchware Pro](https://github.com/Sketchware-Pro/Sketchware-Pro), maintained by **KHStudio**.
+
+### Key Modifications
+* Rebranded app identity and user-facing UI strings to **KHStudio Code**
+* Multi-format keystore selector (`.jks`, `.bks`, `.p12`, `.pfx`)
+* Integrated `KeystoreSelector` inside **Build Settings** with direct keystore switching in Release mode
+
+### License & Attribution
+Original base code remains under the terms documented in [`LICENSE.md`](LICENSE.md). All KHStudio Code modifications and enhancements are maintained separately as a fork/derivative build.
+
+---
+
+<!-- Original Upstream Documentation -->
+
 <p align="center">
   <img src="assets/Sketchware-Pro.png" style="width: 30%;" />
 </p>
