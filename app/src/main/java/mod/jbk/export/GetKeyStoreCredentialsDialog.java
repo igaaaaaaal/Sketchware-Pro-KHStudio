@@ -92,7 +92,7 @@ public class GetKeyStoreCredentialsDialog {
                             }
                         }
                         final int[] selected = new int[]{checked};
-                        new android.app.AlertDialog.Builder(activity)
+                        new android.app.AlertDialog.Builder(binding.getRoot().getContext())
                                 .setTitle("Select Keystore")
                                 .setSingleChoiceItems(names, checked, (d, which) -> selected[0] = which)
                                 .setNegativeButton("Cancel", null)
