@@ -1,6 +1,6 @@
 package mod.agus.jcoderz.editor.manifest;
 
-import pro.sketchware.xml.XmlBuilder;
+import pro.khstudio.xml.XmlBuilder;
 
 /**
  * A helper class to add various elements to AndroidManifest.xml if components have been added,

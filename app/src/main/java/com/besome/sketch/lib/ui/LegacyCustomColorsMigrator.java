@@ -11,8 +11,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import a.a.a.DB;
 import a.a.a.wq;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.GsonUtils;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.GsonUtils;
 
 /**
  * TEMPORARY MIGRATION UTILITY
@@ -23,7 +23,7 @@ import pro.sketchware.utility.GsonUtils;
  *
  * Why: older versions stored these in SharedPreferences, which get wiped
  * when the app is uninstalled. The new storage lives in
- * .sketchware/data/system/ and survives uninstall.
+ * .khstudio/data/system/ and survives uninstall.
  *
  * HOW TO REMOVE LATER
  * -------------------

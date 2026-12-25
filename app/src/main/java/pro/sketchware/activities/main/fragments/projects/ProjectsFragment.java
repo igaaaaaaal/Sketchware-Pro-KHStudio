@@ -1,4 +1,4 @@
-package pro.sketchware.activities.main.fragments.projects;
+package pro.khstudio.activities.main.fragments.projects;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -29,7 +29,7 @@ import com.besome.sketch.projects.MyProjectSettingActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.transition.MaterialFadeThrough;
-import pro.sketchware.utility.AnalyticsHelper;
+import pro.khstudio.utility.AnalyticsHelper;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,11 +44,11 @@ import a.a.a.lC;
 import dev.chrisbanes.insetter.Insetter;
 import mod.hey.studios.project.ProjectTracker;
 import mod.hey.studios.project.backup.BackupRestoreManager;
-import pro.sketchware.R;
-import pro.sketchware.activities.main.activities.MainActivity;
-import pro.sketchware.databinding.MyprojectsBinding;
-import pro.sketchware.databinding.SortProjectDialogBinding;
-import pro.sketchware.utility.UI;
+import pro.khstudio.R;
+import pro.khstudio.activities.main.activities.MainActivity;
+import pro.khstudio.databinding.MyprojectsBinding;
+import pro.khstudio.databinding.SortProjectDialogBinding;
+import pro.khstudio.utility.UI;
 
 public class ProjectsFragment extends DA {
     private final ExecutorService executorService = Executors.newSingleThreadExecutor();

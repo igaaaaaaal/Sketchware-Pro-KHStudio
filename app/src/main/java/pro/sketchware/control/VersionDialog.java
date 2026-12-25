@@ -1,4 +1,4 @@
-package pro.sketchware.control;
+package pro.khstudio.control;
 
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -9,9 +9,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.DialogAdvancedVersionControlBinding;
-import pro.sketchware.lib.validator.VersionNamePostfixValidator;
+import pro.khstudio.R;
+import pro.khstudio.databinding.DialogAdvancedVersionControlBinding;
+import pro.khstudio.lib.validator.VersionNamePostfixValidator;
 
 public class VersionDialog {
     public static final long MAX_VERSION_CODE = 2100000000L;

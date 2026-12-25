@@ -1,4 +1,4 @@
-package pro.sketchware.fragments.settings.appearance;
+package pro.khstudio.fragments.settings.appearance;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -16,10 +16,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.Arrays;
 
 import a.a.a.qA;
-import pro.sketchware.R;
-import pro.sketchware.databinding.FragmentSettingsAppearanceBinding;
-import pro.sketchware.utility.LanguageManager;
-import pro.sketchware.utility.theme.ThemeManager;
+import pro.khstudio.R;
+import pro.khstudio.databinding.FragmentSettingsAppearanceBinding;
+import pro.khstudio.utility.LanguageManager;
+import pro.khstudio.utility.theme.ThemeManager;
 
 public class SettingsAppearanceFragment extends qA {
     private FragmentSettingsAppearanceBinding binding;

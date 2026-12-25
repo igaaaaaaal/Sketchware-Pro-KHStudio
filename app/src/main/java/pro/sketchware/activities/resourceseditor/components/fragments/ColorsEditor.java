@@ -1,6 +1,6 @@
-package pro.sketchware.activities.resourceseditor.components.fragments;
+package pro.khstudio.activities.resourceseditor.components.fragments;
 
-import static pro.sketchware.utility.UI.animateLayoutChanges;
+import static pro.khstudio.utility.UI.animateLayoutChanges;
 
 import android.os.Bundle;
 import android.text.Editable;
@@ -25,17 +25,17 @@ import java.util.Objects;
 
 import mod.hey.studios.util.Helper;
 import mod.hey.studios.util.ProjectFile;
-import pro.sketchware.R;
-import pro.sketchware.activities.resourceseditor.ResourcesEditorActivity;
-import pro.sketchware.activities.resourceseditor.components.adapters.ColorsAdapter;
-import pro.sketchware.activities.resourceseditor.components.models.ColorModel;
-import pro.sketchware.activities.resourceseditor.components.utils.ColorsEditorManager;
-import pro.sketchware.databinding.ColorEditorAddBinding;
-import pro.sketchware.databinding.ResourcesEditorFragmentBinding;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.PropertiesUtil;
-import pro.sketchware.utility.SketchwareUtil;
-import pro.sketchware.utility.XmlUtil;
+import pro.khstudio.R;
+import pro.khstudio.activities.resourceseditor.ResourcesEditorActivity;
+import pro.khstudio.activities.resourceseditor.components.adapters.ColorsAdapter;
+import pro.khstudio.activities.resourceseditor.components.models.ColorModel;
+import pro.khstudio.activities.resourceseditor.components.utils.ColorsEditorManager;
+import pro.khstudio.databinding.ColorEditorAddBinding;
+import pro.khstudio.databinding.ResourcesEditorFragmentBinding;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.PropertiesUtil;
+import pro.khstudio.utility.SketchwareUtil;
+import pro.khstudio.utility.XmlUtil;
 
 public class ColorsEditor extends Fragment {
 

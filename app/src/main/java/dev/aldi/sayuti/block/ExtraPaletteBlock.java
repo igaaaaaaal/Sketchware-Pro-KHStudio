@@ -1,7 +1,7 @@
 package dev.aldi.sayuti.block;
 
-import static pro.sketchware.utility.ThemeUtils.getColor;
-import static pro.sketchware.utility.ThemeUtils.isDarkThemeEnabled;
+import static pro.khstudio.utility.ThemeUtils.getColor;
+import static pro.khstudio.utility.ThemeUtils.isDarkThemeEnabled;
 
 import android.util.Pair;
 
@@ -27,14 +27,14 @@ import mod.hey.studios.moreblock.ReturnMoreblockManager;
 import mod.hilal.saif.activities.tools.ConfigActivity;
 import mod.hilal.saif.blocks.BlocksHandler;
 import mod.pranav.viewbinding.ViewBindingBuilder;
-import pro.sketchware.R;
-import pro.sketchware.activities.resourceseditor.components.utils.StringsEditorManager;
-import pro.sketchware.blocks.ExtraBlocks;
-import pro.sketchware.control.logic.LogicClickListener;
-import pro.sketchware.utility.CustomVariableUtil;
-import pro.sketchware.utility.FileResConfig;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.activities.resourceseditor.components.utils.StringsEditorManager;
+import pro.khstudio.blocks.ExtraBlocks;
+import pro.khstudio.control.logic.LogicClickListener;
+import pro.khstudio.utility.CustomVariableUtil;
+import pro.khstudio.utility.FileResConfig;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
 import mod.hey.studios.util.Helper;
 
 public class ExtraPaletteBlock {
@@ -410,7 +410,7 @@ public class ExtraPaletteBlock {
 
         switch (paletteId) {
             case -1:
-                String filePath = FileUtil.getExternalStorageDir().concat("/.sketchware/data/").concat(sc_id.concat("/files/resource/values/strings.xml"));
+                String filePath = FileUtil.getExternalStorageDir().concat("/.khstudio/data/").concat(sc_id.concat("/files/resource/values/strings.xml"));
                 ArrayList<HashMap<String, Object>> StringsListMap = new ArrayList<>();
                 StringsEditorManager stringsEditorManager = new StringsEditorManager();
                 stringsEditorManager.convertXmlStringsToListMap(FileUtil.readFileIfExist(filePath), StringsListMap);

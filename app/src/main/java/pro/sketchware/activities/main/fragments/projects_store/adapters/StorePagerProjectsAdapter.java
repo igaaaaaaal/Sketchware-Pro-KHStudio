@@ -1,6 +1,6 @@
-package pro.sketchware.activities.main.fragments.projects_store.adapters;
+package pro.khstudio.activities.main.fragments.projects_store.adapters;
 
-import static pro.sketchware.utility.UI.loadImageFromUrl;
+import static pro.khstudio.utility.UI.loadImageFromUrl;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -15,9 +15,9 @@ import com.google.gson.Gson;
 
 import java.util.List;
 
-import pro.sketchware.activities.main.fragments.projects_store.ProjectPreviewActivity;
-import pro.sketchware.activities.main.fragments.projects_store.api.ProjectModel;
-import pro.sketchware.databinding.ViewStoreProjectPagerItemBinding;
+import pro.khstudio.activities.main.fragments.projects_store.ProjectPreviewActivity;
+import pro.khstudio.activities.main.fragments.projects_store.api.ProjectModel;
+import pro.khstudio.databinding.ViewStoreProjectPagerItemBinding;
 
 public class StorePagerProjectsAdapter extends RecyclerView.Adapter<StorePagerProjectsAdapter.ViewHolder> {
 

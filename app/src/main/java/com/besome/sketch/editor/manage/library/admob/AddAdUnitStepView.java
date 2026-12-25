@@ -27,10 +27,10 @@ import a.a.a.Uu;
 import a.a.a.bB;
 import a.a.a.gB;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.ManageLibraryAdmobListingBinding;
-import pro.sketchware.databinding.ManageLibrarySettingAdmobAdunitAddBinding;
-import pro.sketchware.databinding.ManageLibrarySettingAdmobAdunitItemBinding;
+import pro.khstudio.R;
+import pro.khstudio.databinding.ManageLibraryAdmobListingBinding;
+import pro.khstudio.databinding.ManageLibrarySettingAdmobAdunitAddBinding;
+import pro.khstudio.databinding.ManageLibrarySettingAdmobAdunitItemBinding;
 
 public class AddAdUnitStepView extends LinearLayout implements Uu, OnClickListener {
     public ManageLibraryAdmobListingBinding binding;
@@ -118,7 +118,7 @@ public class AddAdUnitStepView extends LinearLayout implements Uu, OnClickListen
 
     @Override
     public String getDocUrl() {
-        return "https://docs.sketchware.io/docs/admob-creating-ad-unit.html";
+        return "https://docs.khstudio.io/docs/admob-creating-ad-unit.html";
     }
 
     @Override

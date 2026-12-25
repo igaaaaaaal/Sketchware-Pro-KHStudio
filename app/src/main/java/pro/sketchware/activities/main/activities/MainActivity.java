@@ -1,6 +1,6 @@
-package pro.sketchware.activities.main.activities;
+package pro.khstudio.activities.main.activities;
 
-import pro.sketchware.khstudio.ai.AiSettingsDialog;
+import pro.khstudio.khstudio.ai.AiSettingsDialog;
 
 import android.content.Context;
 import android.content.Intent;
@@ -47,16 +47,16 @@ import mod.hey.studios.project.backup.BackupRestoreManager;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.activities.tools.ConfigActivity;
 import mod.tyron.backup.SingleCopyTask;
-import pro.sketchware.R;
-import pro.sketchware.activities.about.AboutActivity;
-import pro.sketchware.activities.main.fragments.projects.ProjectsFragment;
-import pro.sketchware.activities.main.fragments.projects_store.ProjectsStoreFragment;
-import pro.sketchware.databinding.MainBinding;
-import pro.sketchware.lib.base.BottomSheetDialogView;
-import pro.sketchware.utility.DataResetter;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
-import pro.sketchware.utility.UI;
+import pro.khstudio.R;
+import pro.khstudio.activities.about.AboutActivity;
+import pro.khstudio.activities.main.fragments.projects.ProjectsFragment;
+import pro.khstudio.activities.main.fragments.projects_store.ProjectsStoreFragment;
+import pro.khstudio.databinding.MainBinding;
+import pro.khstudio.lib.base.BottomSheetDialogView;
+import pro.khstudio.utility.DataResetter;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
+import pro.khstudio.utility.UI;
 
 public class MainActivity extends BasePermissionAppCompatActivity {
     private static final String PROJECTS_FRAGMENT_TAG = "projects_fragment";

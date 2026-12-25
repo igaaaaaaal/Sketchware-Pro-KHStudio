@@ -1,8 +1,8 @@
-package pro.sketchware.fragments.settings.block.selector.details;
+package pro.khstudio.fragments.settings.block.selector.details;
 
-import pro.sketchware.R;
+import pro.khstudio.R;
 
-import static pro.sketchware.utility.GsonUtils.getGson;
+import static pro.khstudio.utility.GsonUtils.getGson;
 
 import android.content.DialogInterface;
 import android.os.Bundle;
@@ -25,13 +25,13 @@ import java.util.List;
 
 import a.a.a.qA;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.databinding.DialogAddCustomActivityBinding;
-import pro.sketchware.databinding.DialogSelectorActionsBinding;
-import pro.sketchware.databinding.FragmentBlockSelectorManagerBinding;
-import pro.sketchware.fragments.settings.block.selector.BlockSelectorConsts;
-import pro.sketchware.fragments.settings.block.selector.Selector;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.databinding.DialogAddCustomActivityBinding;
+import pro.khstudio.databinding.DialogSelectorActionsBinding;
+import pro.khstudio.databinding.FragmentBlockSelectorManagerBinding;
+import pro.khstudio.fragments.settings.block.selector.BlockSelectorConsts;
+import pro.khstudio.fragments.settings.block.selector.Selector;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class BlockSelectorDetailsFragment extends qA {
     private int index;

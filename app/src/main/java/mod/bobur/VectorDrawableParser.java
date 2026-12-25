@@ -15,9 +15,9 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import a.a.a.wq;
-import pro.sketchware.SketchApplication;
-import pro.sketchware.activities.resourceseditor.components.utils.ColorsEditorManager;
-import pro.sketchware.utility.FileUtil;
+import pro.khstudio.SketchApplication;
+import pro.khstudio.activities.resourceseditor.components.utils.ColorsEditorManager;
+import pro.khstudio.utility.FileUtil;
 
 public class VectorDrawableParser {
 

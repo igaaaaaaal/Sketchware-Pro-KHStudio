@@ -27,11 +27,11 @@ import mod.hey.studios.project.ProjectSettings;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.android_manifest.AndroidManifestInjector;
 import mod.jbk.build.BuiltInLibraries;
-import pro.sketchware.util.library.BuiltInLibraryManager;
-import pro.sketchware.utility.FilePathUtil;
-import pro.sketchware.utility.FileResConfig;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.xml.XmlBuilder;
+import pro.khstudio.util.library.BuiltInLibraryManager;
+import pro.khstudio.utility.FilePathUtil;
+import pro.khstudio.utility.FileResConfig;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.xml.XmlBuilder;
 
 public class Ix {
     private final Set<String> writtenPermissions = new HashSet<>();
@@ -752,7 +752,7 @@ public class Ix {
     }
 
     private ArrayList<HashMap<String, Object>> getActivityAttrs() {
-        String activityAttributesPath = FileUtil.getExternalStorageDir().concat("/.sketchware/data/").concat(c.sc_id).concat("/Injection/androidmanifest/attributes.json");
+        String activityAttributesPath = FileUtil.getExternalStorageDir().concat("/.khstudio/data/").concat(c.sc_id).concat("/Injection/androidmanifest/attributes.json");
         if (FileUtil.isExistFile(activityAttributesPath)) {
             try {
                 return new Gson().fromJson(FileUtil.readFile(activityAttributesPath), Helper.TYPE_MAP_LIST);
@@ -765,8 +765,8 @@ public class Ix {
     private static boolean hasProjectBlockUsage(String scId, String token) {
         if (scId == null || token == null) return false;
         File[] dirs = {
-                new File("/sdcard/.sketchware/mysc/" + scId + "/app/src/main/java"),
-                new File("/sdcard/.sketchware/data/" + scId + "/logic")
+                new File("/sdcard/.khstudio/mysc/" + scId + "/app/src/main/java"),
+                new File("/sdcard/.khstudio/data/" + scId + "/logic")
         };
         for (File dir : dirs) {
             if (dir.exists() && scanDirForToken(dir, token)) {

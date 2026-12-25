@@ -1,4 +1,4 @@
-package pro.sketchware.utility;
+package pro.khstudio.utility;
 
 import a.a.a.DB;
 import a.a.a.wq;

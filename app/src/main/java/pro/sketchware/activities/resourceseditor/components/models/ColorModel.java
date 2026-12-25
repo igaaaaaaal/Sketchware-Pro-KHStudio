@@ -1,4 +1,4 @@
-package pro.sketchware.activities.resourceseditor.components.models;
+package pro.khstudio.activities.resourceseditor.components.models;
 
 public class ColorModel {
     private String colorName;

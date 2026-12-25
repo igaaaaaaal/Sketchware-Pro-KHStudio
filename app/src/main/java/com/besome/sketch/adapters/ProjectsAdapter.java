@@ -35,10 +35,10 @@ import a.a.a.MapUtils;
 import mod.hey.studios.project.ProjectSettingsDialog;
 import mod.hey.studios.project.backup.BackupRestoreManager;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.activities.main.fragments.projects.ProjectsFragment;
-import pro.sketchware.databinding.BottomSheetProjectOptionsBinding;
-import pro.sketchware.databinding.MyprojectsItemBinding;
+import pro.khstudio.R;
+import pro.khstudio.activities.main.fragments.projects.ProjectsFragment;
+import pro.khstudio.databinding.BottomSheetProjectOptionsBinding;
+import pro.khstudio.databinding.MyprojectsItemBinding;
 
 public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, ProjectsAdapter.ProjectViewHolder> {
     private static final Object REFRESH_ITEMS = new Object();

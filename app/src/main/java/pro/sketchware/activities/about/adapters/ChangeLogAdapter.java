@@ -1,7 +1,7 @@
-package pro.sketchware.activities.about.adapters;
+package pro.khstudio.activities.about.adapters;
 
-import static pro.sketchware.utility.UI.advancedCorners;
-import static pro.sketchware.utility.UI.shadAnim;
+import static pro.khstudio.utility.UI.advancedCorners;
+import static pro.khstudio.utility.UI.shadAnim;
 
 import android.annotation.SuppressLint;
 import android.graphics.Color;
@@ -20,10 +20,10 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
-import pro.sketchware.activities.about.models.AboutResponseModel;
-import pro.sketchware.databinding.AboutChangelogBinding;
+import pro.khstudio.activities.about.models.AboutResponseModel;
+import pro.khstudio.databinding.AboutChangelogBinding;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
+import pro.khstudio.R;
 
 public class ChangeLogAdapter extends RecyclerView.Adapter<ChangeLogAdapter.ViewHolder> {
 

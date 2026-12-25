@@ -16,8 +16,8 @@ import java.util.Objects;
 
 import a.a.a.jq;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.xml.XmlBuilder;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.xml.XmlBuilder;
 
 public class AppCompatInjection {
 
@@ -40,7 +40,7 @@ public class AppCompatInjection {
         String toParse;
 
         File injectionFile = new File(Environment.getExternalStorageDirectory(),
-                ".sketchware/data/" + sc_id + "/injection/appcompat/" + activityFilename);
+                ".khstudio/data/" + sc_id + "/injection/appcompat/" + activityFilename);
         String fileContent;
         if (injectionFile.exists() && !(fileContent = FileUtil.readFile(injectionFile.getAbsolutePath())).isEmpty()) {
             toParse = fileContent;

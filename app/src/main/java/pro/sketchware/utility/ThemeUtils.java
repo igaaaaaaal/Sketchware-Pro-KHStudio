@@ -1,4 +1,4 @@
-package pro.sketchware.utility;
+package pro.khstudio.utility;
 
 import android.content.Context;
 import android.content.res.Configuration;

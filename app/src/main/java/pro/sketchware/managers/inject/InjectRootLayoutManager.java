@@ -1,4 +1,4 @@
-package pro.sketchware.managers.inject;
+package pro.khstudio.managers.inject;
 
 import android.util.Pair;
 
@@ -11,9 +11,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import a.a.a.wq;
-import pro.sketchware.tools.ViewBeanFactory;
-import pro.sketchware.tools.ViewBeanParser;
-import pro.sketchware.utility.FileUtil;
+import pro.khstudio.tools.ViewBeanFactory;
+import pro.khstudio.tools.ViewBeanParser;
+import pro.khstudio.utility.FileUtil;
 
 public class InjectRootLayoutManager {
     private final String path;

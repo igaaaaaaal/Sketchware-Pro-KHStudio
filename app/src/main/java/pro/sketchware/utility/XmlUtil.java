@@ -1,4 +1,4 @@
-package pro.sketchware.utility;
+package pro.khstudio.utility;
 
 public class XmlUtil {
     public static String replaceXml(String text) {

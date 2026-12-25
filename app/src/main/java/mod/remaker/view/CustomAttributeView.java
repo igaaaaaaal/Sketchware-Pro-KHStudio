@@ -8,7 +8,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import pro.sketchware.databinding.CustomViewAttributeBinding;
+import pro.khstudio.databinding.CustomViewAttributeBinding;
 
 public class CustomAttributeView extends FrameLayout {
 

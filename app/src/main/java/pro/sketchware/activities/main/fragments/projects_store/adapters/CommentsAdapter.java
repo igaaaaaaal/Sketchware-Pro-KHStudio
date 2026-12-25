@@ -1,4 +1,4 @@
-package pro.sketchware.activities.main.fragments.projects_store.adapters;
+package pro.khstudio.activities.main.fragments.projects_store.adapters;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -9,8 +9,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
 
-import pro.sketchware.activities.main.fragments.projects_store.api.ProjectModel;
-import pro.sketchware.databinding.ViewStoreProjectPreviewCommentBinding;
+import pro.khstudio.activities.main.fragments.projects_store.api.ProjectModel;
+import pro.khstudio.databinding.ViewStoreProjectPreviewCommentBinding;
 
 public class CommentsAdapter extends RecyclerView.Adapter<CommentsAdapter.ViewHolder> {
     private final List<ProjectModel.Comment> comments = new ArrayList<>();

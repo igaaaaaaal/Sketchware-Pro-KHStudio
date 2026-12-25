@@ -25,10 +25,10 @@ import a.a.a.UiUtils;
 import dev.chrisbanes.insetter.Insetter;
 import dev.chrisbanes.insetter.Side;
 import mod.hilal.saif.activities.tools.AppSettings;
-import pro.sketchware.R;
-import pro.sketchware.activities.about.AboutActivity;
-import pro.sketchware.activities.main.activities.MainActivity;
-import pro.sketchware.utility.UI;
+import pro.khstudio.R;
+import pro.khstudio.activities.about.AboutActivity;
+import pro.khstudio.activities.main.activities.MainActivity;
+import pro.khstudio.utility.UI;
 
 public class MainDrawer extends NavigationView {
     private static final int DEF_STYLE_RES = R.style.Widget_SketchwarePro_NavigationView_Main;

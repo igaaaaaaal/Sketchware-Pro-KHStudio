@@ -58,12 +58,12 @@ import a.a.a.oB;
 import a.a.a.qA;
 import a.a.a.bB;
 
-import pro.sketchware.R;
-import pro.sketchware.activities.importicon.ImportIconActivity;
-import pro.sketchware.databinding.FrManageImageListBinding;
-import pro.sketchware.databinding.ManageImageListItemBinding;
-import pro.sketchware.utility.FilePathUtil;
-import pro.sketchware.utility.SvgUtils;
+import pro.khstudio.R;
+import pro.khstudio.activities.importicon.ImportIconActivity;
+import pro.khstudio.databinding.FrManageImageListBinding;
+import pro.khstudio.databinding.ManageImageListItemBinding;
+import pro.khstudio.utility.FilePathUtil;
+import pro.khstudio.utility.SvgUtils;
 
 public class ProjectImagesFragment extends qA {
 

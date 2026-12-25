@@ -1,4 +1,4 @@
-package pro.sketchware.activities.resourceseditor.components.fragments;
+package pro.khstudio.activities.resourceseditor.components.fragments;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -23,17 +23,17 @@ import java.util.List;
 import java.util.Objects;
 
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.activities.resourceseditor.ResourcesEditorActivity;
-import pro.sketchware.activities.resourceseditor.components.adapters.StylesAdapter;
-import pro.sketchware.activities.resourceseditor.components.models.StyleModel;
-import pro.sketchware.activities.resourceseditor.components.utils.StylesEditorManager;
-import pro.sketchware.databinding.PropertyPopupParentAttrBinding;
-import pro.sketchware.databinding.ResourcesEditorFragmentBinding;
-import pro.sketchware.databinding.StyleEditorAddAttrBinding;
-import pro.sketchware.databinding.StyleEditorAddBinding;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.activities.resourceseditor.ResourcesEditorActivity;
+import pro.khstudio.activities.resourceseditor.components.adapters.StylesAdapter;
+import pro.khstudio.activities.resourceseditor.components.models.StyleModel;
+import pro.khstudio.activities.resourceseditor.components.utils.StylesEditorManager;
+import pro.khstudio.databinding.PropertyPopupParentAttrBinding;
+import pro.khstudio.databinding.ResourcesEditorFragmentBinding;
+import pro.khstudio.databinding.StyleEditorAddAttrBinding;
+import pro.khstudio.databinding.StyleEditorAddBinding;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class StylesEditor extends Fragment {
 

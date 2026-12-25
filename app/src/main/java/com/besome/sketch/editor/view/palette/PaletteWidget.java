@@ -1,6 +1,6 @@
 package com.besome.sketch.editor.view.palette;
 
-import static pro.sketchware.utility.SketchwareUtil.dpToPx;
+import static pro.khstudio.utility.SketchwareUtil.dpToPx;
 
 import android.content.Context;
 import android.util.AttributeSet;
@@ -56,8 +56,8 @@ import mod.agus.jcoderz.editor.view.palette.IconSearchView;
 import mod.agus.jcoderz.editor.view.palette.IconTimePicker;
 import mod.agus.jcoderz.editor.view.palette.IconVideoView;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.widgets.IconCustomWidget;
+import pro.khstudio.R;
+import pro.khstudio.widgets.IconCustomWidget;
 
 public class PaletteWidget extends LinearLayout {
 

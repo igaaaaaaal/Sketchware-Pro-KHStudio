@@ -1,4 +1,4 @@
-package pro.sketchware.lib.validator;
+package pro.khstudio.lib.validator;
 
 import android.content.Context;
 import android.text.TextUtils;
@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 
 import a.a.a.MB;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
+import pro.khstudio.R;
 
 public class VariableTypeValidator extends MB {
     public static final Pattern PATTERN_TYPE = Pattern.compile(

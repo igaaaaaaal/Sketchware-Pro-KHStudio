@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ide;
+package pro.khstudio.khstudio.ide;
 
 import android.text.TextUtils;
 

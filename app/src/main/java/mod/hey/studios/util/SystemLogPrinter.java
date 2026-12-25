@@ -7,11 +7,11 @@ import java.io.PrintStream;
 import kellinwood.logging.LogManager;
 import kellinwood.logging.Logger;
 import mod.jbk.util.LogUtil;
-import pro.sketchware.utility.FileUtil;
+import pro.khstudio.utility.FileUtil;
 
 public class SystemLogPrinter {
 
-    private static final String PATH = FileUtil.getExternalStorageDir().concat("/.sketchware/debug.txt");
+    private static final String PATH = FileUtil.getExternalStorageDir().concat("/.khstudio/debug.txt");
     private static final PrintStream ORIGINAL_OUT = System.out;
     private static final PrintStream ORIGINAL_ERR = System.err;
     private static PrintStream ps;

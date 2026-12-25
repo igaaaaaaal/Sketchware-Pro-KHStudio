@@ -3,7 +3,7 @@ package mod.hilal.saif.events;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import pro.sketchware.utility.FileUtil;
+import pro.khstudio.utility.FileUtil;
 
 public class LogicHandler {
 
@@ -99,7 +99,7 @@ public class LogicHandler {
                     newStr = newStr.concat("\n").concat(arr2.get(i));
                 }
             }
-            FileUtil.writeFile(FileUtil.getExternalStorageDir().concat("/.sketchware/data/system/temp/").concat(javaName), newStr);
+            FileUtil.writeFile(FileUtil.getExternalStorageDir().concat("/.khstudio/data/system/temp/").concat(javaName), newStr);
         } catch (Exception ignored) {
         }
     }

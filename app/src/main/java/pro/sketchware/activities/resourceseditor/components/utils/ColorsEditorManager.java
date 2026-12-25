@@ -1,4 +1,4 @@
-package pro.sketchware.activities.resourceseditor.components.utils;
+package pro.khstudio.activities.resourceseditor.components.utils;
 
 import static mod.hey.studios.util.ProjectFile.getDefaultColor;
 
@@ -29,12 +29,12 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import a.a.a.lC;
 import a.a.a.wq;
 import a.a.a.MapUtils;
-import pro.sketchware.R;
-import pro.sketchware.SketchApplication;
-import pro.sketchware.activities.resourceseditor.components.models.ColorModel;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.PropertiesUtil;
-import pro.sketchware.utility.XmlUtil;
+import pro.khstudio.R;
+import pro.khstudio.SketchApplication;
+import pro.khstudio.activities.resourceseditor.components.models.ColorModel;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.PropertiesUtil;
+import pro.khstudio.utility.XmlUtil;
 
 @SuppressLint("DiscouragedApi")
 public class ColorsEditorManager {

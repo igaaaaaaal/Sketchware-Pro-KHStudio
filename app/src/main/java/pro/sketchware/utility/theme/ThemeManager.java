@@ -1,4 +1,4 @@
-package pro.sketchware.utility.theme;
+package pro.khstudio.utility.theme;
 
 import android.content.Context;
 import android.content.SharedPreferences;

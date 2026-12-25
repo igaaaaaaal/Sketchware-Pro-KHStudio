@@ -1,4 +1,4 @@
-package pro.sketchware.core.debug;
+package pro.khstudio.core.debug;
 
 import java.io.BufferedReader;
 import java.io.File;

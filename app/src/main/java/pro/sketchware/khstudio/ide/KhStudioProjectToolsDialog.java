@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ide;
+package pro.khstudio.khstudio.ide;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -41,8 +41,8 @@ public class KhStudioProjectToolsDialog {
         if (activity == null || activity.isFinishing()) return;
 
         String id = TextUtils.isEmpty(scId) ? "000" : scId;
-        File projectDir = new File(Environment.getExternalStorageDirectory(), ".sketchware/mysc/" + id);
-        File tempDir = new File(Environment.getExternalStorageDirectory(), ".sketchware/temp");
+        File projectDir = new File(Environment.getExternalStorageDirectory(), ".khstudio/mysc/" + id);
+        File tempDir = new File(Environment.getExternalStorageDirectory(), ".khstudio/temp");
         Handler mainHandler = new Handler(Looper.getMainLooper());
 
         Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar);
@@ -180,7 +180,7 @@ public class KhStudioProjectToolsDialog {
             output.setText("Creating snapshot backup...\n");
             new Thread(() -> {
                 String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
-                File outDir = new File(Environment.getExternalStorageDirectory(), ".sketchware/khstudio_backups/" + id);
+                File outDir = new File(Environment.getExternalStorageDirectory(), ".khstudio/khstudio_backups/" + id);
                 if (!outDir.exists()) outDir.mkdirs();
                 File zipFile = new File(outDir, "backup_" + id + "_" + stamp + ".zip");
                 boolean ok = zipFolder(projectDir, zipFile);

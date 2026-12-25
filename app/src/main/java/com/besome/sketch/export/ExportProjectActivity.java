@@ -52,12 +52,12 @@ import mod.jbk.build.BuiltInLibraries;
 import mod.jbk.build.compiler.bundle.AppBundleCompiler;
 import mod.jbk.export.GetKeyStoreCredentialsDialog;
 import mod.jbk.util.TestkeySignBridge;
-import pro.sketchware.R;
-import pro.sketchware.databinding.ExportProjectBinding;
-import pro.sketchware.utility.AnalyticsHelper;
-import pro.sketchware.utility.FilePathUtil;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.ExportProjectBinding;
+import pro.khstudio.utility.AnalyticsHelper;
+import pro.khstudio.utility.FilePathUtil;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -83,15 +83,15 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
 
     private final oB file_utility = new oB();
     /**
-     * /sketchware/signed_apk
+     * /khstudio/signed_apk
      */
     private String signed_apk_postfix;
     /**
-     * /sketchware/export_src
+     * /khstudio/export_src
      */
     private String export_src_postfix;
     /**
-     * /sdcard/sketchware/export_src
+     * /sdcard/khstudio/export_src
      */
     private String export_src_full_path;
     private String export_src_filename;
@@ -425,7 +425,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                     task.setSignWithTestkey(true);
                 } else {
                     task.configureResultJarSigning(
-                            pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath(),
+                            pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath(),
                             credentials.getKeyStorePassword().toCharArray(),
                             credentials.getKeyAlias(),
                             credentials.getKeyPassword().toCharArray(),
@@ -472,7 +472,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
             confirmationDialog.setTitle(R.string.common_word_important_note);
             confirmationDialog.setMessage("""
                     To sign an APK, you need a keystore. Use your already created one, and copy it to \
-                    /Internal storage/sketchware/keystore/release_key.jks and enter the alias's password.
+                    /Internal storage/khstudio/keystore/release_key.jks and enter the alias's password.
                     
                     Note that this only signs your APK using signing scheme V1, to target Android 11+ for example, \
                     use a 3rd-party tool (for now).""");
@@ -503,7 +503,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                     task.setSignWithTestkey(true);
                 } else {
                     task.configureResultJarSigning(
-                            pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath(),
+                            pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath(),
                             credentials.getKeyStorePassword().toCharArray(),
                             credentials.getKeyAlias(),
                             credentials.getKeyPassword().toCharArray(),
@@ -521,7 +521,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
     private void initializeOutputDirectories() {
         signed_apk_postfix = File.separator + "sketchware" + File.separator + "signed_apk";
         export_src_postfix = File.separator + "sketchware" + File.separator + "export_src";
-        /* /sdcard/sketchware/signed_apk */
+        /* /sdcard/khstudio/signed_apk */
         String signed_apk_full_path = wq.s() + File.separator + "signed_apk";
         export_src_full_path = wq.s() + File.separator + "export_src";
 
@@ -606,7 +606,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
 
                 publishProgress(Helper.getResString(R.string.design_run_title_ready_to_build));
                 oB oBVar = new oB();
-                /* Check if /Internal storage/sketchware/signed_apk/ exists */
+                /* Check if /Internal storage/khstudio/signed_apk/ exists */
                 if (!oBVar.e(wq.o())) {
                     /* Doesn't exist yet, let's create it */
                     oBVar.f(wq.o());
@@ -800,7 +800,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                         Security.addProvider(new BouncyCastleProvider());
                         CustomKeySigner.signZip(
                                 new ZipSigner(),
-                                pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath(),
+                                pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath(),
                                 signingKeystorePassword,
                                 signingAliasName,
                                 signingAliasPassword,

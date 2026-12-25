@@ -1,4 +1,4 @@
-package pro.sketchware.activities.appcompat.adapters;
+package pro.khstudio.activities.appcompat.adapters;
 
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -15,10 +15,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.HashMap;
 
-import pro.sketchware.R;
-import pro.sketchware.databinding.CustomViewAttributeBinding;
-import pro.sketchware.listeners.ItemClickListener;
-import pro.sketchware.utility.ThemeUtils;
+import pro.khstudio.R;
+import pro.khstudio.databinding.CustomViewAttributeBinding;
+import pro.khstudio.listeners.ItemClickListener;
+import pro.khstudio.utility.ThemeUtils;
 
 public class AppCompatAdapter
         extends ListAdapter<HashMap<String, Object>, AppCompatAdapter.ViewHolder> {

@@ -1,4 +1,4 @@
-package pro.sketchware.utility;
+package pro.khstudio.utility;
 
 import android.graphics.Color;
 import android.text.TextUtils;

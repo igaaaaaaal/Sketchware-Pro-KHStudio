@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ide;
+package pro.khstudio.khstudio.ide;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -245,9 +245,9 @@ public class KhStudioManifestEditorDialog {
 
     private static File resolveManifestFile(String scId) {
         String id = TextUtils.isEmpty(scId) ? "000" : scId;
-        File base = new File(Environment.getExternalStorageDirectory(), ".sketchware/mysc/" + id + "/app/src/main/AndroidManifest.xml");
+        File base = new File(Environment.getExternalStorageDirectory(), ".khstudio/mysc/" + id + "/app/src/main/AndroidManifest.xml");
         if (base.exists()) return base;
-        return new File(Environment.getExternalStorageDirectory(), ".sketchware/data/" + id + "/AndroidManifest_khstudio.xml");
+        return new File(Environment.getExternalStorageDirectory(), ".khstudio/data/" + id + "/AndroidManifest_khstudio.xml");
     }
 
     private static void addChip(Activity activity, LinearLayout parent, String label, EditText target, String snippet) {

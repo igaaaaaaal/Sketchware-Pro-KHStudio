@@ -1,7 +1,7 @@
-package pro.sketchware.widgets;
+package pro.khstudio.widgets;
 
-import static pro.sketchware.utility.GsonUtils.getGson;
-import static pro.sketchware.utility.SketchwareUtil.dpToPx;
+import static pro.khstudio.utility.GsonUtils.getGson;
+import static pro.khstudio.utility.SketchwareUtil.dpToPx;
 
 import android.app.Activity;
 import android.content.Context;
@@ -45,16 +45,16 @@ import dev.pranav.filepicker.FilePickerCallback;
 import dev.pranav.filepicker.FilePickerDialogFragment;
 import dev.pranav.filepicker.FilePickerOptions;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.DialogSelectorActionsBinding;
-import pro.sketchware.databinding.WidgetsCreatorDialogBinding;
-import pro.sketchware.lib.highlighter.SyntaxScheme;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.DialogSelectorActionsBinding;
+import pro.khstudio.databinding.WidgetsCreatorDialogBinding;
+import pro.khstudio.lib.highlighter.SyntaxScheme;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class WidgetsCreatorManager {
 
-    private final String widgetResourcesDirectoryPath = "/storage/emulated/0/.sketchware/resources/widgets/";
+    private final String widgetResourcesDirectoryPath = "/storage/emulated/0/.khstudio/resources/widgets/";
     private final String widgetsJsonFilePath = widgetResourcesDirectoryPath + "widgets.json";
     private final String widgetExportDirectoryPath = widgetResourcesDirectoryPath + "export/";
     private final ExecutorService writeExecutor = Executors.newSingleThreadExecutor();

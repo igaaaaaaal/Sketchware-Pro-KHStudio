@@ -18,10 +18,10 @@ import java.util.ArrayList;
 
 import mod.hey.studios.util.Helper;
 import mod.jbk.util.BlockUtil;
-import pro.sketchware.R;
-import pro.sketchware.databinding.ManageCollectionPopupImportMoreBlockListItemBinding;
-import pro.sketchware.databinding.SearchWithRecyclerViewBinding;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.ManageCollectionPopupImportMoreBlockListItemBinding;
+import pro.khstudio.databinding.SearchWithRecyclerViewBinding;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class MoreblockImporterDialog extends MaterialAlertDialogBuilder {
 

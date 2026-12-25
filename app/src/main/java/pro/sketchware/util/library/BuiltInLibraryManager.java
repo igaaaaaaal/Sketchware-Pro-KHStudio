@@ -1,4 +1,4 @@
-package pro.sketchware.util.library;
+package pro.khstudio.util.library;
 
 import android.util.Log;
 

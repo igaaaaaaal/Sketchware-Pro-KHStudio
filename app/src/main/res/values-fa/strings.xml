@@ -647,7 +647,7 @@ ACTION_VIEW
     <string name="code_shrinking_enable_stringfog">StringFog</string>
     <string name="code_shrinking_stringfog_hint">ثابت‌های رشته‌ای را در زمان کامپایل رمزگذاری می‌کند. با هر حالت محافظت کار می‌کند.</string>
     <string name="code_shrinking_debug">حالت دیباگ</string>
-    <string name="code_shrinking_debug_hint">لاگ‌های موتور، تعداد workerها و تلمتری thread/heap را در /Internal storage/.sketchware/debug.txt می‌نویسد.</string>
+    <string name="code_shrinking_debug_hint">لاگ‌های موتور، تعداد workerها و تلمتری thread/heap را در /Internal storage/.khstudio/debug.txt می‌نویسد.</string>
     <string name="code_shrinking_debug_note">توجه: لاگ‌گیری دقیق می‌تواند ساخت را در دستگاه‌هایی با I/O ذخیره‌سازی کند، کند کند.</string>
     <string name="shrinker_skipped_r8">R8 رد شد: در این دستگاه ناموفق بود. لاگ در %1$s ذخیره شد</string>
     <string name="shrinker_skipped_proguard">پروگارد رد شد: در این دستگاه ناموفق بود. لاگ در %1$s ذخیره شد</string>
@@ -799,7 +799,7 @@ ACTION_VIEW
     <string name="pref_show_all_variable_blocks">نمایش همه بلوک‌های متغیر</string>
     <string name="pref_every_single_available_block_will">هر بلوک موجود نمایش داده می‌شود. باز کردن پالت‌ها را کند می‌کند!</string>
     <string name="pref_show_all_blocks_of_palettes">نمایش همه بلوک‌های پالت‌ها</string>
-    <string name="pref_the_default_directory_is_internal">دایرکتوری پیش‌فرض /Internal storage/.sketchware/backups/ است.</string>
+    <string name="pref_the_default_directory_is_internal">دایرکتوری پیش‌فرض /Internal storage/.khstudio/backups/ است.</string>
     <string name="pref_automatically_installs_project_apks">به صورت خودکار APKهای پروژه را پس از ساخت با دسترسی روت نصب می‌کند.</string>
     <string name="pref_install_projects_with_root_access">نصب پروژه‌ها با دسترسی روت</string>
     <string name="pref_opens_projects_automatically_after">پروژه‌ها را به صورت خودکار پس از نصب خودکار با روت باز می‌کند.</string>
@@ -924,7 +924,7 @@ ACTION_VIEW
     <string name="msg_merge_and_skip">ادغام و رد کردن</string>
     <string name="msg_merge_and_replace">ادغام و جایگزینی</string>
     <string name="msg_color_hex_code">کد رنگ هگزادسیمال</string>
-    <string name="msg_the_generated_aab_file_must">"فایل .aab تولیدشده باید امضا شود.\nکلید ذخیره‌سازی خود را در /Internal storage/sketchware/keystore/release_key.jks کپی کنید و رمز عبور alias را وارد کنید."</string>
+    <string name="msg_the_generated_aab_file_must">"فایل .aab تولیدشده باید امضا شود.\nکلید ذخیره‌سازی خود را در /Internal storage/khstudio/keystore/release_key.jks کپی کنید و رمز عبور alias را وارد کنید."</string>
     <string name="common_word_understood">"متوجه شدم"</string>
     <string name="title_finished_exporting_aab">"صدور AAB کامل شد"</string>
     <string name="msg_click_on_confirm_to_delete">"روی تأیید کلیک کنید تا رویداد انتخاب‌شده حذف شود."</string>

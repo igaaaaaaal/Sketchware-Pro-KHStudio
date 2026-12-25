@@ -1,4 +1,4 @@
-package pro.sketchware;
+package pro.khstudio;
 
 import android.app.Application;
 import android.content.Context;
@@ -12,11 +12,11 @@ import androidx.annotation.NonNull;
 
 import com.besome.sketch.tools.CollectErrorActivity;
 
-import pro.sketchware.utility.AnalyticsHelper;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.LanguageManager;
-import pro.sketchware.utility.SketchwareUtil;
-import pro.sketchware.utility.theme.ThemeManager;
+import pro.khstudio.utility.AnalyticsHelper;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.LanguageManager;
+import pro.khstudio.utility.SketchwareUtil;
+import pro.khstudio.utility.theme.ThemeManager;
 
 public class SketchApplication extends Application {
     private static final String SHRINKER_PREFS = "shrinker_failure";
@@ -64,7 +64,7 @@ public class SketchApplication extends Application {
                      * working. Save a small log and defer the toast to the next launch
                      * instead of showing the full crash dialog. */
                     try {
-                        String path = FileUtil.getExternalStorageDir() + "/.sketchware/shrinker_crash.log";
+                        String path = FileUtil.getExternalStorageDir() + "/.khstudio/shrinker_crash.log";
                         FileUtil.writeFile(path, activeShrinker
                                 + " failed on this device (OutOfMemoryError)\n" + throwable.getMessage());
                         deferred = getSharedPreferences(SHRINKER_PREFS, MODE_PRIVATE).edit()

@@ -85,17 +85,17 @@ import java.security.Security;
 import mod.pranav.build.JarBuilder;
 import mod.pranav.build.R8Compiler;
 import mod.pranav.viewbinding.ViewBindingBuilder;
-import pro.sketchware.SketchApplication;
-import pro.sketchware.util.library.BuiltInLibraryManager;
-import pro.sketchware.utility.FilePathUtil;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
-import pro.sketchware.utility.StringFogRuntime;
+import pro.khstudio.SketchApplication;
+import pro.khstudio.util.library.BuiltInLibraryManager;
+import pro.khstudio.utility.FilePathUtil;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
+import pro.khstudio.utility.StringFogRuntime;
 import proguard.Configuration;
 import proguard.ConfigurationParser;
 import proguard.ParseException;
 import proguard.ProGuard;
-import pro.sketchware.R;
+import pro.khstudio.R;
 import mod.hey.studios.util.Helper;
 
 public class ProjectBuilder {
@@ -280,7 +280,7 @@ public class ProjectBuilder {
         StringBuilder classpath = new StringBuilder();
 
         /*
-         * Add yq#u (.sketchware/mysc/xxx/bin/classes) if it exists
+         * Add yq#u (.khstudio/mysc/xxx/bin/classes) if it exists
          * since there might be compiled Kotlin files for ecj to use classpath as.
          */
         KotlinCompilerBridge.maybeAddKotlinFilesToClasspath(classpath, yq);
@@ -323,7 +323,7 @@ public class ProjectBuilder {
         }
 
         /* Add JARs from project's classpath */
-        String path = FileUtil.getExternalStorageDir() + "/.sketchware/data/" + yq.sc_id + "/files/classpath/";
+        String path = FileUtil.getExternalStorageDir() + "/.khstudio/data/" + yq.sc_id + "/files/classpath/";
         ArrayList<String> jars = FileUtil.listFiles(path, "jar");
         classpath.append(":").append(TextUtils.join(":", jars));
 
@@ -812,7 +812,7 @@ public class ProjectBuilder {
 
     public void signReleaseApk(String keystorePassword, String aliasName, String aliasPassword, String signatureAlgorithm)
             throws Exception {
-        String keyPath = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
+        String keyPath = pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath();
         File keyFile = new File(keyPath);
         if (!keyFile.exists() || keyFile.length() == 0) {
             File p12File = new File(keyFile.getParentFile(), "release_key.p12");
@@ -975,7 +975,7 @@ public class ProjectBuilder {
     private void appendFullModeKeepRules(StringBuilder rules) {
         LinkedHashSet<String> excludedPackages = new LinkedHashSet<>();
         LinkedHashSet<String> excludedNames = new LinkedHashSet<>();
-        String configPath = FileUtil.getExternalStorageDir() + "/.sketchware/data/"
+        String configPath = FileUtil.getExternalStorageDir() + "/.khstudio/data/"
                 + yq.sc_id + "/excluded_library";
         if (FileUtil.isExistFile(configPath)) {
             try {

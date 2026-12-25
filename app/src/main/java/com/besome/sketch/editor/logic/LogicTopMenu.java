@@ -13,9 +13,9 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.card.MaterialCardView;
 
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.LogicEditorTopMenuBinding;
-import pro.sketchware.utility.ThemeUtils;
+import pro.khstudio.R;
+import pro.khstudio.databinding.LogicEditorTopMenuBinding;
+import pro.khstudio.utility.ThemeUtils;
 
 public class LogicTopMenu extends LinearLayout {
 

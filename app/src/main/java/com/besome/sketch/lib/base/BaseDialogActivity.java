@@ -12,7 +12,7 @@ import android.widget.TextView;
 
 import a.a.a.UiUtils;
 import a.a.a.wB;
-import pro.sketchware.databinding.CommonDialogLayoutBinding;
+import pro.khstudio.databinding.CommonDialogLayoutBinding;
 
 public class BaseDialogActivity extends BaseAppCompatActivity {
 

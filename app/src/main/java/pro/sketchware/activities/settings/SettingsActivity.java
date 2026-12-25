@@ -1,4 +1,4 @@
-package pro.sketchware.activities.settings;
+package pro.khstudio.activities.settings;
 
 import android.os.Bundle;
 
@@ -6,10 +6,10 @@ import androidx.fragment.app.Fragment;
 
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 
-import pro.sketchware.databinding.ActivitySettingsBinding;
-import pro.sketchware.fragments.settings.appearance.SettingsAppearanceFragment;
-import pro.sketchware.fragments.settings.block.selector.BlockSelectorManagerFragment;
-import pro.sketchware.fragments.settings.events.EventsManagerFragment;
+import pro.khstudio.databinding.ActivitySettingsBinding;
+import pro.khstudio.fragments.settings.appearance.SettingsAppearanceFragment;
+import pro.khstudio.fragments.settings.block.selector.BlockSelectorManagerFragment;
+import pro.khstudio.fragments.settings.events.EventsManagerFragment;
 
 public class SettingsActivity extends BaseAppCompatActivity {
 

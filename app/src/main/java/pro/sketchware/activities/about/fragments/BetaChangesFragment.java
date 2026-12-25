@@ -1,4 +1,4 @@
-package pro.sketchware.activities.about.fragments;
+package pro.khstudio.activities.about.fragments;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -16,13 +16,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.activities.about.adapters.CommitAdapter;
-import pro.sketchware.activities.about.models.AboutAppViewModel;
-import pro.sketchware.activities.about.models.AboutResponseModel;
-import pro.sketchware.databinding.FragmentBetaChangesBinding;
-import pro.sketchware.utility.Network;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.activities.about.adapters.CommitAdapter;
+import pro.khstudio.activities.about.models.AboutAppViewModel;
+import pro.khstudio.activities.about.models.AboutResponseModel;
+import pro.khstudio.databinding.FragmentBetaChangesBinding;
+import pro.khstudio.utility.Network;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class BetaChangesFragment extends Fragment {
 

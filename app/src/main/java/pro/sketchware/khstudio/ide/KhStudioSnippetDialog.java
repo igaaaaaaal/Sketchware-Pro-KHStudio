@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ide;
+package pro.khstudio.khstudio.ide;
 
 import android.app.Activity;
 import android.app.AlertDialog;

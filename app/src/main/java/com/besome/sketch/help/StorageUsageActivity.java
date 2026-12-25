@@ -17,11 +17,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.ActivityStorageUsageBinding;
-import pro.sketchware.dialogs.ProgressDialog;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.ActivityStorageUsageBinding;
+import pro.khstudio.dialogs.ProgressDialog;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class StorageUsageActivity extends BaseAppCompatActivity {
 
@@ -136,7 +136,7 @@ public class StorageUsageActivity extends BaseAppCompatActivity {
     private void refreshSizes() {
         String calculating = Helper.getResString(R.string.storage_calculating);
         binding.otherSize.setText(calculating);
-        binding.sketchwareSize.setText(calculating);
+        binding.khstudioSize.setText(calculating);
         binding.freeSize.setText(calculating);
         binding.usedFolderSize.setText(calculating);
         binding.usedFilesSize.setText(calculating);
@@ -173,7 +173,7 @@ public class StorageUsageActivity extends BaseAppCompatActivity {
         setSegmentWeight(binding.progressSketchware, sketchwareSize, total);
         setSegmentWeight(binding.progressFree, free, total);
         binding.otherSize.setText(FileUtil.formatFileSize(otherSize));
-        binding.sketchwareSize.setText(FileUtil.formatFileSize(sketchwareSize));
+        binding.khstudioSize.setText(FileUtil.formatFileSize(sketchwareSize));
         binding.freeSize.setText(FileUtil.formatFileSize(free));
         binding.usedFolderSize.setText(FileUtil.formatFileSize(sketchwareFolderSize));
         binding.usedFilesSize.setText(FileUtil.formatFileSize(appFilesSize));

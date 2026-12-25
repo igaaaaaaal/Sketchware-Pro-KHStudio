@@ -30,8 +30,8 @@
     <string name="app_settings_select_entry_to_modify">Select an entry to modify</string>
     <string name="app_settings_sign_apk_with_testkey">Sign an APK file with testkey</string>
     <string name="app_settings_sign_apk_with_testkey_desc">Sign an already existing APK file with testkey and signature schemes up to V4</string>
-    <string name="app_settings_signed_apk_exists_overwrite">An APK named %1$s already exists at /sketchware/signed_apk/.  Overwrite it?</string>
-    <string name="app_settings_signed_apk_saved_to">Successfully saved signed APK to: /Internal storage/sketchware/signed_apk/%1$s</string>
+    <string name="app_settings_signed_apk_exists_overwrite">An APK named %1$s already exists at /khstudio/signed_apk/.  Overwrite it?</string>
+    <string name="app_settings_signed_apk_saved_to">Successfully saved signed APK to: /Internal storage/khstudio/signed_apk/%1$s</string>
     <string name="app_settings_signing_apk">Signing APK...</string>
     <string name="app_settings_system_settings_desc">Auto-save and vibrations</string>
     <string name="arrays_editor_array_name_empty">Array name Input is Empty</string>
@@ -205,7 +205,7 @@
     <string name="components_manager_invalid_type_name_entry_in_custom_component">Invalid type name entry in Custom Component #%1$d</string>
     <string name="components_manager_invalid_url_entry_for_custom_component">Invalid URL entry for Custom Component #%1$d</string>
     <string name="components_manager_invalid_variable_name_entry_in_custom_component">Invalid variable name entry in Custom Component #%1$d</string>
-    <string name="config_backup_directory_message">Directory inside /Internal storage/, e.g. .sketchware/backups</string>
+    <string name="config_backup_directory_message">Directory inside /Internal storage/, e.g. .khstudio/backups</string>
     <string name="config_backup_filename_format_message">This defines how SWB backup files get named.\nAvailable variables:\n - $projectName - Project name\n - $versionCode - App version code\n - $versionName - App version name\n - $pkgName - App package name\n - $timeInMs - Time during backup in milliseconds\n\nAdditionally, you can format your own time like this using Java\'s date formatter syntax:\n$time(yyyy-MM-dd\'T\'HHmmss)\n</string>
     <string name="config_couldnt_acquire_root">Couldn\'t acquire root access</string>
     <string name="config_couldnt_parse_app_settings">Couldn\'t parse App Settings! Restoring defaults.</string>
@@ -237,7 +237,7 @@
     <string name="design_done_cleaning_temp_files">Done cleaning temporary files!</string>
     <string name="design_failed_to_create_directories">Failed to create directory / directories!</string>
     <string name="design_failed_to_generate_source">Failed to generate source.</string>
-    <string name="design_install_failed_result_code">Failed to install package, result code: %1$d. Logs are available in /Internal storage/.sketchware/debug.txt</string>
+    <string name="design_install_failed_result_code">Failed to install package, result code: %1$d. Logs are available in /Internal storage/.khstudio/debug.txt</string>
     <string name="design_install_last_built_apk">Install last built APK</string>
     <string name="design_install_prompt_launched">App install prompt launched</string>
     <string name="design_missing_directory_message">A directory important for building is missing. KHStudio Code can try creating %1$s if you\'d like to.</string>
@@ -273,9 +273,9 @@
     <string name="events_manager_event_desc_progress_update">This method receives progress updates from doInBackground method.</string>
     <string name="events_manager_event_desc_swipe_refresh">On SwipeRefreshLayout swipe</string>
     <string name="events_manager_event_desc_tab_title">return the name of current tab</string>
-    <string name="events_manager_event_exported_to">Successfully exported event to:\n/Internal storage/.sketchware/data/system/export/events</string>
+    <string name="events_manager_event_exported_to">Successfully exported event to:\n/Internal storage/.khstudio/data/system/export/events</string>
     <string name="events_manager_events_count">Events: %1$d</string>
-    <string name="events_manager_events_exported_to">Successfully exported events to:\n/Internal storage/.sketchware/data/system/export/events</string>
+    <string name="events_manager_events_exported_to">Successfully exported events to:\n/Internal storage/.khstudio/data/system/export/events</string>
     <string name="events_manager_events_imported">Successfully imported events</string>
     <string name="events_manager_invalid_file">Invalid file</string>
     <string name="events_manager_invalid_name_excl">Invalid name!</string>
@@ -298,7 +298,7 @@
     <string name="export_project_sign_an_apk">Sign an APK</string>
     <string name="export_project_sign_apk_notice">Fill in the keystore details to sign the APK. If you don\'t have a keystore, you can use a test key.</string>
     <string name="export_project_sign_outputted_aab">Sign outputted AAB</string>
-    <string name="export_project_signed_aab_location">You can find the generated, signed AAB file at:\n/Internal storage/sketchware/signed_aab/%1$s</string>
+    <string name="export_project_signed_aab_location">You can find the generated, signed AAB file at:\n/Internal storage/khstudio/signed_aab/%1$s</string>
     <string name="extra_menu_deprecated">Deprecated</string>
     <string name="extra_menu_enter_import_path">Enter the path without import &amp; semicolon</string>
     <string name="extra_menu_select_ad_size">Select an Ad size</string>
@@ -521,7 +521,7 @@
     <string name="show_block_collection_cant_open_corrupt_block">Can\'t open corrupt Block</string>
     <string name="show_block_collection_couldnt_save_image">Couldn\'t save image</string>
     <string name="show_block_collection_save_image">Save image</string>
-    <string name="show_block_collection_saved_block_image_to">Saved image to /Internal storage/sketchware/saved_block/%1$s.png!</string>
+    <string name="show_block_collection_saved_block_image_to">Saved image to /Internal storage/khstudio/saved_block/%1$s.png!</string>
     <string name="show_more_block_collection_cant_open_corrupt_more_block">Can\'t open corrupt More Block</string>
     <string name="sound_playing_failed_to_play_sound">Failed to play Sound: %1$s</string>
     <string name="src_viewer_apply">Apply</string>
@@ -544,7 +544,7 @@
     <string name="storage_section_auto_delete">Auto delete</string>
     <string name="storage_section_cache">Cache</string>
     <string name="storage_sketchware_used">KHStudio Code used</string>
-    <string name="storage_sketchware_folder">.sketchware folder</string>
+    <string name="storage_sketchware_folder">.khstudio folder</string>
     <string name="storage_app_files">App files</string>
     <string name="storage_app_databases">App databases</string>
     <string name="storage_temp_files">Temp build files</string>

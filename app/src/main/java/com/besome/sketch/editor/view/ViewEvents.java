@@ -24,8 +24,8 @@ import a.a.a.bB;
 import a.a.a.jC;
 import a.a.a.oq;
 import a.a.a.wB;
-import pro.sketchware.R;
-import pro.sketchware.databinding.EventGridItemBinding;
+import pro.khstudio.R;
+import pro.khstudio.databinding.EventGridItemBinding;
 
 public class ViewEvents extends LinearLayout {
     private final ArrayList<EventBean> events = new ArrayList<>();

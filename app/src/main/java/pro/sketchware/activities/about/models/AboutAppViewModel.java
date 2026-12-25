@@ -1,4 +1,4 @@
-package pro.sketchware.activities.about.models;
+package pro.khstudio.activities.about.models;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;

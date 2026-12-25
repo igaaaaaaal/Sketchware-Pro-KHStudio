@@ -1,4 +1,4 @@
-package pro.sketchware.utility;
+package pro.khstudio.utility;
 
 import java.io.File;
 import java.io.IOException;

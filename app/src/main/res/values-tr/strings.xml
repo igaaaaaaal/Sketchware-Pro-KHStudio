@@ -749,7 +749,7 @@ ACTION_VIEW
     <string name="pref_show_all_variable_blocks">Tüm değişken bloklarını göster</string>
     <string name="pref_every_single_available_block_will">Mevcut tüm bloklar gösterilir. Paletlerin açılmasını yavaşlatır!</string>
     <string name="pref_show_all_blocks_of_palettes">Paletlerin tüm bloklarını göster</string>
-    <string name="pref_the_default_directory_is_internal">Varsayılan dizin /Internal storage/.sketchware/backups/ şeklindedir.</string>
+    <string name="pref_the_default_directory_is_internal">Varsayılan dizin /Internal storage/.khstudio/backups/ şeklindedir.</string>
     <string name="pref_automatically_installs_project_apks">Derlemeden sonra proje APK\'larını root erişimiyle otomatik olarak kurar.</string>
     <string name="pref_install_projects_with_root_access">Projeleri root erişimiyle kur</string>
     <string name="pref_opens_projects_automatically_after">Root ile otomatik kurulumdan sonra projeleri otomatik olarak açar.</string>
@@ -874,7 +874,7 @@ ACTION_VIEW
     <string name="msg_merge_and_skip">Birleştir ve Atla</string>
     <string name="msg_merge_and_replace">Birleştir ve Değiştir</string>
     <string name="msg_color_hex_code">Renk hex kodu</string>
-    <string name="msg_the_generated_aab_file_must">"Oluşturulan .aab dosyası imzalanmalıdır.\nAnahtar deponuzu /Internal storage/sketchware/keystore/release_key.jks konumuna kopyalayın ve alias'ın parolasını girin."</string>
+    <string name="msg_the_generated_aab_file_must">"Oluşturulan .aab dosyası imzalanmalıdır.\nAnahtar deponuzu /Internal storage/khstudio/keystore/release_key.jks konumuna kopyalayın ve alias'ın parolasını girin."</string>
     <string name="common_word_understood">"Anladım"</string>
     <string name="title_finished_exporting_aab">"AAB dışa aktarımı tamamlandı"</string>
     <string name="msg_click_on_confirm_to_delete">"Seçili olayı silmek için Onayla'ya dokunun."</string>

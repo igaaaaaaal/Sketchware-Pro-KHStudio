@@ -12,10 +12,10 @@ import java.util.HashMap;
 
 import mod.hey.studios.util.Helper;
 import mod.jbk.util.LogUtil;
-import pro.sketchware.utility.FilePathUtil;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
-import pro.sketchware.R;
+import pro.khstudio.utility.FilePathUtil;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
+import pro.khstudio.R;
 
 public class ManageLocalLibrary {
 
@@ -142,7 +142,7 @@ public class ManageLocalLibrary {
         for (String packageName : getPackageNames()) {
             if (!packageName.isEmpty()) {
                 File projectGenFolder = new File(Environment.getExternalStorageDirectory(),
-                        ".sketchware/mysc/".concat(projectId).concat("/gen"));
+                        ".khstudio/mysc/".concat(projectId).concat("/gen"));
                 String rJavaPath = packageName.replace(".", File.separator)
                         .concat(File.separator).concat("R.java");
                 genPaths.add(new File(projectGenFolder, rJavaPath).getAbsolutePath());

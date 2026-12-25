@@ -1,4 +1,4 @@
-package pro.sketchware.core.debug;
+package pro.khstudio.core.debug;
 
 import android.content.Context;
 import android.os.Handler;
@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.github.muntashirakon.adb.AdbStream;
-import pro.sketchware.R;
+import pro.khstudio.R;
 
 /** One explicit remote device, with serialized operations and a bounded, in-memory log buffer. */
 public final class RemoteDebugManager {

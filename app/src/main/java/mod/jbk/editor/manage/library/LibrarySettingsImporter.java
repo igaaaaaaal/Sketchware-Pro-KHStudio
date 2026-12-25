@@ -36,7 +36,7 @@ import a.a.a.UiUtils;
 import a.a.a.wB;
 import a.a.a.wq;
 import a.a.a.MapUtils;
-import pro.sketchware.R;
+import pro.khstudio.R;
 
 public class LibrarySettingsImporter {
     private static final ProjectComparator PROJECT_COMPARATOR = new ProjectComparator();

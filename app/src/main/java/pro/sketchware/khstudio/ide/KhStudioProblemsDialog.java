@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ide;
+package pro.khstudio.khstudio.ide;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import pro.sketchware.khstudio.ai.AiLogHelper;
+import pro.khstudio.khstudio.ai.AiLogHelper;
 
 public class KhStudioProblemsDialog {
 
@@ -125,10 +125,10 @@ public class KhStudioProblemsDialog {
             return null;
         }
         String[] roots = new String[] {
-            "/sdcard/sketchware/data/" + projectId,
-            "/storage/emulated/0/sketchware/data/" + projectId,
-            "/sdcard/sketchware/mysc/" + projectId,
-            "/storage/emulated/0/sketchware/mysc/" + projectId
+            "/sdcard/khstudio/data/" + projectId,
+            "/storage/emulated/0/khstudio/data/" + projectId,
+            "/sdcard/khstudio/mysc/" + projectId,
+            "/storage/emulated/0/khstudio/mysc/" + projectId
         };
         for (String root : roots) {
             File dir = new File(root);

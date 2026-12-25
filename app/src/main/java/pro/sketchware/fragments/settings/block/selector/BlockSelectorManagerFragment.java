@@ -1,7 +1,7 @@
-package pro.sketchware.fragments.settings.block.selector;
+package pro.khstudio.fragments.settings.block.selector;
 
 import static mod.hey.studios.util.Helper.addBasicTextChangedListener;
-import static pro.sketchware.utility.GsonUtils.getGson;
+import static pro.khstudio.utility.GsonUtils.getGson;
 
 import android.content.DialogInterface;
 import android.os.Bundle;
@@ -33,13 +33,13 @@ import dev.pranav.filepicker.FilePickerCallback;
 import dev.pranav.filepicker.FilePickerDialogFragment;
 import dev.pranav.filepicker.FilePickerOptions;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.DialogBlockConfigurationBinding;
-import pro.sketchware.databinding.DialogSelectorActionsBinding;
-import pro.sketchware.databinding.FragmentBlockSelectorManagerBinding;
-import pro.sketchware.fragments.settings.block.selector.details.BlockSelectorDetailsFragment;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.DialogBlockConfigurationBinding;
+import pro.khstudio.databinding.DialogSelectorActionsBinding;
+import pro.khstudio.databinding.FragmentBlockSelectorManagerBinding;
+import pro.khstudio.fragments.settings.block.selector.details.BlockSelectorDetailsFragment;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class BlockSelectorManagerFragment extends qA {
     private FragmentBlockSelectorManagerBinding binding;

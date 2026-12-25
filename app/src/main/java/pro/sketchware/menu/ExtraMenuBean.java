@@ -1,7 +1,7 @@
-package pro.sketchware.menu;
+package pro.khstudio.menu;
 
 import static android.text.TextUtils.isEmpty;
-import static pro.sketchware.utility.SketchwareUtil.getDip;
+import static pro.khstudio.utility.SketchwareUtil.getDip;
 
 import android.annotation.SuppressLint;
 import android.text.Editable;
@@ -43,14 +43,14 @@ import dev.pranav.filepicker.SelectionMode;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.activities.tools.ConfigActivity;
 import mod.hilal.saif.asd.AsdDialog;
-import pro.sketchware.R;
-import pro.sketchware.activities.resourceseditor.components.utils.StringsEditorManager;
-import pro.sketchware.lib.base.BaseTextWatcher;
-import pro.sketchware.lib.highlighter.SimpleHighlighter;
-import pro.sketchware.utility.CustomVariableUtil;
-import pro.sketchware.utility.FilePathUtil;
-import pro.sketchware.utility.FileResConfig;
-import pro.sketchware.utility.FileUtil;
+import pro.khstudio.R;
+import pro.khstudio.activities.resourceseditor.components.utils.StringsEditorManager;
+import pro.khstudio.lib.base.BaseTextWatcher;
+import pro.khstudio.lib.highlighter.SimpleHighlighter;
+import pro.khstudio.utility.CustomVariableUtil;
+import pro.khstudio.utility.FilePathUtil;
+import pro.khstudio.utility.FileResConfig;
+import pro.khstudio.utility.FileUtil;
 
 public class ExtraMenuBean {
 
@@ -69,8 +69,8 @@ public class ExtraMenuBean {
     public static final String[] patternFlags = {"CANON_EQ", "CASE_INSENSITIVE", "COMMENTS", "DOTALL", "LITERAL", "MULTILINE", "UNICODE_CASE", "UNIX_LINES"};
     public static final String[] permission = {"CAMERA", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "RECORD_AUDIO", "READ_CONTACTS", "WRITE_CONTACTS", "READ_SMS", "SEND_SMS", "READ_PHONE_STATE", "CALL_PHONE", "READ_CALENDAR", "WRITE_CALENDAR", "BLUETOOTH", "BLUETOOTH_ADMIN"};
 
-    private final String ASSETS_PATH = FileUtil.getExternalStorageDir() + "/.sketchware/data/%s/files/assets/";
-    private final String NATIVE_PATH = FileUtil.getExternalStorageDir() + "/.sketchware/data/%s/files/native_libs/";
+    private final String ASSETS_PATH = FileUtil.getExternalStorageDir() + "/.khstudio/data/%s/files/assets/";
+    private final String NATIVE_PATH = FileUtil.getExternalStorageDir() + "/.khstudio/data/%s/files/native_libs/";
     private final DefaultExtraMenuBean defaultExtraMenu;
     private final FilePathUtil fpu;
     private final FileResConfig frc;
@@ -623,7 +623,7 @@ public class ExtraMenuBean {
             case "ResString":
                 title = Helper.getResString(R.string.extra_menu_select_res_string);
 
-                String filePath = FileUtil.getExternalStorageDir().concat("/.sketchware/data/").concat(sc_id.concat("/files/resource/values/strings.xml"));
+                String filePath = FileUtil.getExternalStorageDir().concat("/.khstudio/data/").concat(sc_id.concat("/files/resource/values/strings.xml"));
                 ArrayList<HashMap<String, Object>> StringsListMap = new ArrayList<>();
                 StringsEditorManager stringsEditorManager = new StringsEditorManager();
                 stringsEditorManager.convertXmlStringsToListMap(FileUtil.readFileIfExist(filePath), StringsListMap);

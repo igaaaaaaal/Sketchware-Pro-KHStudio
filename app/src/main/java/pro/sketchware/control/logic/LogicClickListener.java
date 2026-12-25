@@ -1,8 +1,8 @@
-package pro.sketchware.control.logic;
+package pro.khstudio.control.logic;
 
 import static android.text.TextUtils.isEmpty;
-import static pro.sketchware.SketchApplication.getContext;
-import static pro.sketchware.utility.SketchwareUtil.dpToPx;
+import static pro.khstudio.SketchApplication.getContext;
+import static pro.khstudio.utility.SketchwareUtil.dpToPx;
 
 import android.content.Context;
 import android.util.Pair;
@@ -34,14 +34,14 @@ import a.a.a.eC;
 import a.a.a.jC;
 import a.a.a.uq;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.AddCustomListBinding;
-import pro.sketchware.databinding.AddCustomVariableBinding;
-import pro.sketchware.lib.validator.VariableModifierValidator;
-import pro.sketchware.lib.validator.VariableTypeValidator;
-import pro.sketchware.menu.ExtraMenuBean;
-import pro.sketchware.utility.CustomVariableUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.AddCustomListBinding;
+import pro.khstudio.databinding.AddCustomVariableBinding;
+import pro.khstudio.lib.validator.VariableModifierValidator;
+import pro.khstudio.lib.validator.VariableTypeValidator;
+import pro.khstudio.menu.ExtraMenuBean;
+import pro.khstudio.utility.CustomVariableUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class LogicClickListener implements View.OnClickListener {
 

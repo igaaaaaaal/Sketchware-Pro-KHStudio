@@ -1,4 +1,4 @@
-package pro.sketchware.util.library;
+package pro.khstudio.util.library;
 
 import mod.jbk.build.BuiltInLibraries;
 import mod.jbk.build.BuiltInLibraries.BuiltInLibrary;

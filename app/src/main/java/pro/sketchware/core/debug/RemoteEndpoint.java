@@ -1,4 +1,4 @@
-package pro.sketchware.core.debug;
+package pro.khstudio.core.debug;
 
 /** An explicitly selected device. The pairing and connection ports are deliberately separate. */
 public final class RemoteEndpoint {

@@ -1,4 +1,4 @@
-package pro.sketchware.lib.iconcreator;
+package pro.khstudio.lib.iconcreator;
 
 
 import android.content.Context;
@@ -19,7 +19,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat;
 
-import pro.sketchware.R;
+import pro.khstudio.R;
 
 public class PatternBackgroundView extends View {
 

@@ -7,8 +7,8 @@ import android.view.ViewGroup;
 
 import java.io.File;
 
-import pro.sketchware.R;
-import pro.sketchware.databinding.ManageFontPreviewBinding;
+import pro.khstudio.R;
+import pro.khstudio.databinding.ManageFontPreviewBinding;
 
 /**
  * Reusable controller that inflates and manages the font preview card

@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ai;
+package pro.khstudio.khstudio.ai;
 
 import android.content.Context;
 import android.content.SharedPreferences;

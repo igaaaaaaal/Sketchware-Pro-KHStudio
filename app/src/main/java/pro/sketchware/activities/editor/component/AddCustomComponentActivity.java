@@ -1,6 +1,6 @@
-package pro.sketchware.activities.editor.component;
+package pro.khstudio.activities.editor.component;
 
-import static pro.sketchware.utility.GsonUtils.getGson;
+import static pro.khstudio.utility.GsonUtils.getGson;
 
 import android.os.Bundle;
 import android.view.Menu;
@@ -33,11 +33,11 @@ import mod.hey.studios.util.Helper;
 import mod.hilal.saif.activities.tools.IconSelectorDialog;
 import mod.hilal.saif.components.ComponentsHandler;
 import mod.jbk.util.OldResourceIdMapper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.ManageCustomComponentAddBinding;
-import pro.sketchware.tools.ComponentHelper;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.ManageCustomComponentAddBinding;
+import pro.khstudio.tools.ComponentHelper;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class AddCustomComponentActivity extends BaseAppCompatActivity implements View.OnClickListener {
 

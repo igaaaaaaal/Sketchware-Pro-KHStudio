@@ -1,4 +1,4 @@
-package pro.sketchware.activities.main.fragments.projects_store;
+package pro.khstudio.activities.main.fragments.projects_store;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -15,13 +15,13 @@ import androidx.recyclerview.widget.SnapHelper;
 
 import com.google.android.material.transition.MaterialFadeThrough;
 
-import pro.sketchware.BuildConfig;
-import pro.sketchware.activities.main.fragments.projects_store.adapters.StorePagerProjectsAdapter;
-import pro.sketchware.activities.main.fragments.projects_store.adapters.StoreProjectsAdapter;
-import pro.sketchware.activities.main.fragments.projects_store.api.SketchubAPI;
-import pro.sketchware.activities.main.fragments.projects_store.classes.CenterZoomListener;
-import pro.sketchware.databinding.FragmentProjectsStoreBinding;
-import pro.sketchware.utility.UI;
+import pro.khstudio.BuildConfig;
+import pro.khstudio.activities.main.fragments.projects_store.adapters.StorePagerProjectsAdapter;
+import pro.khstudio.activities.main.fragments.projects_store.adapters.StoreProjectsAdapter;
+import pro.khstudio.activities.main.fragments.projects_store.api.SketchubAPI;
+import pro.khstudio.activities.main.fragments.projects_store.classes.CenterZoomListener;
+import pro.khstudio.databinding.FragmentProjectsStoreBinding;
+import pro.khstudio.utility.UI;
 
 public class ProjectsStoreFragment extends Fragment {
     private FragmentProjectsStoreBinding binding;

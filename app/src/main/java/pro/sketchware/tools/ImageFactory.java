@@ -1,4 +1,4 @@
-package pro.sketchware.tools;
+package pro.khstudio.tools;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -10,7 +10,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-import pro.sketchware.utility.FileUtil;
+import pro.khstudio.utility.FileUtil;
 
 public class ImageFactory {
 
@@ -18,11 +18,11 @@ public class ImageFactory {
      * Saves a bitmap of a view to storage.
      *
      * @param view      The view to save as bitmap.
-     * @param imageName The image's name inside /Internal storage/sketchware/saved_block/.
+     * @param imageName The image's name inside /Internal storage/khstudio/saved_block/.
      * @return A File object of the saved bitmap.
      */
     public static File saveBitmap(View view, String imageName) {
-        File saveToDirectory = new File(FileUtil.getExternalStorageDir(), "sketchware/saved_block");
+        File saveToDirectory = new File(FileUtil.getExternalStorageDir(), "khstudio/saved_block");
         if (!saveToDirectory.exists()) {
             FileUtil.makeDir(saveToDirectory.getAbsolutePath());
         }

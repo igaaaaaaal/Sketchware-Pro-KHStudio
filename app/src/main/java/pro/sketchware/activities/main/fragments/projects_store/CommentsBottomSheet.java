@@ -1,4 +1,4 @@
-package pro.sketchware.activities.main.fragments.projects_store;
+package pro.khstudio.activities.main.fragments.projects_store;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -11,8 +11,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
-import pro.sketchware.activities.main.fragments.projects_store.adapters.CommentsAdapter;
-import pro.sketchware.databinding.FragmentStoreProjectPreviewCommentsBinding;
+import pro.khstudio.activities.main.fragments.projects_store.adapters.CommentsAdapter;
+import pro.khstudio.databinding.FragmentStoreProjectPreviewCommentsBinding;
 
 public class CommentsBottomSheet extends BottomSheetDialogFragment {
     private FragmentStoreProjectPreviewCommentsBinding binding;

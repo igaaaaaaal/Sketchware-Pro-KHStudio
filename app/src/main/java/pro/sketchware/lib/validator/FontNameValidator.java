@@ -1,4 +1,4 @@
-package pro.sketchware.lib.validator;
+package pro.khstudio.lib.validator;
 
 import android.content.Context;
 
@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.regex.Pattern;
 
 import a.a.a.MB;
-import pro.sketchware.R;
+import pro.khstudio.R;
 
 public class FontNameValidator extends MB {
     public String[] reservedKeywords;

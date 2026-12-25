@@ -17,8 +17,8 @@ import java.util.Objects;
 import a.a.a.Kw;
 import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.PropertyColorItemBinding;
+import pro.khstudio.R;
+import pro.khstudio.databinding.PropertyColorItemBinding;
 
 @SuppressLint("ViewConstructor")
 public class PropertyColorItem extends RelativeLayout implements View.OnClickListener {

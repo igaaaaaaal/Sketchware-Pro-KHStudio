@@ -1,4 +1,4 @@
-package pro.sketchware.activities.resourceseditor;
+package pro.khstudio.activities.resourceseditor;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -35,21 +35,21 @@ import a.a.a.wq;
 import a.a.a.yq;
 import mod.hey.studios.code.SrcCodeEditor;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.activities.resourceseditor.components.adapters.EditorsAdapter;
-import pro.sketchware.activities.resourceseditor.components.fragments.ArraysEditor;
-import pro.sketchware.activities.resourceseditor.components.fragments.ColorsEditor;
-import pro.sketchware.activities.resourceseditor.components.fragments.StringsEditor;
-import pro.sketchware.activities.resourceseditor.components.fragments.StylesEditor;
-import pro.sketchware.activities.resourceseditor.components.fragments.ThemesEditor;
-import pro.sketchware.activities.resourceseditor.components.models.ColorModel;
-import pro.sketchware.databinding.ResourcesEditorImportDialogBinding;
-import pro.sketchware.databinding.ResourcesEditorsActivityBinding;
-import pro.sketchware.databinding.ResourcesVariantSelectorDialogBinding;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.PropertiesUtil;
-import pro.sketchware.utility.SketchwareUtil;
-import pro.sketchware.utility.UI;
+import pro.khstudio.R;
+import pro.khstudio.activities.resourceseditor.components.adapters.EditorsAdapter;
+import pro.khstudio.activities.resourceseditor.components.fragments.ArraysEditor;
+import pro.khstudio.activities.resourceseditor.components.fragments.ColorsEditor;
+import pro.khstudio.activities.resourceseditor.components.fragments.StringsEditor;
+import pro.khstudio.activities.resourceseditor.components.fragments.StylesEditor;
+import pro.khstudio.activities.resourceseditor.components.fragments.ThemesEditor;
+import pro.khstudio.activities.resourceseditor.components.models.ColorModel;
+import pro.khstudio.databinding.ResourcesEditorImportDialogBinding;
+import pro.khstudio.databinding.ResourcesEditorsActivityBinding;
+import pro.khstudio.databinding.ResourcesVariantSelectorDialogBinding;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.PropertiesUtil;
+import pro.khstudio.utility.SketchwareUtil;
+import pro.khstudio.utility.UI;
 
 public class ResourcesEditorActivity extends BaseAppCompatActivity {
 

@@ -1,6 +1,6 @@
 package mod.khaled.logcat;
 
-import static pro.sketchware.utility.FileUtil.createNewFileIfNotPresent;
+import static pro.khstudio.utility.FileUtil.createNewFileIfNotPresent;
 
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
@@ -30,17 +30,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.core.debug.RemoteDebugManager;
-import pro.sketchware.core.debug.RemoteDebugSettings;
-import pro.sketchware.core.debug.RemoteLogBuffer;
+import pro.khstudio.R;
+import pro.khstudio.core.debug.RemoteDebugManager;
+import pro.khstudio.core.debug.RemoteDebugSettings;
+import pro.khstudio.core.debug.RemoteLogBuffer;
 import android.os.Environment;
-import pro.sketchware.databinding.ActivityLogcatreaderBinding;
-import pro.sketchware.databinding.DialogLogcatFilterBinding;
-import pro.sketchware.databinding.ViewLogcatItemBinding;
-import pro.sketchware.lib.base.BaseTextWatcher;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.databinding.ActivityLogcatreaderBinding;
+import pro.khstudio.databinding.DialogLogcatFilterBinding;
+import pro.khstudio.databinding.ViewLogcatItemBinding;
+import pro.khstudio.lib.base.BaseTextWatcher;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class LogReaderActivity extends BaseAppCompatActivity {
     public static final String EXTRA_REMOTE = "remote_logcat";
@@ -54,7 +54,7 @@ public class LogReaderActivity extends BaseAppCompatActivity {
     private final Pattern logPattern = Pattern.compile("^(.*\\d) ([VAFDEIW]) (.*): (.*)");
     private final ArrayList<HashMap<String, Object>> mainList = new ArrayList<>();
     private String pkgFilter = "";
-    private String packageName = "pro.sketchware";
+    private String packageName = "pro.khstudio";
     private boolean autoScroll = true;
     private ArrayList<String> pkgFilterList = new ArrayList<>();
 
@@ -83,7 +83,7 @@ public class LogReaderActivity extends BaseAppCompatActivity {
         binding.topAppBar.getMenu().findItem(R.id.action_auto_scroll).setChecked(autoScroll);
 
         if (!remoteMode) {
-            IntentFilter intentFilter = new IntentFilter("pro.sketchware.ACTION_NEW_DEBUG_LOG");
+            IntentFilter intentFilter = new IntentFilter("pro.khstudio.ACTION_NEW_DEBUG_LOG");
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 registerReceiver(logger, intentFilter, Context.RECEIVER_EXPORTED);
             } else {
@@ -202,7 +202,7 @@ public class LogReaderActivity extends BaseAppCompatActivity {
         }
         try {
             String fileName = Calendar.getInstance(Locale.ENGLISH).getTimeInMillis() + ".txt";
-            String filePath = Environment.getExternalStorageDirectory() + "/.sketchware/logcat/" + packageName + "/" + fileName;
+            String filePath = Environment.getExternalStorageDirectory() + "/.khstudio/logcat/" + packageName + "/" + fileName;
             String stars = "*".repeat(95);
             String blank = " ".repeat(87);
             createNewFileIfNotPresent(filePath);

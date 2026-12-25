@@ -1,5 +1,5 @@
 // ImportIconActivity.java
-package pro.sketchware.activities.importicon;
+package pro.khstudio.activities.importicon;
 
 import android.app.Activity;
 import android.content.Context;
@@ -50,14 +50,14 @@ import a.a.a.oB;
 import a.a.a.uq;
 import a.a.a.wq;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.activities.importicon.adapters.IconAdapter;
-import pro.sketchware.activities.resourceseditor.components.utils.ColorsEditorManager;
-import pro.sketchware.databinding.DialogFilterIconsLayoutBinding;
-import pro.sketchware.databinding.DialogSaveIconBinding;
-import pro.sketchware.databinding.ImportIconBinding;
-import pro.sketchware.utility.PropertiesUtil;
-import pro.sketchware.utility.SvgUtils;
+import pro.khstudio.R;
+import pro.khstudio.activities.importicon.adapters.IconAdapter;
+import pro.khstudio.activities.resourceseditor.components.utils.ColorsEditorManager;
+import pro.khstudio.databinding.DialogFilterIconsLayoutBinding;
+import pro.khstudio.databinding.DialogSaveIconBinding;
+import pro.khstudio.databinding.ImportIconBinding;
+import pro.khstudio.utility.PropertiesUtil;
+import pro.khstudio.utility.SvgUtils;
 
 public class ImportIconActivity extends BaseAppCompatActivity implements IconAdapter.OnIconSelectedListener {
 

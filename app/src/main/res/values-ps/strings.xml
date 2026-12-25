@@ -763,7 +763,7 @@ ACTION_VIEW
     <string name="pref_show_all_variable_blocks">ټول متغیر بلاکونه وښودل شي</string>
     <string name="pref_every_single_available_block_will">هر یو موجود بلاک به وښودل شي. د پېلټونو پرانیستل به ورو کړي!</string>
     <string name="pref_show_all_blocks_of_palettes">د پېلټونو ټول بلاکونه وښودل شي</string>
-    <string name="pref_the_default_directory_is_internal">اصلي پوښۍ /Internal storage/.sketchware/backups/ ده.</string>
+    <string name="pref_the_default_directory_is_internal">اصلي پوښۍ /Internal storage/.khstudio/backups/ ده.</string>
     <string name="pref_automatically_installs_project_apks">د روټ لاسرسي په کارولو سره د جوړولو وروسته په اتوماتيک ډول د پروژې APK ګانې نصبوي.</string>
     <string name="pref_install_projects_with_root_access">د روټ لاسرسي سره پروژې نصب کړئ</string>
     <string name="pref_opens_projects_automatically_after">د روټ په کارولو سره د اتوماتیک نصبولو وروسته په اتوماتيک ډول پروژې پرانیزي.</string>
@@ -888,7 +888,7 @@ ACTION_VIEW
     <string name="msg_merge_and_skip">يوځای کول او پرېښودل</string>
     <string name="msg_merge_and_replace">يوځای کول او بدلول</string>
     <string name="msg_color_hex_code">د رنګ هیکس کوډ</string>
-    <string name="msg_the_generated_aab_file_must">"جوړه شوې .aab دوتنه باید لاسلیک شي.\nخپل کېسټور (keystore) /Internal storage/sketchware/keystore/release_key.jks ته کاپي کړئ او د الیاس پټنوم دننه کړئ."</string>
+    <string name="msg_the_generated_aab_file_must">"جوړه شوې .aab دوتنه باید لاسلیک شي.\nخپل کېسټور (keystore) /Internal storage/khstudio/keystore/release_key.jks ته کاپي کړئ او د الیاس پټنوم دننه کړئ."</string>
     <string name="common_word_understood">"پوه شوم"</string>
     <string name="title_finished_exporting_aab">"د AAB صادرول پای ته ورسېدل"</string>
     <string name="msg_click_on_confirm_to_delete">"د ټاکل شوي پېښې د ړنګولو لپاره په تایید کلیک وکړئ."</string>

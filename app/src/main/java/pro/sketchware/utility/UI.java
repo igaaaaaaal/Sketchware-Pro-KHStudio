@@ -1,4 +1,4 @@
-package pro.sketchware.utility;
+package pro.khstudio.utility;
 
 import android.animation.ObjectAnimator;
 import android.annotation.SuppressLint;
@@ -22,7 +22,7 @@ import com.bumptech.glide.Glide;
 
 import java.util.List;
 
-import pro.sketchware.R;
+import pro.khstudio.R;
 
 public class UI {
     public static void loadImageFromUrl(ImageView image, String url) {

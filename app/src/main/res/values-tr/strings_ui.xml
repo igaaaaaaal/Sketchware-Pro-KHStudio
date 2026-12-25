@@ -30,8 +30,8 @@
     <string name="app_settings_select_entry_to_modify">Değiştirilecek bir öğe seçin</string>
     <string name="app_settings_sign_apk_with_testkey">APK dosyasını testkey ile imzala</string>
     <string name="app_settings_sign_apk_with_testkey_desc">Mevcut bir APK dosyasını testkey ve V4\'e kadar imza şemalarıyla imzalayın</string>
-    <string name="app_settings_signed_apk_exists_overwrite">/sketchware/signed_apk/ konumunda %1$s adlı bir APK zaten var. Üzerine yazılsın mı?</string>
-    <string name="app_settings_signed_apk_saved_to">İmzalı APK başarıyla kaydedildi: /Dahili depolama/sketchware/signed_apk/%1$s</string>
+    <string name="app_settings_signed_apk_exists_overwrite">/khstudio/signed_apk/ konumunda %1$s adlı bir APK zaten var. Üzerine yazılsın mı?</string>
+    <string name="app_settings_signed_apk_saved_to">İmzalı APK başarıyla kaydedildi: /Dahili depolama/khstudio/signed_apk/%1$s</string>
     <string name="app_settings_signing_apk">APK imzalanıyor...</string>
     <string name="app_settings_system_settings_desc">Otomatik kaydetme ve titreşimler</string>
     <string name="arrays_editor_array_name_empty">Dizi adı boş</string>
@@ -205,7 +205,7 @@
     <string name="components_manager_invalid_type_name_entry_in_custom_component">%1$d numaralı özel bileşende geçersiz tür adı girdisi</string>
     <string name="components_manager_invalid_url_entry_for_custom_component">%1$d numaralı özel bileşende geçersiz URL girdisi</string>
     <string name="components_manager_invalid_variable_name_entry_in_custom_component">%1$d numaralı özel bileşende geçersiz değişken adı girdisi</string>
-    <string name="config_backup_directory_message">/Dahili depolama/ içindeki dizin, örn. .sketchware/backups</string>
+    <string name="config_backup_directory_message">/Dahili depolama/ içindeki dizin, örn. .khstudio/backups</string>
     <string name="config_backup_filename_format_message">Bu, SWB yedek dosyalarının nasıl adlandırılacağını belirler.\nKullanılabilir değişkenler:\n - $projectName - Proje adı\n - $versionCode - Uygulama sürüm kodu\n - $versionName - Uygulama sürüm adı\n - $pkgName - Uygulama paket adı\n - $timeInMs - Yedekleme zamanı (milisaniye)\n\nAyrıca Java tarih biçimlendirici söz dizimini kullanarak kendi zaman biçiminizi şöyle tanımlayabilirsiniz:\n$time(yyyy-MM-dd\'T\'HHmmss)\n</string>
     <string name="config_couldnt_acquire_root">Root erişimi alınamadı</string>
     <string name="config_couldnt_parse_app_settings">Uygulama ayarları ayrıştırılamadı! Varsayılanlar geri yükleniyor.</string>
@@ -237,7 +237,7 @@
     <string name="design_done_cleaning_temp_files">Geçici dosyalar temizlendi!</string>
     <string name="design_failed_to_create_directories">Klasör(ler) oluşturulamadı!</string>
     <string name="design_failed_to_generate_source">Kaynak kod oluşturulamadı.</string>
-    <string name="design_install_failed_result_code">Paket yüklenemedi, sonuç kodu: %1$d. Kayıtlar /Internal storage/.sketchware/debug.txt konumunda</string>
+    <string name="design_install_failed_result_code">Paket yüklenemedi, sonuç kodu: %1$d. Kayıtlar /Internal storage/.khstudio/debug.txt konumunda</string>
     <string name="design_install_last_built_apk">Son derlenen APK\'yı yükle</string>
     <string name="design_install_prompt_launched">Uygulama yükleme istemi açıldı</string>
     <string name="design_missing_directory_message">Derleme için önemli bir klasör eksik. İsterseniz KHStudio Code %1$s klasörünü oluşturmayı deneyebilir.</string>
@@ -273,9 +273,9 @@
     <string name="events_manager_event_desc_progress_update">Bu metot, doInBackground metodundan ilerleme güncellemelerini alır.</string>
     <string name="events_manager_event_desc_swipe_refresh">SwipeRefreshLayout kaydırıldığında</string>
     <string name="events_manager_event_desc_tab_title">geçerli sekmenin adını döndür</string>
-    <string name="events_manager_event_exported_to">Olay başarıyla şuraya dışa aktarıldı:\n/Dahili depolama/.sketchware/data/system/export/events</string>
+    <string name="events_manager_event_exported_to">Olay başarıyla şuraya dışa aktarıldı:\n/Dahili depolama/.khstudio/data/system/export/events</string>
     <string name="events_manager_events_count">Olaylar: %1$d</string>
-    <string name="events_manager_events_exported_to">Olaylar başarıyla şuraya dışa aktarıldı:\n/Dahili depolama/.sketchware/data/system/export/events</string>
+    <string name="events_manager_events_exported_to">Olaylar başarıyla şuraya dışa aktarıldı:\n/Dahili depolama/.khstudio/data/system/export/events</string>
     <string name="events_manager_events_imported">Olaylar başarıyla içe aktarıldı</string>
     <string name="events_manager_invalid_file">Geçersiz dosya</string>
     <string name="events_manager_invalid_name_excl">Geçersiz ad!</string>
@@ -298,7 +298,7 @@
     <string name="export_project_sign_an_apk">APK imzala</string>
     <string name="export_project_sign_apk_notice">APK\'yı imzalamak için anahtar deposu bilgilerini doldurun. Anahtar deponuz yoksa test anahtarı kullanabilirsiniz.</string>
     <string name="export_project_sign_outputted_aab">Oluşturulan AAB\'yi imzala</string>
-    <string name="export_project_signed_aab_location">Oluşturulan imzalı AAB dosyasını şurada bulabilirsiniz:\n/Internal storage/sketchware/signed_aab/%1$s</string>
+    <string name="export_project_signed_aab_location">Oluşturulan imzalı AAB dosyasını şurada bulabilirsiniz:\n/Internal storage/khstudio/signed_aab/%1$s</string>
     <string name="extra_menu_deprecated">Kullanımdan kaldırıldı</string>
     <string name="extra_menu_enter_import_path">Yolu import ve noktalı virgül olmadan girin</string>
     <string name="extra_menu_select_ad_size">Bir reklam boyutu seçin</string>
@@ -521,7 +521,7 @@
     <string name="show_block_collection_cant_open_corrupt_block">Bozuk blok açılamıyor</string>
     <string name="show_block_collection_couldnt_save_image">Görsel kaydedilemedi</string>
     <string name="show_block_collection_save_image">Görseli kaydet</string>
-    <string name="show_block_collection_saved_block_image_to">Görsel /Internal storage/sketchware/saved_block/%1$s.png konumuna kaydedildi!</string>
+    <string name="show_block_collection_saved_block_image_to">Görsel /Internal storage/khstudio/saved_block/%1$s.png konumuna kaydedildi!</string>
     <string name="show_more_block_collection_cant_open_corrupt_more_block">Bozuk MoreBlock açılamıyor</string>
     <string name="sound_playing_failed_to_play_sound">Ses çalınamadı: %1$s</string>
     <string name="src_viewer_apply">Uygula</string>
@@ -543,7 +543,7 @@
     <string name="storage_section_auto_delete">Otomatik silme</string>
     <string name="storage_section_cache">Önbellek</string>
     <string name="storage_sketchware_used">KHStudio Code kullanımı</string>
-    <string name="storage_sketchware_folder">.sketchware klasörü</string>
+    <string name="storage_sketchware_folder">.khstudio klasörü</string>
     <string name="storage_app_files">Uygulama dosyaları</string>
     <string name="storage_app_databases">Uygulama veritabanları</string>
     <string name="storage_temp_files">Geçici derleme dosyaları</string>

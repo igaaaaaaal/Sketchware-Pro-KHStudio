@@ -6,7 +6,7 @@ import com.google.gson.reflect.TypeToken;
 import java.util.ArrayList;
 import java.util.List;
 
-import pro.sketchware.utility.FileUtil;
+import pro.khstudio.utility.FileUtil;
 
 public class AttributeShortcutsManager {
     private static final String FILE_NAME = "attribute_shortcuts.json";
@@ -15,7 +15,7 @@ public class AttributeShortcutsManager {
     private List<ShortcutItem> shortcuts;
 
     public AttributeShortcutsManager() {
-        filePath = FileUtil.getExternalStorageDir() + "/.sketchware/resources/" + FILE_NAME;
+        filePath = FileUtil.getExternalStorageDir() + "/.khstudio/resources/" + FILE_NAME;
         gson = new Gson();
         load();
     }

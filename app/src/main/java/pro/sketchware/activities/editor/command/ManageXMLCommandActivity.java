@@ -1,7 +1,7 @@
-package pro.sketchware.activities.editor.command;
+package pro.khstudio.activities.editor.command;
 
-import static pro.sketchware.utility.GsonUtils.getGson;
-import static pro.sketchware.utility.SketchwareUtil.getDip;
+import static pro.khstudio.utility.GsonUtils.getGson;
+import static pro.khstudio.utility.SketchwareUtil.getDip;
 
 import android.content.Context;
 import android.graphics.Typeface;
@@ -43,14 +43,14 @@ import mod.hey.studios.util.Helper;
 import mod.hilal.saif.blocks.CommandBlock;
 import mod.jbk.code.CodeEditorColorSchemes;
 import mod.jbk.code.CodeEditorLanguages;
-import pro.sketchware.R;
-import pro.sketchware.activities.editor.command.adapters.XMLCommandAdapter;
-import pro.sketchware.databinding.ManageXmlCommandAddBinding;
-import pro.sketchware.databinding.ManageXmlCommandBinding;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
-import pro.sketchware.utility.ThemeUtils;
-import pro.sketchware.utility.UI;
+import pro.khstudio.R;
+import pro.khstudio.activities.editor.command.adapters.XMLCommandAdapter;
+import pro.khstudio.databinding.ManageXmlCommandAddBinding;
+import pro.khstudio.databinding.ManageXmlCommandBinding;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
+import pro.khstudio.utility.ThemeUtils;
+import pro.khstudio.utility.UI;
 
 public class ManageXMLCommandActivity extends BaseAppCompatActivity {
 
@@ -80,7 +80,7 @@ public class ManageXMLCommandActivity extends BaseAppCompatActivity {
         for (ProjectFileBean file : files) {
             CommandBlock.CBForXml(new Jx(yq.N, file, projectDataManager).generateCode(false, sc_id));
         }
-        String commandPath = FileUtil.getExternalStorageDir().concat("/.sketchware/temp/commands");
+        String commandPath = FileUtil.getExternalStorageDir().concat("/.khstudio/temp/commands");
         if (FileUtil.isExistFile(commandPath)) {
             FileUtil.copyFile(commandPath, path);
             CommandBlock.x();

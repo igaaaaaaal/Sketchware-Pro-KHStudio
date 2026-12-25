@@ -8,7 +8,7 @@ import com.google.gson.annotations.Expose;
 
 import a.a.a.Gx;
 import mod.hilal.saif.components.ComponentsHandler;
-import pro.sketchware.R;
+import pro.khstudio.R;
 
 public class ComponentBean extends CollapsibleBean implements Parcelable {
     public static final Parcelable.Creator<ComponentBean> CREATOR = new Parcelable.Creator<>() {
@@ -113,27 +113,27 @@ public class ComponentBean extends CollapsibleBean implements Parcelable {
 
     public static String getComponentDocsUrlByTypeName(int type) {
         return switch (type) {
-            case COMPONENT_TYPE_INTENT -> "https://docs.sketchware.io/docs/component-intent.html";
+            case COMPONENT_TYPE_INTENT -> "https://docs.khstudio.io/docs/component-intent.html";
             case COMPONENT_TYPE_SHAREDPREF ->
-                    "https://docs.sketchware.io/docs/component-shared-preference.html";
+                    "https://docs.khstudio.io/docs/component-shared-preference.html";
             case COMPONENT_TYPE_CALENDAR ->
-                    "https://docs.sketchware.io/docs/component-calendar.html";
+                    "https://docs.khstudio.io/docs/component-calendar.html";
             case COMPONENT_TYPE_VIBRATOR ->
-                    "https://docs.sketchware.io/docs/component-vibrator.html";
-            case COMPONENT_TYPE_TIMERTASK -> "https://docs.sketchware.io/docs/component-timer.html";
+                    "https://docs.khstudio.io/docs/component-vibrator.html";
+            case COMPONENT_TYPE_TIMERTASK -> "https://docs.khstudio.io/docs/component-timer.html";
             case COMPONENT_TYPE_FIREBASE ->
-                    "https://docs.sketchware.io/docs/component-firebase-database.html";
-            case COMPONENT_TYPE_DIALOG -> "https://docs.sketchware.io/docs/component-dialog.html";
+                    "https://docs.khstudio.io/docs/component-firebase-database.html";
+            case COMPONENT_TYPE_DIALOG -> "https://docs.khstudio.io/docs/component-dialog.html";
             case COMPONENT_TYPE_MEDIAPLAYER ->
-                    "https://docs.sketchware.io/docs/component-mediaplayer.html";
+                    "https://docs.khstudio.io/docs/component-mediaplayer.html";
             case COMPONENT_TYPE_SOUNDPOOL ->
-                    "https://docs.sketchware.io/docs/component-soundpool.html";
+                    "https://docs.khstudio.io/docs/component-soundpool.html";
             case COMPONENT_TYPE_OBJECTANIMATOR ->
-                    "https://docs.sketchware.io/docs/component-object-animator.html";
+                    "https://docs.khstudio.io/docs/component-object-animator.html";
             case COMPONENT_TYPE_GYROSCOPE ->
-                    "https://docs.sketchware.io/docs/component-gyroscope.html";
+                    "https://docs.khstudio.io/docs/component-gyroscope.html";
             case COMPONENT_TYPE_FIREBASE_AUTH ->
-                    "https://docs.sketchware.io/docs/component-firebase-auth.html";
+                    "https://docs.khstudio.io/docs/component-firebase-auth.html";
             case COMPONENT_TYPE_FIREBASE_CLOUD_MESSAGE ->
                     "https://sketchware-pro.vercel.app/docs/components/Firebase/cloud-messaging";
             case COMPONENT_TYPE_INTERSTITIAL_AD, COMPONENT_TYPE_REQUEST_NETWORK,
@@ -142,10 +142,10 @@ public class ComponentBean extends CollapsibleBean implements Parcelable {
                 // sad :c
                     "";
             case COMPONENT_TYPE_FIREBASE_STORAGE ->
-                    "https://docs.sketchware.io/docs/component-firebase-storage.html";
-            case COMPONENT_TYPE_CAMERA -> "https://docs.sketchware.io/docs/component-camera.html";
+                    "https://docs.khstudio.io/docs/component-firebase-storage.html";
+            case COMPONENT_TYPE_CAMERA -> "https://docs.khstudio.io/docs/component-camera.html";
             case COMPONENT_TYPE_FILE_PICKER ->
-                    "https://docs.sketchware.io/docs/component-filepicker.html";
+                    "https://docs.khstudio.io/docs/component-filepicker.html";
             default -> ComponentsHandler.docs(type);
         };
     }

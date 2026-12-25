@@ -1,6 +1,6 @@
-package pro.sketchware.tools;
+package pro.khstudio.tools;
 
-import static pro.sketchware.utility.PropertiesUtil.parseReferName;
+import static pro.khstudio.utility.PropertiesUtil.parseReferName;
 
 import com.besome.sketch.beans.LayoutBean;
 import com.besome.sketch.beans.TextBean;
@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.Objects;
 
 import mod.agus.jcoderz.beans.ViewBeans;
-import pro.sketchware.utility.AttributeConstants;
-import pro.sketchware.utility.PropertiesUtil;
+import pro.khstudio.utility.AttributeConstants;
+import pro.khstudio.utility.PropertiesUtil;
 
 public class ViewBeanFactory {
 

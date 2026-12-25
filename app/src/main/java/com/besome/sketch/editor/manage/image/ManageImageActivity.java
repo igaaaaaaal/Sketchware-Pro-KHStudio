@@ -21,8 +21,8 @@ import java.lang.ref.WeakReference;
 import a.a.a.MA;
 import a.a.a.Op;
 import a.a.a.UiUtils;
-import pro.sketchware.R;
-import pro.sketchware.databinding.ManageImageBinding;
+import pro.khstudio.R;
+import pro.khstudio.databinding.ManageImageBinding;
 
 public class ManageImageActivity extends BaseAppCompatActivity implements ViewPager.OnPageChangeListener {
     private String sc_id;

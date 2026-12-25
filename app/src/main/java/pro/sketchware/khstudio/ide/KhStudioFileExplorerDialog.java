@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ide;
+package pro.khstudio.khstudio.ide;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -33,9 +33,9 @@ public class KhStudioFileExplorerDialog {
         if (activity == null || activity.isFinishing()) return;
 
         String id = TextUtils.isEmpty(scId) ? "000" : scId;
-        File rootDir = new File(Environment.getExternalStorageDirectory(), ".sketchware/mysc/" + id);
+        File rootDir = new File(Environment.getExternalStorageDirectory(), ".khstudio/mysc/" + id);
         if (!rootDir.exists()) {
-            rootDir = new File(Environment.getExternalStorageDirectory(), ".sketchware/data/" + id);
+            rootDir = new File(Environment.getExternalStorageDirectory(), ".khstudio/data/" + id);
         }
 
         Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar);

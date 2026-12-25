@@ -1,4 +1,4 @@
-package pro.sketchware.utility;
+package pro.khstudio.utility;
 
 import android.app.Activity;
 import android.content.Context;
@@ -15,8 +15,8 @@ import a.a.a.MapUtils;
 import com.besome.sketch.help.StorageConstants;
 import mod.hey.studios.util.Helper;
 import mod.jbk.build.BuiltInLibraries;
-import pro.sketchware.R;
-import pro.sketchware.activities.main.activities.MainActivity;
+import pro.khstudio.R;
+import pro.khstudio.activities.main.activities.MainActivity;
 
 public class DataResetter {
     public static void a(Context context, boolean resetOnlySettings) {

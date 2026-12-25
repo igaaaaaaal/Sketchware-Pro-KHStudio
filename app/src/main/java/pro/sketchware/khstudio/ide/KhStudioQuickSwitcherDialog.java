@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ide;
+package pro.khstudio.khstudio.ide;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -41,10 +41,10 @@ public class KhStudioQuickSwitcherDialog {
 
         if (!TextUtils.isEmpty(projectId)) {
             String[] roots = new String[] {
-                "/sdcard/sketchware/data/" + projectId,
-                "/storage/emulated/0/sketchware/data/" + projectId,
-                "/sdcard/sketchware/mysc/" + projectId,
-                "/storage/emulated/0/sketchware/mysc/" + projectId
+                "/sdcard/khstudio/data/" + projectId,
+                "/storage/emulated/0/khstudio/data/" + projectId,
+                "/sdcard/khstudio/mysc/" + projectId,
+                "/storage/emulated/0/khstudio/mysc/" + projectId
             };
             for (String root : roots) {
                 File dir = new File(root);

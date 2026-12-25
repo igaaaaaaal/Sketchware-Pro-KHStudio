@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ide;
+package pro.khstudio.khstudio.ide;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -214,9 +214,9 @@ public class KhStudioTerminalDialog {
 
     private static File resolveWorkDir(String scId) {
         String id = TextUtils.isEmpty(scId) ? "000" : scId;
-        File mysc = new File(Environment.getExternalStorageDirectory(), ".sketchware/mysc/" + id);
+        File mysc = new File(Environment.getExternalStorageDirectory(), ".khstudio/mysc/" + id);
         if (mysc.exists()) return mysc;
-        File data = new File(Environment.getExternalStorageDirectory(), ".sketchware/data/" + id);
+        File data = new File(Environment.getExternalStorageDirectory(), ".khstudio/data/" + id);
         if (data.exists()) return data;
         return Environment.getExternalStorageDirectory();
     }

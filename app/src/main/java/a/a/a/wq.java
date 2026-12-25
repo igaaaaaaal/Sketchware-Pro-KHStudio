@@ -5,7 +5,7 @@ import android.os.Environment;
 
 import java.io.File;
 
-import pro.sketchware.SketchApplication;
+import pro.khstudio.SketchApplication;
 
 public class wq {
 
@@ -13,26 +13,26 @@ public class wq {
     public static final String B = "sketchware" + File.separator + "signed_apk";
     public static final String C = "sketchware" + File.separator + "keystore";
     public static final String D = "sketchware" + File.separator + "keystore" + File.separator + "release_key.jks";
-    public static final String a = ".sketchware" + File.separator + "libs";
-    public static final String b = ".sketchware" + File.separator + "mysc";
-    public static final String c = ".sketchware" + File.separator + "mysc" + File.separator + "list";
-    public static final String d = ".sketchware" + File.separator + "data";
-    public static final String e = ".sketchware" + File.separator + "bak";
-    public static final String f = ".sketchware" + File.separator + "temp" + File.separator + "images";
-    public static final String g = ".sketchware" + File.separator + "temp" + File.separator + "sounds";
-    public static final String h = ".sketchware" + File.separator + "temp" + File.separator + "fonts";
-    public static final String i = ".sketchware" + File.separator + "temp" + File.separator + "proj";
-    public static final String j = ".sketchware" + File.separator + "temp" + File.separator + "data";
-    public static final String l = ".sketchware" + File.separator + "resources";
-    public static final String m = ".sketchware" + File.separator + "resources" + File.separator + "icons";
-    public static final String n = ".sketchware" + File.separator + "resources" + File.separator + "images";
-    public static final String o = ".sketchware" + File.separator + "resources" + File.separator + "sounds";
-    public static final String p = ".sketchware" + File.separator + "resources" + File.separator + "fonts";
-    public static final String x = ".sketchware" + File.separator + "collection";
+    public static final String a = ".khstudio" + File.separator + "libs";
+    public static final String b = ".khstudio" + File.separator + "mysc";
+    public static final String c = ".khstudio" + File.separator + "mysc" + File.separator + "list";
+    public static final String d = ".khstudio" + File.separator + "data";
+    public static final String e = ".khstudio" + File.separator + "bak";
+    public static final String f = ".khstudio" + File.separator + "temp" + File.separator + "images";
+    public static final String g = ".khstudio" + File.separator + "temp" + File.separator + "sounds";
+    public static final String h = ".khstudio" + File.separator + "temp" + File.separator + "fonts";
+    public static final String i = ".khstudio" + File.separator + "temp" + File.separator + "proj";
+    public static final String j = ".khstudio" + File.separator + "temp" + File.separator + "data";
+    public static final String l = ".khstudio" + File.separator + "resources";
+    public static final String m = ".khstudio" + File.separator + "resources" + File.separator + "icons";
+    public static final String n = ".khstudio" + File.separator + "resources" + File.separator + "images";
+    public static final String o = ".khstudio" + File.separator + "resources" + File.separator + "sounds";
+    public static final String p = ".khstudio" + File.separator + "resources" + File.separator + "fonts";
+    public static final String x = ".khstudio" + File.separator + "collection";
     public static final String y = "sketchware" + File.separator + "localization";
     public static final String z = "sketchware" + File.separator + "localization" + File.separator + "strings.xml";
 
-    public static final String EXTRA_SYSTEM_DATA = ".sketchware" + File.separator + "data" + File.separator + "system";
+    public static final String EXTRA_SYSTEM_DATA = ".khstudio" + File.separator + "data" + File.separator + "system";
     public static final String CUSTOM_COMPONENT_FILE = EXTRA_SYSTEM_DATA + File.separator + "component.json";
     public static final String CUSTOM_COLORS_FILE = EXTRA_SYSTEM_DATA + File.separator + "custom_colors.json";
     public static final String EXTRA_DATA_EXPORT = EXTRA_SYSTEM_DATA + File.separator + "export";
@@ -128,7 +128,7 @@ public class wq {
     }
 
     public static String c() {
-        return getAbsolutePathOf(".sketchware" + File.separator + "download");
+        return getAbsolutePathOf(".khstudio" + File.separator + "download");
     }
 
     public static String c(String sc_id) {
@@ -189,7 +189,7 @@ public class wq {
     }
 
     public static String q() {
-        return getAbsolutePathOf(".sketchware" + File.separator);
+        return getAbsolutePathOf(".khstudio" + File.separator);
     }
 
     public static String r() {

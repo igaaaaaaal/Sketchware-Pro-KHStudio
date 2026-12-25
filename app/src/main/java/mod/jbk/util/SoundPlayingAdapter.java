@@ -18,9 +18,9 @@ import java.nio.file.Path;
 import java.util.Timer;
 import java.util.TimerTask;
 
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.utility.SketchwareUtil;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
+import pro.khstudio.R;
 
 public abstract class SoundPlayingAdapter<VH extends SoundPlayingAdapter.ViewHolder> extends RecyclerView.Adapter<VH> {
     protected final SoundPlayer soundPlayer;

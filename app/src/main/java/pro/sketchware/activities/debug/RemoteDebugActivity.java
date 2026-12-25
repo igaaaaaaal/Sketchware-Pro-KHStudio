@@ -1,4 +1,4 @@
-package pro.sketchware.activities.debug;
+package pro.khstudio.activities.debug;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -14,19 +14,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import pro.sketchware.R;
+import pro.khstudio.R;
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import mod.khaled.logcat.LogReaderActivity;
-import pro.sketchware.core.debug.DiscoveredAdbService;
-import pro.sketchware.core.debug.RemoteDebugManager;
-import pro.sketchware.core.debug.RemoteDebugSettings;
-import pro.sketchware.core.debug.RemoteDeviceTarget;
-import pro.sketchware.core.debug.RemoteEndpoint;
-import pro.sketchware.databinding.ActivityRemoteDebugBinding;
-import pro.sketchware.databinding.DialogRemotePairBinding;
-import pro.sketchware.databinding.ViewRemoteDeviceBinding;
-import pro.sketchware.utility.SketchwareUtil;
-import pro.sketchware.utility.UI;
+import pro.khstudio.core.debug.DiscoveredAdbService;
+import pro.khstudio.core.debug.RemoteDebugManager;
+import pro.khstudio.core.debug.RemoteDebugSettings;
+import pro.khstudio.core.debug.RemoteDeviceTarget;
+import pro.khstudio.core.debug.RemoteEndpoint;
+import pro.khstudio.databinding.ActivityRemoteDebugBinding;
+import pro.khstudio.databinding.DialogRemotePairBinding;
+import pro.khstudio.databinding.ViewRemoteDeviceBinding;
+import pro.khstudio.utility.SketchwareUtil;
+import pro.khstudio.utility.UI;
 
 public class RemoteDebugActivity extends BaseAppCompatActivity {
     private ActivityRemoteDebugBinding binding;

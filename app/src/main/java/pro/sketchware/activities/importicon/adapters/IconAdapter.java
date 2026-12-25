@@ -1,4 +1,4 @@
-package pro.sketchware.activities.importicon.adapters;
+package pro.khstudio.activities.importicon.adapters;
 
 
 import android.content.Context;
@@ -14,8 +14,8 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-import pro.sketchware.databinding.ImportIconListItemBinding;
-import pro.sketchware.utility.SvgUtils;
+import pro.khstudio.databinding.ImportIconListItemBinding;
+import pro.khstudio.utility.SvgUtils;
 
 public class IconAdapter extends RecyclerView.Adapter<IconAdapter.ViewHolder> {
 

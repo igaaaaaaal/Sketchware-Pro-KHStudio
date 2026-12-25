@@ -1,4 +1,4 @@
-package pro.sketchware.utility;
+package pro.khstudio.utility;
 
 import org.spongycastle.jce.X509Principal;
 import org.spongycastle.x509.X509V3CertificateGenerator;

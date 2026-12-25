@@ -16,7 +16,7 @@ import org.cosmic.ide.dependency.resolver.api.Repository
 import org.cosmic.ide.dependency.resolver.eventReciever
 import org.cosmic.ide.dependency.resolver.getArtifact
 import org.cosmic.ide.dependency.resolver.repositories
-import pro.sketchware.utility.FileUtil
+import pro.khstudio.utility.FileUtil
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
@@ -53,11 +53,11 @@ class DependencyResolver(
     }
 
     private val downloadPath: String =
-        FileUtil.getExternalStorageDir() + "/.sketchware/libs/local_libs"
+        FileUtil.getExternalStorageDir() + "/.khstudio/libs/local_libs"
 
     private val repositoriesJson = Paths.get(
         Environment.getExternalStorageDirectory().absolutePath,
-        ".sketchware",
+        ".khstudio",
         "libs",
         "repositories.json"
     )

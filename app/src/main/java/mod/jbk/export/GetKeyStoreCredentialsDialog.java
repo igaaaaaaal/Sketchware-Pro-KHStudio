@@ -15,9 +15,9 @@ import java.util.LinkedList;
 
 import a.a.a.wq;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.DialogKeystoreCredentialsBinding;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.DialogKeystoreCredentialsBinding;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class GetKeyStoreCredentialsDialog {
 
@@ -67,7 +67,7 @@ public class GetKeyStoreCredentialsDialog {
 
     private void onNextButtonClick(DialogInterface dialogInterface) {
         if (mode == SigningMode.OWN_KEY_STORE) {
-            java.util.List<File> keystores = pro.sketchware.utility.KeystoreSelector.listKeystores();
+            java.util.List<File> keystores = pro.khstudio.utility.KeystoreSelector.listKeystores();
             if (!keystores.isEmpty()) {
                 if (validateInputs()) {
                     Credentials creds = new Credentials(
@@ -77,13 +77,13 @@ public class GetKeyStoreCredentialsDialog {
                             Helper.getText(binding.etPassword)
                     );
                     if (keystores.size() == 1) {
-                        pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
+                        pro.khstudio.utility.KeystoreSelector.setSelectedKeystorePath(
                                 keystores.get(0).getAbsolutePath());
                         dialogInterface.dismiss();
                         receiver.gotCredentials(creds);
                     } else {
                         String[] names = new String[keystores.size()];
-                        String current = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
+                        String current = pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath();
                         int checked = 0;
                         for (int i = 0; i < keystores.size(); i++) {
                             names[i] = keystores.get(i).getName();
@@ -97,7 +97,7 @@ public class GetKeyStoreCredentialsDialog {
                                 .setSingleChoiceItems(names, checked, (d, which) -> selected[0] = which)
                                 .setNegativeButton("Cancel", null)
                                 .setPositiveButton("Use Keystore", (d, which) -> {
-                                    pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
+                                    pro.khstudio.utility.KeystoreSelector.setSelectedKeystorePath(
                                             keystores.get(selected[0]).getAbsolutePath());
                                     dialogInterface.dismiss();
                                     receiver.gotCredentials(creds);

@@ -9,7 +9,7 @@ import org.json.JSONObject;
 
 import java.io.File;
 
-import pro.sketchware.utility.FileUtil;
+import pro.khstudio.utility.FileUtil;
 
 /**
  * Helper used in {@link com.besome.sketch.editor.LogicEditorActivity} to get menus for custom
@@ -20,7 +20,7 @@ public class BlockMenu {
     public static Pair<String, String[]> getMenu(String name) {
         Pair<String, String[]> result = null;
         Pair<String, String[]> fallback = new Pair<>("Select a " + name + " Variable", new String[0]);
-        File file = new File(Environment.getExternalStorageDirectory(), ".sketchware/resources/block/My Block/menu.json");
+        File file = new File(Environment.getExternalStorageDirectory(), ".khstudio/resources/block/My Block/menu.json");
         if (!file.exists()) {
             result = fallback;
         } else {

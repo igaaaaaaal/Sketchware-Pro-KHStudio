@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ide;
+package pro.khstudio.khstudio.ide;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -209,7 +209,7 @@ public class KhStudioBuildProfileDialog {
         content.addView(makeSectionLabelTop(activity, "PRE-BUILD HEALTH CHECK", 10));
         LinearLayout healthCard = makeCard(activity);
 
-        File myscDir = new File(Environment.getExternalStorageDirectory(), ".sketchware/mysc/" + id);
+        File myscDir = new File(Environment.getExternalStorageDirectory(), ".khstudio/mysc/" + id);
         File manifestFile = new File(myscDir, "app/src/main/AndroidManifest.xml");
         File gradleFile = new File(myscDir, "app/build.gradle");
         File javaDir = new File(myscDir, "app/src/main/java");

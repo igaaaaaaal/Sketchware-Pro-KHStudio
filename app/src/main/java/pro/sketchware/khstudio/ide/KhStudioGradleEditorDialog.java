@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ide;
+package pro.khstudio.khstudio.ide;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -242,9 +242,9 @@ public class KhStudioGradleEditorDialog {
 
     private static File resolveGradleFile(String scId) {
         String id = TextUtils.isEmpty(scId) ? "000" : scId;
-        File base = new File(Environment.getExternalStorageDirectory(), ".sketchware/mysc/" + id + "/app/build.gradle");
+        File base = new File(Environment.getExternalStorageDirectory(), ".khstudio/mysc/" + id + "/app/build.gradle");
         if (base.exists()) return base;
-        return new File(Environment.getExternalStorageDirectory(), ".sketchware/data/" + id + "/dependencies_khstudio.gradle");
+        return new File(Environment.getExternalStorageDirectory(), ".khstudio/data/" + id + "/dependencies_khstudio.gradle");
     }
 
     private static void addChip(Activity activity, LinearLayout parent, String label, EditText target, String snippet) {

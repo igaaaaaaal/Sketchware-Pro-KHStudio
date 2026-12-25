@@ -3,8 +3,8 @@ package com.besome.sketch.tools;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import pro.sketchware.khstudio.ai.AiLogHelper;
-import pro.sketchware.khstudio.ide.KhStudioProblemsDialog;
+import pro.khstudio.khstudio.ai.AiLogHelper;
+import pro.khstudio.khstudio.ide.KhStudioProblemsDialog;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -28,9 +28,9 @@ import mod.hey.studios.util.CompileLogHelper;
 import mod.hey.studios.util.Helper;
 import mod.jbk.diagnostic.CompileErrorSaver;
 import mod.jbk.util.AddMarginOnApplyWindowInsetsListener;
-import pro.sketchware.databinding.CompileLogBinding;
-import pro.sketchware.utility.SketchwareUtil;
-import pro.sketchware.R;
+import pro.khstudio.databinding.CompileLogBinding;
+import pro.khstudio.utility.SketchwareUtil;
+import pro.khstudio.R;
 
 public class CompileLogActivity extends BaseAppCompatActivity {
 
@@ -232,8 +232,8 @@ public class CompileLogActivity extends BaseAppCompatActivity {
         try {
             String projectId = getIntent() != null ? getIntent().getStringExtra("sc_id") : null;
             String[] candidates = new String[] {
-                projectId != null ? "/sdcard/sketchware/data/" + projectId + "/compile_log" : null,
-                projectId != null ? "/storage/emulated/0/sketchware/data/" + projectId + "/compile_log" : null,
+                projectId != null ? "/sdcard/khstudio/data/" + projectId + "/compile_log" : null,
+                projectId != null ? "/storage/emulated/0/khstudio/data/" + projectId + "/compile_log" : null,
                 binding != null && binding.topAppBar != null && binding.topAppBar.getSubtitle() != null
                     ? binding.topAppBar.getSubtitle().toString() : null
             };
@@ -254,8 +254,8 @@ public class CompileLogActivity extends BaseAppCompatActivity {
         try {
             String projectId = getIntent() != null ? getIntent().getStringExtra("sc_id") : null;
             String[] candidates = new String[] {
-                projectId != null ? "/sdcard/sketchware/data/" + projectId + "/compile_log" : null,
-                projectId != null ? "/storage/emulated/0/sketchware/data/" + projectId + "/compile_log" : null
+                projectId != null ? "/sdcard/khstudio/data/" + projectId + "/compile_log" : null,
+                projectId != null ? "/storage/emulated/0/khstudio/data/" + projectId + "/compile_log" : null
             };
             for (String p : candidates) {
                 if (p == null) continue;

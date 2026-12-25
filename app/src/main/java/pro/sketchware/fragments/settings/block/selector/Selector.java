@@ -1,4 +1,4 @@
-package pro.sketchware.fragments.settings.block.selector;
+package pro.khstudio.fragments.settings.block.selector;
 
 import android.os.Parcel;
 import android.os.Parcelable;

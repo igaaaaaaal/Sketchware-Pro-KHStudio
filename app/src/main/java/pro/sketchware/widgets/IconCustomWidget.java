@@ -1,4 +1,4 @@
-package pro.sketchware.widgets;
+package pro.khstudio.widgets;
 
 import static com.besome.sketch.beans.ViewBean.getViewTypeResId;
 

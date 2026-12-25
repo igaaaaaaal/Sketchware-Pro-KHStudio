@@ -67,7 +67,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
-import pro.sketchware.utility.AnalyticsHelper;
+import pro.khstudio.utility.AnalyticsHelper;
 import com.topjohnwu.superuser.Shell;
 
 import java.io.File;
@@ -105,7 +105,7 @@ import mod.hey.studios.activity.managers.assets.ManageAssetsActivity;
 import mod.hey.studios.activity.managers.java.ManageJavaActivity;
 import mod.hey.studios.compiler.kotlin.KotlinCompilerBridge;
 import mod.hey.studios.project.custom_blocks.CustomBlocksDialog;
-import pro.sketchware.activities.settings.CodeShrinkingActivity;
+import pro.khstudio.activities.settings.CodeShrinkingActivity;
 import mod.hey.studios.project.proguard.ProguardHandler;
 import mod.hey.studios.project.stringfog.StringfogHandler;
 import mod.hey.studios.util.Helper;
@@ -118,23 +118,23 @@ import mod.jbk.diagnostic.CompileErrorSaver;
 import mod.jbk.diagnostic.MissingFileException;
 import mod.jbk.util.LogUtil;
 import mod.khaled.logcat.LogReaderActivity;
-import pro.sketchware.R;
-import pro.sketchware.activities.debug.RemoteDebugActivity;
-import pro.sketchware.core.debug.RemoteDebugManager;
-import pro.sketchware.core.debug.RemoteDebugSettings;
-import pro.sketchware.core.debug.RemoteDeviceTarget;
-import pro.sketchware.activities.appcompat.ManageAppCompatActivity;
-import pro.sketchware.activities.editor.command.ManageXMLCommandActivity;
-import pro.sketchware.activities.editor.view.CodeViewerActivity;
-import pro.sketchware.activities.editor.view.ViewCodeEditorActivity;
-import pro.sketchware.activities.resourceseditor.ResourcesEditorActivity;
-import pro.sketchware.databinding.DesignBinding;
-import pro.sketchware.databinding.FileSelectorPopupSelectJavaBinding;
-import pro.sketchware.dialogs.BuildSettingsBottomSheet;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
-import pro.sketchware.utility.ThemeUtils;
-import pro.sketchware.utility.apk.ApkSignatures;
+import pro.khstudio.R;
+import pro.khstudio.activities.debug.RemoteDebugActivity;
+import pro.khstudio.core.debug.RemoteDebugManager;
+import pro.khstudio.core.debug.RemoteDebugSettings;
+import pro.khstudio.core.debug.RemoteDeviceTarget;
+import pro.khstudio.activities.appcompat.ManageAppCompatActivity;
+import pro.khstudio.activities.editor.command.ManageXMLCommandActivity;
+import pro.khstudio.activities.editor.view.CodeViewerActivity;
+import pro.khstudio.activities.editor.view.ViewCodeEditorActivity;
+import pro.khstudio.activities.resourceseditor.ResourcesEditorActivity;
+import pro.khstudio.databinding.DesignBinding;
+import pro.khstudio.databinding.FileSelectorPopupSelectJavaBinding;
+import pro.khstudio.dialogs.BuildSettingsBottomSheet;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
+import pro.khstudio.utility.ThemeUtils;
+import pro.khstudio.utility.apk.ApkSignatures;
 
 public class DesignActivity extends BaseAppCompatActivity implements View.OnClickListener {
     public static String sc_id;
@@ -410,7 +410,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
                             String sharedErrorMessage = "Failed to install package, result code: " + result.getCode() + ". ";
                             String toastMessage = Helper.getResString(R.string.design_install_failed_result_code, result.getCode());
                             if (new ProguardHandler(sc_id).isDebugModeEnabled()) {
-                                String debugLogsHint = "Logs: /Internal storage/.sketchware/debug.txt";
+                                String debugLogsHint = "Logs: /Internal storage/.khstudio/debug.txt";
                                 sharedErrorMessage += debugLogsHint;
                                 toastMessage += " " + debugLogsHint;
                             }

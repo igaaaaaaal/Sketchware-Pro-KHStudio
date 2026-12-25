@@ -1,4 +1,4 @@
-package pro.sketchware.activities.resourceseditor.components.utils;
+package pro.khstudio.activities.resourceseditor.components.utils;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -18,8 +18,8 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import a.a.a.lC;
 import a.a.a.wq;
 import a.a.a.MapUtils;
-import pro.sketchware.activities.resourceseditor.ResourcesEditorActivity;
-import pro.sketchware.utility.XmlUtil;
+import pro.khstudio.activities.resourceseditor.ResourcesEditorActivity;
+import pro.khstudio.utility.XmlUtil;
 
 public class StringsEditorManager {
 

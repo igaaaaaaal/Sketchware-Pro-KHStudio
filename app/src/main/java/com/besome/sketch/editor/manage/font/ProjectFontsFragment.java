@@ -35,14 +35,14 @@ import a.a.a.oB;
 import a.a.a.qA;
 
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.FrManageFontProjectBinding;
-import pro.sketchware.databinding.ManageFontBinding;
-import pro.sketchware.databinding.ManageFontListItemBinding;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.FilePathUtil;
-import pro.sketchware.utility.FontUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.FrManageFontProjectBinding;
+import pro.khstudio.databinding.ManageFontBinding;
+import pro.khstudio.databinding.ManageFontListItemBinding;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.FilePathUtil;
+import pro.khstudio.utility.FontUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class ProjectFontsFragment extends qA {
 

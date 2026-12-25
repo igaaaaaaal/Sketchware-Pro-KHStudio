@@ -8,9 +8,9 @@ import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.core.content.ContextCompat;
 
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.CustomToastBinding;
-import pro.sketchware.utility.ThemeUtils;
+import pro.khstudio.R;
+import pro.khstudio.databinding.CustomToastBinding;
+import pro.khstudio.utility.ThemeUtils;
 
 public class bB {
 

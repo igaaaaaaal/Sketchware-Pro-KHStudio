@@ -30,12 +30,12 @@ import java.util.List;
 import a.a.a.Kw;
 import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.PropertyInputItemBinding;
-import pro.sketchware.databinding.PropertyPopupParentAttrBinding;
-import pro.sketchware.databinding.PropertySwitchItemSinglelineBinding;
-import pro.sketchware.utility.SketchwareUtil;
-import pro.sketchware.utility.relativelayout.CircularDependencyDetector;
+import pro.khstudio.R;
+import pro.khstudio.databinding.PropertyInputItemBinding;
+import pro.khstudio.databinding.PropertyPopupParentAttrBinding;
+import pro.khstudio.databinding.PropertySwitchItemSinglelineBinding;
+import pro.khstudio.utility.SketchwareUtil;
+import pro.khstudio.utility.relativelayout.CircularDependencyDetector;
 
 @SuppressLint("ViewConstructor")
 public class PropertyAttributesItem extends LinearLayout implements View.OnClickListener {

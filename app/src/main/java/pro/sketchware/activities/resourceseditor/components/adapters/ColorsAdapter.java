@@ -1,4 +1,4 @@
-package pro.sketchware.activities.resourceseditor.components.adapters;
+package pro.khstudio.activities.resourceseditor.components.adapters;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,11 +11,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.stream.Collectors;
 
-import pro.sketchware.activities.resourceseditor.ResourcesEditorActivity;
-import pro.sketchware.activities.resourceseditor.components.models.ColorModel;
-import pro.sketchware.activities.resourceseditor.components.utils.ColorsEditorManager;
-import pro.sketchware.databinding.PalletCustomviewBinding;
-import pro.sketchware.utility.PropertiesUtil;
+import pro.khstudio.activities.resourceseditor.ResourcesEditorActivity;
+import pro.khstudio.activities.resourceseditor.components.models.ColorModel;
+import pro.khstudio.activities.resourceseditor.components.utils.ColorsEditorManager;
+import pro.khstudio.databinding.PalletCustomviewBinding;
+import pro.khstudio.utility.PropertiesUtil;
 
 public class ColorsAdapter extends RecyclerView.Adapter<ColorsAdapter.ViewHolder> {
 

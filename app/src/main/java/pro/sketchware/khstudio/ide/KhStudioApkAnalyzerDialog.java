@@ -1,4 +1,4 @@
-package pro.sketchware.khstudio.ide;
+package pro.khstudio.khstudio.ide;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -28,7 +28,7 @@ public class KhStudioApkAnalyzerDialog {
         if (activity == null || activity.isFinishing()) return;
 
         String id = TextUtils.isEmpty(scId) ? "000" : scId;
-        File myscDir = new File(Environment.getExternalStorageDirectory(), ".sketchware/mysc/" + id);
+        File myscDir = new File(Environment.getExternalStorageDirectory(), ".khstudio/mysc/" + id);
         Handler mainHandler = new Handler(Looper.getMainLooper());
 
         Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar);

@@ -1,6 +1,6 @@
 package mod.hilal.saif.activities.tools;
 
-import static pro.sketchware.utility.GsonUtils.getGson;
+import static pro.khstudio.utility.GsonUtils.getGson;
 
 import android.annotation.SuppressLint;
 import android.graphics.Color;
@@ -40,13 +40,13 @@ import java.util.regex.Pattern;
 import a.a.a.Rs;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.lib.PCP;
-import pro.sketchware.R;
-import pro.sketchware.databinding.ActivityBlocksManagerCreatorBinding;
-import pro.sketchware.lib.base.BaseTextWatcher;
-import pro.sketchware.lib.highlighter.SimpleHighlighter;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.PropertiesUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.ActivityBlocksManagerCreatorBinding;
+import pro.khstudio.lib.base.BaseTextWatcher;
+import pro.khstudio.lib.highlighter.SimpleHighlighter;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.PropertiesUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class BlocksManagerCreatorActivity extends BaseAppCompatActivity {
 

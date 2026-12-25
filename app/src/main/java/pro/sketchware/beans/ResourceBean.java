@@ -1,4 +1,4 @@
-package pro.sketchware.beans;
+package pro.khstudio.beans;
 
 public class ResourceBean {
     private final String resPath;

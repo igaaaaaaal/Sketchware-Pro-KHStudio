@@ -1,7 +1,7 @@
 package mod.hilal.saif.activities.android_manifest;
 
-import static pro.sketchware.utility.GsonUtils.getGson;
-import static pro.sketchware.utility.SketchwareUtil.getDip;
+import static pro.khstudio.utility.GsonUtils.getGson;
+import static pro.khstudio.utility.SketchwareUtil.getDip;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -22,12 +22,12 @@ import java.util.HashMap;
 import mod.hey.studios.code.SrcCodeEditor;
 import mod.hey.studios.util.Helper;
 import mod.remaker.view.CustomAttributeView;
-import pro.sketchware.R;
-import pro.sketchware.databinding.ActivityManageCustomAttributeBinding;
-import pro.sketchware.databinding.CustomDialogAttributeBinding;
-import pro.sketchware.databinding.DialogCreateNewFileLayoutBinding;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.ThemeUtils;
+import pro.khstudio.R;
+import pro.khstudio.databinding.ActivityManageCustomAttributeBinding;
+import pro.khstudio.databinding.CustomDialogAttributeBinding;
+import pro.khstudio.databinding.DialogCreateNewFileLayoutBinding;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.ThemeUtils;
 
 public class AndroidManifestInjectionDetails extends BaseAppCompatActivity {
 
@@ -51,7 +51,7 @@ public class AndroidManifestInjectionDetails extends BaseAppCompatActivity {
             activityName = getIntent().getStringExtra("file_name").replaceAll(".java", "");
             type = getIntent().getStringExtra("type");
         }
-        ATTRIBUTES_FILE_PATH = FileUtil.getExternalStorageDir().concat("/.sketchware/data/").concat(src_id).concat("/Injection/androidmanifest/attributes.json");
+        ATTRIBUTES_FILE_PATH = FileUtil.getExternalStorageDir().concat("/.khstudio/data/").concat(src_id).concat("/Injection/androidmanifest/attributes.json");
         setupConst();
         setToolbar();
         setupViews();

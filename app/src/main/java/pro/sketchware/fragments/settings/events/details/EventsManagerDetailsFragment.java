@@ -1,6 +1,6 @@
-package pro.sketchware.fragments.settings.events.details;
+package pro.khstudio.fragments.settings.events.details;
 
-import static pro.sketchware.utility.GsonUtils.getGson;
+import static pro.khstudio.utility.GsonUtils.getGson;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -24,13 +24,13 @@ import a.a.a.qA;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.events.EventsHandler;
 import mod.jbk.util.OldResourceIdMapper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.FragmentEventsManagerDetailsBinding;
-import pro.sketchware.databinding.LayoutEventItemBinding;
-import pro.sketchware.fragments.settings.events.EventsManagerConstants;
-import pro.sketchware.fragments.settings.events.creator.EventsManagerCreatorFragment;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.UI;
+import pro.khstudio.R;
+import pro.khstudio.databinding.FragmentEventsManagerDetailsBinding;
+import pro.khstudio.databinding.LayoutEventItemBinding;
+import pro.khstudio.fragments.settings.events.EventsManagerConstants;
+import pro.khstudio.fragments.settings.events.creator.EventsManagerCreatorFragment;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.UI;
 
 public class EventsManagerDetailsFragment extends qA {
 

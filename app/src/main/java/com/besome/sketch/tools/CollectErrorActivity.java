@@ -23,8 +23,8 @@ import java.io.File;
 import java.util.Locale;
 
 import a.a.a.DeviceUtils;
-import pro.sketchware.R;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.utility.SketchwareUtil;
 import mod.hey.studios.util.Helper;
 
 public class CollectErrorActivity extends BaseAppCompatActivity {

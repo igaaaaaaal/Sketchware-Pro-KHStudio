@@ -1,6 +1,6 @@
-package pro.sketchware.activities.main.fragments.projects_store.adapters;
+package pro.khstudio.activities.main.fragments.projects_store.adapters;
 
-import static pro.sketchware.utility.UI.loadImageFromUrl;
+import static pro.khstudio.utility.UI.loadImageFromUrl;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-import pro.sketchware.databinding.ViewStoreProjectScreenshotBinding;
+import pro.khstudio.databinding.ViewStoreProjectScreenshotBinding;
 
 public class ProjectScreenshotsAdapter extends RecyclerView.Adapter<ProjectScreenshotsAdapter.ViewHolder> {
 

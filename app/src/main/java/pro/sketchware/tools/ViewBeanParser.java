@@ -1,7 +1,7 @@
-package pro.sketchware.tools;
+package pro.khstudio.tools;
 
-import static pro.sketchware.SketchApplication.getContext;
-import static pro.sketchware.utility.PropertiesUtil.parseReferName;
+import static pro.khstudio.SketchApplication.getContext;
+import static pro.khstudio.utility.PropertiesUtil.parseReferName;
 
 import android.util.Pair;
 import android.view.View;
@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.Stack;
 
 import a.a.a.wq;
-import pro.sketchware.utility.InvokeUtil;
+import pro.khstudio.utility.InvokeUtil;
 
 public class ViewBeanParser {
 

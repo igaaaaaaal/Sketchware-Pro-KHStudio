@@ -13,8 +13,8 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import a.a.a.Kw;
 import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.PropertySwitchItemSinglelineBinding;
+import pro.khstudio.R;
+import pro.khstudio.databinding.PropertySwitchItemSinglelineBinding;
 
 @SuppressLint("ViewConstructor")
 public class PropertySwitchSingleLineItem extends LinearLayout implements View.OnClickListener {

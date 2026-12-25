@@ -41,12 +41,12 @@ import a.a.a.UiUtils;
 import mod.hey.studios.build.BuildSettings;
 import mod.hey.studios.project.ProjectSettings;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.ManageLocallibrariesBinding;
-import pro.sketchware.databinding.ViewItemLocalLibBinding;
-import pro.sketchware.databinding.ViewItemLocalLibSearchBinding;
-import pro.sketchware.utility.AnalyticsHelper;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.ManageLocallibrariesBinding;
+import pro.khstudio.databinding.ViewItemLocalLibBinding;
+import pro.khstudio.databinding.ViewItemLocalLibSearchBinding;
+import pro.khstudio.utility.AnalyticsHelper;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
     private final LibraryAdapter adapter = new LibraryAdapter();

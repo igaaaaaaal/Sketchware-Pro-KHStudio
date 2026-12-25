@@ -33,10 +33,10 @@ import java.util.regex.Pattern;
 import a.a.a.bB;
 import a.a.a.UiUtils;
 import a.a.a.uq;
-import pro.sketchware.R;
-import pro.sketchware.databinding.ManageCollectionImportBinding;
-import pro.sketchware.databinding.ManageImportListItemBinding;
-import pro.sketchware.utility.SvgUtils;
+import pro.khstudio.R;
+import pro.khstudio.databinding.ManageCollectionImportBinding;
+import pro.khstudio.databinding.ManageImportListItemBinding;
+import pro.khstudio.utility.SvgUtils;
 
 /**
  * Unified activity for importing resources (images, sounds, fonts) from the user's collection.

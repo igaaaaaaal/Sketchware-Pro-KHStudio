@@ -10,8 +10,8 @@ import com.bumptech.glide.Glide;
 import java.io.IOException;
 import java.nio.file.Path;
 
-import pro.sketchware.R;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.utility.SketchwareUtil;
 import mod.hey.studios.util.Helper;
 
 public class AudioMetadata {

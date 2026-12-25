@@ -1,4 +1,4 @@
-package pro.sketchware.utility;
+package pro.khstudio.utility;
 
 import android.app.LocaleManager;
 import android.content.Context;

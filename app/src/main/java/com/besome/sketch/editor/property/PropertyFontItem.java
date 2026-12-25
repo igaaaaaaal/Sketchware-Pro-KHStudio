@@ -21,9 +21,9 @@ import a.a.a.Kw;
 import a.a.a.UiUtils;
 import a.a.a.wB;
 import mod.hey.studios.util.Helper;
-import pro.sketchware.R;
-import pro.sketchware.databinding.PropertyPopupSelectorSingleBinding;
-import pro.sketchware.databinding.PropertySelectorItemBinding;
+import pro.khstudio.R;
+import pro.khstudio.databinding.PropertyPopupSelectorSingleBinding;
+import pro.khstudio.databinding.PropertySelectorItemBinding;
 
 @SuppressLint("ViewConstructor")
 public class PropertyFontItem extends RelativeLayout implements View.OnClickListener {

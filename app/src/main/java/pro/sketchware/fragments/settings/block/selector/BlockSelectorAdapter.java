@@ -1,4 +1,4 @@
-package pro.sketchware.fragments.settings.block.selector;
+package pro.khstudio.fragments.settings.block.selector;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -10,8 +10,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-import pro.sketchware.databinding.LayoutBlockSelectorBinding;
-import pro.sketchware.utility.UI;
+import pro.khstudio.databinding.LayoutBlockSelectorBinding;
+import pro.khstudio.utility.UI;
 
 public class BlockSelectorAdapter extends ListAdapter<Selector, BlockSelectorAdapter.BlockSelectorAdapterViewHolder> {
     private static final Object BACKGROUND_UPDATE = new Object();

@@ -39,12 +39,12 @@ import a.a.a.UiUtils;
 import a.a.a.oB;
 import a.a.a.qA;
 
-import pro.sketchware.R;
-import pro.sketchware.databinding.FrManageSoundListBinding;
-import pro.sketchware.databinding.ManageSoundBinding;
-import pro.sketchware.databinding.ManageSoundListItemBinding;
-import pro.sketchware.utility.FileUtil;
-import pro.sketchware.utility.SketchwareUtil;
+import pro.khstudio.R;
+import pro.khstudio.databinding.FrManageSoundListBinding;
+import pro.khstudio.databinding.ManageSoundBinding;
+import pro.khstudio.databinding.ManageSoundListItemBinding;
+import pro.khstudio.utility.FileUtil;
+import pro.khstudio.utility.SketchwareUtil;
 
 public class ProjectSoundsFragment extends qA {
 
