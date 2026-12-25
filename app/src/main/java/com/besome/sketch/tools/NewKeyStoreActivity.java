@@ -290,7 +290,7 @@ public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClic
                 .setPositiveButton("Save", (dialog, which) -> {
                     String rawName = nameInput.getText().toString().trim();
                     if (rawName.isEmpty()) rawName = "release_key";
-                    rawName = rawName.replaceAll("(?i)\.(p12|pfx|bks|jks)$", "");
+                    rawName = rawName.replaceAll("(?i)\\.(p12|pfx|bks|jks)$", "");
                     rawName = rawName.replaceAll("[^A-Za-z0-9._-]", "_");
                     if (rawName.isEmpty()) rawName = "release_key";
 
