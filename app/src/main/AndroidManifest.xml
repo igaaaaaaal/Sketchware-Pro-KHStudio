@@ -116,6 +116,10 @@
                 <data android:pathPattern=".*\\..*\\.swb" />
                 <data android:pathPattern=".*\\..*\\..*\\.swb" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.swb" />
+                <data android:pathPattern=".*\\.khs" />
+                <data android:pathPattern=".*\\..*\\.khs" />
+                <data android:pathPattern=".*\\..*\\..*\\.khs" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.khs" />
             </intent-filter>
         </activity>
         <activity

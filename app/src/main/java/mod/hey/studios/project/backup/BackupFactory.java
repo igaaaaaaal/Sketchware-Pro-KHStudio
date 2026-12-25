@@ -52,7 +52,7 @@ import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
 
 public class BackupFactory {
-    public static final String EXTENSION = "swb";
+    public static final String EXTENSION = "khs";
     public static final String DEF_PATH = ".sketchware/backups/";
 
     private static final String[] resSubfolders = {
