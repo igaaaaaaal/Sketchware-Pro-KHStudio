@@ -24,9 +24,9 @@ import a.a.a.bB;
 import a.a.a.oB;
 import a.a.a.wq;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.KeystoreNewBinding;
-import pro.khstudio.utility.StrongKeyStoreCreator;
+import pro.sketchware.R;
+import pro.sketchware.databinding.KeystoreNewBinding;
+import pro.sketchware.utility.StrongKeyStoreCreator;
 
 public class NewKeyStoreActivity extends BaseAppCompatActivity implements OnClickListener {
 

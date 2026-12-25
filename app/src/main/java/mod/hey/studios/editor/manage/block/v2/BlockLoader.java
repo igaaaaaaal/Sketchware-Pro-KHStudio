@@ -19,10 +19,10 @@ import mod.agus.jcoderz.editor.manage.block.palette.PaletteSelector;
 import mod.hey.studios.editor.manage.block.ExtraBlockInfo;
 import mod.hey.studios.util.Helper;
 import mod.jbk.util.LogUtil;
-import pro.khstudio.R;
-import pro.khstudio.SketchApplication;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.SketchApplication;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 /**
  * An optimized Custom Blocks loader.

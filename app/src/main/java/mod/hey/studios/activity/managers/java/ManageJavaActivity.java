@@ -42,15 +42,15 @@ import dev.pranav.filepicker.FilePickerDialogFragment;
 import dev.pranav.filepicker.FilePickerOptions;
 import mod.hey.studios.code.SrcCodeEditor;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.DialogCreateNewFileLayoutBinding;
-import pro.khstudio.databinding.DialogInputLayoutBinding;
-import pro.khstudio.databinding.ManageFileBinding;
-import pro.khstudio.databinding.ManageJavaItemHsBinding;
-import pro.khstudio.utility.FilePathUtil;
-import pro.khstudio.utility.FileResConfig;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.DialogCreateNewFileLayoutBinding;
+import pro.sketchware.databinding.DialogInputLayoutBinding;
+import pro.sketchware.databinding.ManageFileBinding;
+import pro.sketchware.databinding.ManageJavaItemHsBinding;
+import pro.sketchware.utility.FilePathUtil;
+import pro.sketchware.utility.FileResConfig;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class ManageJavaActivity extends BaseAppCompatActivity {
 

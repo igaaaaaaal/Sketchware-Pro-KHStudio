@@ -1,9 +1,9 @@
-package pro.khstudio.activities.resourceseditor.components.adapters;
+package pro.sketchware.activities.resourceseditor.components.adapters;
 
 import static com.besome.sketch.design.DesignActivity.sc_id;
 import static com.besome.sketch.editor.LogicEditorActivity.getAllJavaFileNames;
 import static com.besome.sketch.editor.LogicEditorActivity.getAllXmlFileNames;
-import static pro.khstudio.utility.UI.animateLayoutChanges;
+import static pro.sketchware.utility.UI.animateLayoutChanges;
 
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -27,11 +27,11 @@ import java.util.Objects;
 import a.a.a.eC;
 import a.a.a.jC;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.activities.resourceseditor.ResourcesEditorActivity;
-import pro.khstudio.databinding.PalletCustomviewBinding;
-import pro.khstudio.databinding.ViewStringEditorAddBinding;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.activities.resourceseditor.ResourcesEditorActivity;
+import pro.sketchware.databinding.PalletCustomviewBinding;
+import pro.sketchware.databinding.ViewStringEditorAddBinding;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class StringsAdapter extends RecyclerView.Adapter<StringsAdapter.ViewHolder> {
 

@@ -10,7 +10,7 @@ import androidx.core.view.WindowCompat;
 
 import com.airbnb.lottie.LottieAnimationView;
 
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class LoadingDialog extends Dialog {
 

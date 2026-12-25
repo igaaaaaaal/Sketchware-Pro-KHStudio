@@ -10,7 +10,7 @@ import android.widget.TextView;
 import androidx.annotation.DrawableRes;
 
 import a.a.a.wB;
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class MyProjectButton extends LinearLayout {
     private int id;

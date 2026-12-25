@@ -1,4 +1,4 @@
-package pro.khstudio.activities.main.fragments.projects_store.api;
+package pro.sketchware.activities.main.fragments.projects_store.api;
 
 import android.util.Log;
 
@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
-import pro.khstudio.utility.Network;
+import pro.sketchware.utility.Network;
 
 public class SketchubAPI {
 

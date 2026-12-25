@@ -42,13 +42,13 @@ import mod.alucard.tn.apksigner.ApkSigner;
 import mod.hey.studios.code.SrcCodeEditor;
 import mod.hey.studios.util.Helper;
 import mod.khaled.logcat.LogReaderActivity;
-import pro.khstudio.R;
-import pro.khstudio.activities.editor.component.ManageCustomComponentActivity;
-import pro.khstudio.activities.settings.SettingsActivity;
-import pro.khstudio.databinding.ActivityAppSettingsBinding;
-import pro.khstudio.databinding.DialogSelectApkToSignBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.activities.editor.component.ManageCustomComponentActivity;
+import pro.sketchware.activities.settings.SettingsActivity;
+import pro.sketchware.databinding.ActivityAppSettingsBinding;
+import pro.sketchware.databinding.DialogSelectApkToSignBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class AppSettings extends BaseAppCompatActivity {
     @Override

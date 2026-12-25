@@ -1,4 +1,4 @@
-package pro.khstudio.utility;
+package pro.sketchware.utility;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

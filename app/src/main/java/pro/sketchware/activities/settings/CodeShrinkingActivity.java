@@ -1,4 +1,4 @@
-package pro.khstudio.activities.settings;
+package pro.sketchware.activities.settings;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -36,12 +36,12 @@ import mod.agus.jcoderz.editor.manage.library.locallibrary.ManageLocalLibrary;
 import mod.hey.studios.code.SrcCodeEditor;
 import mod.hey.studios.project.proguard.ProguardHandler;
 import mod.hey.studios.project.stringfog.StringfogHandler;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ActivityCodeShrinkingBinding;
-import pro.khstudio.databinding.DialogFullModeLibrariesBinding;
-import pro.khstudio.databinding.ItemFullModeLibraryBinding;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.utility.ThemeUtils;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ActivityCodeShrinkingBinding;
+import pro.sketchware.databinding.DialogFullModeLibrariesBinding;
+import pro.sketchware.databinding.ItemFullModeLibraryBinding;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.ThemeUtils;
 
 /**
  * Single place for code shrinking (ProGuard/R8), StringFog and build logging settings.

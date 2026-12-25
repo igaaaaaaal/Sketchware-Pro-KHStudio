@@ -18,9 +18,9 @@ import java.util.List;
 
 import mod.hey.studios.util.Helper;
 import mod.jbk.util.OldResourceIdMapper;
-import pro.khstudio.databinding.DialogIconSelectorBinding;
-import pro.khstudio.databinding.ItemIconSelectorBinding;
-import pro.khstudio.R;
+import pro.sketchware.databinding.DialogIconSelectorBinding;
+import pro.sketchware.databinding.ItemIconSelectorBinding;
+import pro.sketchware.R;
 
 public class IconSelectorDialog {
     private final Activity activity;

@@ -1,11 +1,11 @@
-package pro.khstudio.utility;
+package pro.sketchware.utility;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import pro.khstudio.beans.ResourceBean;
+import pro.sketchware.beans.ResourceBean;
 
 public class ResourceUtil {
     private final String sc_id;

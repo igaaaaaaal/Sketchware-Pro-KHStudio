@@ -6,7 +6,7 @@ import com.besome.sketch.beans.ViewBean;
 
 import java.util.ArrayList;
 
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class rq {
 

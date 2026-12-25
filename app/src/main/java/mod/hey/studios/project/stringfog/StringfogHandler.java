@@ -8,7 +8,7 @@ import a.a.a.ProjectBuilder;
 import mod.hey.studios.util.Helper;
 import mod.jbk.build.BuildProgressReceiver;
 import mod.jbk.util.LogUtil;
-import pro.khstudio.utility.FileUtil;
+import pro.sketchware.utility.FileUtil;
 
 public class StringfogHandler {
 

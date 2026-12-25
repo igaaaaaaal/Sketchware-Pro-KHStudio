@@ -53,11 +53,11 @@ import a.a.a.MA;
 import mod.hey.studios.util.Helper;
 import mod.jbk.build.BuiltInLibraries;
 import mod.jbk.util.LogUtil;
-import pro.khstudio.R;
-import pro.khstudio.databinding.DialogSelectLibrariesBinding;
-import pro.khstudio.databinding.ManageLibraryExcludeBuiltinLibrariesBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.DialogSelectLibrariesBinding;
+import pro.sketchware.databinding.ManageLibraryExcludeBuiltinLibrariesBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class ExcludeBuiltInLibrariesActivity extends BaseAppCompatActivity {
     private static final String TAG = "ExcludeBuiltInLibraries";

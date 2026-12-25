@@ -9,7 +9,7 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public abstract class DA extends qA {
 

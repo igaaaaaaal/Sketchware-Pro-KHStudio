@@ -61,17 +61,17 @@ import a.a.a.UiUtils;
 import a.a.a.uq;
 import a.a.a.MapUtils;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.activities.resourceseditor.components.utils.StringsEditorManager;
-import pro.khstudio.databinding.PropertyInputItemBinding;
-import pro.khstudio.databinding.PropertyPopupHybridBinding;
-import pro.khstudio.databinding.PropertyPopupInputTextBinding;
-import pro.khstudio.databinding.PropertyPopupParentAttrBinding;
-import pro.khstudio.databinding.StyleEditorAddAttrBinding;
-import pro.khstudio.lib.base.BaseTextWatcher;
-import pro.khstudio.lib.highlighter.SyntaxScheme;
-import pro.khstudio.lib.validator.PropertyNameValidator;
-import pro.khstudio.utility.FileUtil;
+import pro.sketchware.R;
+import pro.sketchware.activities.resourceseditor.components.utils.StringsEditorManager;
+import pro.sketchware.databinding.PropertyInputItemBinding;
+import pro.sketchware.databinding.PropertyPopupHybridBinding;
+import pro.sketchware.databinding.PropertyPopupInputTextBinding;
+import pro.sketchware.databinding.PropertyPopupParentAttrBinding;
+import pro.sketchware.databinding.StyleEditorAddAttrBinding;
+import pro.sketchware.lib.base.BaseTextWatcher;
+import pro.sketchware.lib.highlighter.SyntaxScheme;
+import pro.sketchware.lib.validator.PropertyNameValidator;
+import pro.sketchware.utility.FileUtil;
 
 @SuppressLint("ViewConstructor")
 public class PropertyInputItem extends RelativeLayout implements View.OnClickListener {

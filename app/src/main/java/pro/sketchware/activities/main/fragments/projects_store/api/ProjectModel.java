@@ -1,4 +1,4 @@
-package pro.khstudio.activities.main.fragments.projects_store.api;
+package pro.sketchware.activities.main.fragments.projects_store.api;
 
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;

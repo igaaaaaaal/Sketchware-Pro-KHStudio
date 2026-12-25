@@ -1,6 +1,6 @@
-package pro.khstudio.activities.editor.component;
+package pro.sketchware.activities.editor.component;
 
-import static pro.khstudio.utility.GsonUtils.getGson;
+import static pro.sketchware.utility.GsonUtils.getGson;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -44,10 +44,10 @@ import dev.pranav.filepicker.FilePickerOptions;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.components.ComponentsHandler;
 import mod.jbk.util.OldResourceIdMapper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ManageCustomComponentBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ManageCustomComponentBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class ManageCustomComponentActivity extends BaseAppCompatActivity {
 

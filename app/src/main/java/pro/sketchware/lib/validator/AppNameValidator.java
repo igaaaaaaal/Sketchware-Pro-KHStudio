@@ -1,4 +1,4 @@
-package pro.khstudio.lib.validator;
+package pro.sketchware.lib.validator;
 
 import android.content.Context;
 
@@ -7,7 +7,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.regex.Pattern;
 
 import a.a.a.MB;
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class AppNameValidator extends MB {
 

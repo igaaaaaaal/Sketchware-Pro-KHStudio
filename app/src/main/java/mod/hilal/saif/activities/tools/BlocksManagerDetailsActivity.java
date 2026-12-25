@@ -1,6 +1,6 @@
 package mod.hilal.saif.activities.tools;
 
-import static pro.khstudio.utility.GsonUtils.getGson;
+import static pro.sketchware.utility.GsonUtils.getGson;
 
 import android.animation.ObjectAnimator;
 import android.content.Intent;
@@ -41,10 +41,10 @@ import dev.pranav.filepicker.FilePickerCallback;
 import dev.pranav.filepicker.FilePickerDialogFragment;
 import dev.pranav.filepicker.FilePickerOptions;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ActivityBlocksManagerDetailsBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ActivityBlocksManagerDetailsBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class BlocksManagerDetailsActivity extends BaseAppCompatActivity {
 

@@ -33,8 +33,8 @@ import a.a.a.DeviceUtils;
 import a.a.a.bB;
 import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ManageLibraryManageAdmobBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ManageLibraryManageAdmobBinding;
 
 public class ManageAdmobActivity extends BaseAppCompatActivity implements View.OnClickListener {
 

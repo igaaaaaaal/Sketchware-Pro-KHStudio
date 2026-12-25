@@ -31,9 +31,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.widgets.WidgetsCreatorManager;
+import pro.sketchware.R;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.widgets.WidgetsCreatorManager;
 
 public class ViewEditorFragment extends qA {
 

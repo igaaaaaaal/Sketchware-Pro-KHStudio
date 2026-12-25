@@ -1,8 +1,8 @@
 package mod.hilal.saif.asd;
 
-import pro.khstudio.khstudio.ide.KhStudioSnippetDialog;
+import pro.sketchware.khstudio.ide.KhStudioSnippetDialog;
 
-import pro.khstudio.khstudio.ai.AiQuickAssistDialog;
+import pro.sketchware.khstudio.ai.AiQuickAssistDialog;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -21,10 +21,10 @@ import a.a.a.Ss;
 import io.github.rosemoe.sora.widget.component.EditorAutoCompletion;
 import mod.hey.studios.code.SrcCodeEditor;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.CodeEditorHsAsdBinding;
-import pro.khstudio.utility.EditorUtils;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.CodeEditorHsAsdBinding;
+import pro.sketchware.utility.EditorUtils;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class AsdDialog extends Dialog implements DialogInterface.OnDismissListener {
     private SharedPreferences pref;

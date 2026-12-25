@@ -1,4 +1,4 @@
-package pro.khstudio.utility;
+package pro.sketchware.utility;
 
 import com.google.gson.Gson;
 

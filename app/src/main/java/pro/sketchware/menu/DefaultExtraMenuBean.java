@@ -1,4 +1,4 @@
-package pro.khstudio.menu;
+package pro.sketchware.menu;
 
 import android.net.Uri;
 import android.util.Pair;
@@ -18,8 +18,8 @@ import a.a.a.uq;
 import a.a.a.wq;
 import mod.agus.jcoderz.editor.manage.block.makeblock.BlockMenu;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.utility.CustomVariableUtil;
-import pro.khstudio.utility.FileUtil;
+import pro.sketchware.utility.CustomVariableUtil;
+import pro.sketchware.utility.FileUtil;
 
 public class DefaultExtraMenuBean {
 

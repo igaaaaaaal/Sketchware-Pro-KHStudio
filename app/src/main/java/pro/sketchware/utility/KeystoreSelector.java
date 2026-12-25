@@ -1,4 +1,4 @@
-package pro.khstudio.utility;
+package pro.sketchware.utility;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;

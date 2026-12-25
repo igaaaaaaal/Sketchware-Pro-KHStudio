@@ -1,4 +1,4 @@
-package pro.khstudio.activities.about.fragments;
+package pro.sketchware.activities.about.fragments;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -9,9 +9,9 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import pro.khstudio.activities.about.adapters.ChangeLogAdapter;
-import pro.khstudio.activities.about.models.AboutAppViewModel;
-import pro.khstudio.databinding.FragmentAboutAppBinding;
+import pro.sketchware.activities.about.adapters.ChangeLogAdapter;
+import pro.sketchware.activities.about.models.AboutAppViewModel;
+import pro.sketchware.databinding.FragmentAboutAppBinding;
 
 public class ChangeLogFragment extends Fragment {
     private FragmentAboutAppBinding binding;

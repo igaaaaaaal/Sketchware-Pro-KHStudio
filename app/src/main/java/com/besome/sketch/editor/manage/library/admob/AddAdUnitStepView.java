@@ -27,10 +27,10 @@ import a.a.a.Uu;
 import a.a.a.bB;
 import a.a.a.gB;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ManageLibraryAdmobListingBinding;
-import pro.khstudio.databinding.ManageLibrarySettingAdmobAdunitAddBinding;
-import pro.khstudio.databinding.ManageLibrarySettingAdmobAdunitItemBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ManageLibraryAdmobListingBinding;
+import pro.sketchware.databinding.ManageLibrarySettingAdmobAdunitAddBinding;
+import pro.sketchware.databinding.ManageLibrarySettingAdmobAdunitItemBinding;
 
 public class AddAdUnitStepView extends LinearLayout implements Uu, OnClickListener {
     public ManageLibraryAdmobListingBinding binding;

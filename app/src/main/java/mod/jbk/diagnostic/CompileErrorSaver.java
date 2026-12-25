@@ -5,8 +5,8 @@ import android.content.Intent;
 
 import com.besome.sketch.tools.CompileLogActivity;
 
-import pro.khstudio.utility.FilePathUtil;
-import pro.khstudio.utility.FileUtil;
+import pro.sketchware.utility.FilePathUtil;
+import pro.sketchware.utility.FileUtil;
 
 public class CompileErrorSaver {
 

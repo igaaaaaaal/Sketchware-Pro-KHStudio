@@ -1,6 +1,6 @@
-package pro.khstudio.activities.resourceseditor.components.fragments;
+package pro.sketchware.activities.resourceseditor.components.fragments;
 
-import static pro.khstudio.utility.UI.animateLayoutChanges;
+import static pro.sketchware.utility.UI.animateLayoutChanges;
 
 import android.os.Bundle;
 import android.text.Editable;
@@ -21,15 +21,15 @@ import java.util.HashSet;
 import java.util.Objects;
 
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.activities.resourceseditor.ResourcesEditorActivity;
-import pro.khstudio.activities.resourceseditor.components.adapters.StringsAdapter;
-import pro.khstudio.activities.resourceseditor.components.utils.StringsEditorManager;
-import pro.khstudio.databinding.ResourcesEditorFragmentBinding;
-import pro.khstudio.databinding.ViewStringEditorAddBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.utility.XmlUtil;
+import pro.sketchware.R;
+import pro.sketchware.activities.resourceseditor.ResourcesEditorActivity;
+import pro.sketchware.activities.resourceseditor.components.adapters.StringsAdapter;
+import pro.sketchware.activities.resourceseditor.components.utils.StringsEditorManager;
+import pro.sketchware.databinding.ResourcesEditorFragmentBinding;
+import pro.sketchware.databinding.ViewStringEditorAddBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.XmlUtil;
 
 public class StringsEditor extends Fragment {
     private ResourcesEditorFragmentBinding binding;

@@ -23,8 +23,8 @@ import a.a.a.kC;
 import a.a.a.UiUtils;
 import a.a.a.wq;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ManageCollectionShowWidgetBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ManageCollectionShowWidgetBinding;
 
 public class ShowWidgetCollectionActivity extends BaseAppCompatActivity implements View.OnClickListener {
     private String widgetName;

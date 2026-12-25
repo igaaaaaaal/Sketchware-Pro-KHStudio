@@ -1,6 +1,6 @@
-package pro.khstudio.activities.resourceseditor.components.fragments;
+package pro.sketchware.activities.resourceseditor.components.fragments;
 
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 import android.os.Bundle;
 import android.text.InputType;
@@ -27,16 +27,16 @@ import java.util.Locale;
 import java.util.Objects;
 
 import mod.hey.studios.util.Helper;
-import pro.khstudio.activities.resourceseditor.ResourcesEditorActivity;
-import pro.khstudio.activities.resourceseditor.components.adapters.ArraysAdapter;
-import pro.khstudio.activities.resourceseditor.components.models.ArrayModel;
-import pro.khstudio.activities.resourceseditor.components.utils.ArraysEditorManager;
-import pro.khstudio.databinding.ArraysEditorAddAttrBinding;
-import pro.khstudio.databinding.ArraysEditorAddBinding;
-import pro.khstudio.databinding.PropertyPopupParentAttrBinding;
-import pro.khstudio.databinding.ResourcesEditorFragmentBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.activities.resourceseditor.ResourcesEditorActivity;
+import pro.sketchware.activities.resourceseditor.components.adapters.ArraysAdapter;
+import pro.sketchware.activities.resourceseditor.components.models.ArrayModel;
+import pro.sketchware.activities.resourceseditor.components.utils.ArraysEditorManager;
+import pro.sketchware.databinding.ArraysEditorAddAttrBinding;
+import pro.sketchware.databinding.ArraysEditorAddBinding;
+import pro.sketchware.databinding.PropertyPopupParentAttrBinding;
+import pro.sketchware.databinding.ResourcesEditorFragmentBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class ArraysEditor extends Fragment {
 

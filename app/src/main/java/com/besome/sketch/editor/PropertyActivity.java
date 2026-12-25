@@ -44,9 +44,9 @@ import a.a.a.jC;
 import a.a.a.UiUtils;
 import a.a.a.ro;
 import mod.hey.studios.project.ProjectSettings;
-import pro.khstudio.R;
-import pro.khstudio.databinding.CommonCategoryTriangleItemBinding;
-import pro.khstudio.databinding.PropertyBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.CommonCategoryTriangleItemBinding;
+import pro.sketchware.databinding.PropertyBinding;
 
 public class PropertyActivity extends BaseAppCompatActivity implements Kw {
 

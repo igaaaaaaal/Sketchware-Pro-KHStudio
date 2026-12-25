@@ -1,8 +1,8 @@
-package pro.khstudio.activities.about.adapters;
+package pro.sketchware.activities.about.adapters;
 
-import static pro.khstudio.utility.UI.advancedCorners;
-import static pro.khstudio.utility.UI.loadImageFromUrl;
-import static pro.khstudio.utility.UI.rippleRound;
+import static pro.sketchware.utility.UI.advancedCorners;
+import static pro.sketchware.utility.UI.loadImageFromUrl;
+import static pro.sketchware.utility.UI.rippleRound;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,12 +17,12 @@ import com.google.android.material.color.MaterialColors;
 import java.util.ArrayList;
 
 import io.noties.markwon.Markwon;
-import pro.khstudio.BuildConfig;
-import pro.khstudio.R;
-import pro.khstudio.activities.about.models.AboutAppViewModel;
-import pro.khstudio.activities.about.models.AboutResponseModel;
-import pro.khstudio.databinding.AboutBetaChangesBinding;
-import pro.khstudio.databinding.AboutCommitAdapterItemProgressBinding;
+import pro.sketchware.BuildConfig;
+import pro.sketchware.R;
+import pro.sketchware.activities.about.models.AboutAppViewModel;
+import pro.sketchware.activities.about.models.AboutResponseModel;
+import pro.sketchware.databinding.AboutBetaChangesBinding;
+import pro.sketchware.databinding.AboutCommitAdapterItemProgressBinding;
 
 public class CommitAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private static final int TYPE_ITEM = 0;

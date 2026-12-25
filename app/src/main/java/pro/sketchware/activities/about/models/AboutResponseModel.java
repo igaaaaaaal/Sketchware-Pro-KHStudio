@@ -1,4 +1,4 @@
-package pro.khstudio.activities.about.models;
+package pro.sketchware.activities.about.models;
 
 import com.google.gson.internal.LinkedTreeMap;
 
@@ -10,7 +10,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class AboutResponseModel {
     private String discordInviteLink;

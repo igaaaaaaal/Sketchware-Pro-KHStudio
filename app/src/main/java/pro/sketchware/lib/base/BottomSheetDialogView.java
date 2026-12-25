@@ -1,4 +1,4 @@
-package pro.khstudio.lib.base;
+package pro.sketchware.lib.base;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -8,8 +8,8 @@ import android.widget.Button;
 import com.bumptech.glide.Glide;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
-import pro.khstudio.R;
-import pro.khstudio.databinding.ViewBottomSheetDialogBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ViewBottomSheetDialogBinding;
 
 public class BottomSheetDialogView extends BottomSheetDialog {
     private final ViewBottomSheetDialogBinding binding;

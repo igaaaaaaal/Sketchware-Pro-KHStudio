@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import a.a.a.MA;
 import a.a.a.lC;
 import dev.chrisbanes.insetter.Insetter;
-import pro.khstudio.dialogs.ProgressDialog;
+import pro.sketchware.dialogs.ProgressDialog;
 
 public abstract class BaseAppCompatActivity extends AppCompatActivity {
 

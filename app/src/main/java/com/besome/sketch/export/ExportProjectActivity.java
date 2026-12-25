@@ -52,12 +52,12 @@ import mod.jbk.build.BuiltInLibraries;
 import mod.jbk.build.compiler.bundle.AppBundleCompiler;
 import mod.jbk.export.GetKeyStoreCredentialsDialog;
 import mod.jbk.util.TestkeySignBridge;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ExportProjectBinding;
-import pro.khstudio.utility.AnalyticsHelper;
-import pro.khstudio.utility.FilePathUtil;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ExportProjectBinding;
+import pro.sketchware.utility.AnalyticsHelper;
+import pro.sketchware.utility.FilePathUtil;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -425,7 +425,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                     task.setSignWithTestkey(true);
                 } else {
                     task.configureResultJarSigning(
-                            pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath(),
+                            pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath(),
                             credentials.getKeyStorePassword().toCharArray(),
                             credentials.getKeyAlias(),
                             credentials.getKeyPassword().toCharArray(),
@@ -503,7 +503,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                     task.setSignWithTestkey(true);
                 } else {
                     task.configureResultJarSigning(
-                            pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath(),
+                            pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath(),
                             credentials.getKeyStorePassword().toCharArray(),
                             credentials.getKeyAlias(),
                             credentials.getKeyPassword().toCharArray(),
@@ -800,7 +800,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                         Security.addProvider(new BouncyCastleProvider());
                         CustomKeySigner.signZip(
                                 new ZipSigner(),
-                                pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath(),
+                                pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath(),
                                 signingKeystorePassword,
                                 signingAliasName,
                                 signingAliasPassword,

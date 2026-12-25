@@ -1,4 +1,4 @@
-package pro.khstudio.utility.apk;
+package pro.sketchware.utility.apk;
 
 import android.content.Context;
 import android.content.pm.PackageInfo;

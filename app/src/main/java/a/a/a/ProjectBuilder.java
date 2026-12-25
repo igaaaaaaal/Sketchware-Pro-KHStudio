@@ -85,17 +85,17 @@ import java.security.Security;
 import mod.pranav.build.JarBuilder;
 import mod.pranav.build.R8Compiler;
 import mod.pranav.viewbinding.ViewBindingBuilder;
-import pro.khstudio.SketchApplication;
-import pro.khstudio.util.library.BuiltInLibraryManager;
-import pro.khstudio.utility.FilePathUtil;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.utility.StringFogRuntime;
+import pro.sketchware.SketchApplication;
+import pro.sketchware.util.library.BuiltInLibraryManager;
+import pro.sketchware.utility.FilePathUtil;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.StringFogRuntime;
 import proguard.Configuration;
 import proguard.ConfigurationParser;
 import proguard.ParseException;
 import proguard.ProGuard;
-import pro.khstudio.R;
+import pro.sketchware.R;
 import mod.hey.studios.util.Helper;
 
 public class ProjectBuilder {
@@ -812,7 +812,7 @@ public class ProjectBuilder {
 
     public void signReleaseApk(String keystorePassword, String aliasName, String aliasPassword, String signatureAlgorithm)
             throws Exception {
-        String keyPath = pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath();
+        String keyPath = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
         File keyFile = new File(keyPath);
         if (!keyFile.exists() || keyFile.length() == 0) {
             File p12File = new File(keyFile.getParentFile(), "release_key.p12");

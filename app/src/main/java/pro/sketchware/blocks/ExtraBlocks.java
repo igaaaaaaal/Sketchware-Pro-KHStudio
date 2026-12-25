@@ -1,4 +1,4 @@
-package pro.khstudio.blocks;
+package pro.sketchware.blocks;
 
 import android.util.Pair;
 

@@ -1,4 +1,4 @@
-package pro.khstudio.blocks.generator.components.analyzers;
+package pro.sketchware.blocks.generator.components.analyzers;
 
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.stmt.*;

@@ -3,8 +3,8 @@ package com.besome.sketch.tools;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import pro.khstudio.khstudio.ai.AiLogHelper;
-import pro.khstudio.khstudio.ide.KhStudioProblemsDialog;
+import pro.sketchware.khstudio.ai.AiLogHelper;
+import pro.sketchware.khstudio.ide.KhStudioProblemsDialog;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -28,9 +28,9 @@ import mod.hey.studios.util.CompileLogHelper;
 import mod.hey.studios.util.Helper;
 import mod.jbk.diagnostic.CompileErrorSaver;
 import mod.jbk.util.AddMarginOnApplyWindowInsetsListener;
-import pro.khstudio.databinding.CompileLogBinding;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.R;
+import pro.sketchware.databinding.CompileLogBinding;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.R;
 
 public class CompileLogActivity extends BaseAppCompatActivity {
 

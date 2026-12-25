@@ -1,6 +1,6 @@
-package pro.khstudio.utility;
+package pro.sketchware.utility;
 
-import static pro.khstudio.SketchApplication.getContext;
+import static pro.sketchware.SketchApplication.getContext;
 
 import android.app.Activity;
 import android.content.Context;
@@ -33,7 +33,7 @@ import java.util.function.Consumer;
 import a.a.a.bB;
 import mod.hey.studios.util.Helper;
 import mod.jbk.util.LogUtil;
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class SketchwareUtil {
 

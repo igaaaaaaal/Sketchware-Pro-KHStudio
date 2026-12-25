@@ -104,17 +104,17 @@ import mod.agus.jcoderz.editor.view.item.ItemTimePicker;
 import mod.agus.jcoderz.editor.view.item.ItemVideoView;
 import mod.bobur.VectorDrawableLoader;
 import mod.hey.studios.util.ProjectFile;
-import pro.khstudio.R;
-import pro.khstudio.activities.resourceseditor.components.utils.ColorsEditorManager;
-import pro.khstudio.activities.resourceseditor.components.utils.StringsEditorManager;
-import pro.khstudio.managers.inject.InjectRootLayoutManager;
-import pro.khstudio.utility.FilePathUtil;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.InjectAttributeHandler;
-import pro.khstudio.utility.PropertiesUtil;
-import pro.khstudio.utility.ResourceUtil;
-import pro.khstudio.utility.SvgUtils;
-import pro.khstudio.utility.ThemeUtils;
+import pro.sketchware.R;
+import pro.sketchware.activities.resourceseditor.components.utils.ColorsEditorManager;
+import pro.sketchware.activities.resourceseditor.components.utils.StringsEditorManager;
+import pro.sketchware.managers.inject.InjectRootLayoutManager;
+import pro.sketchware.utility.FilePathUtil;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.InjectAttributeHandler;
+import pro.sketchware.utility.PropertiesUtil;
+import pro.sketchware.utility.ResourceUtil;
+import pro.sketchware.utility.SvgUtils;
+import pro.sketchware.utility.ThemeUtils;
 
 public class ViewPane extends RelativeLayout {
     private final String stringsStart = "@string/";

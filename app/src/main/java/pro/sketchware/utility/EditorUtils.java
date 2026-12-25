@@ -1,6 +1,6 @@
-package pro.khstudio.utility;
+package pro.sketchware.utility;
 
-import static pro.khstudio.utility.ThemeUtils.isDarkThemeEnabled;
+import static pro.sketchware.utility.ThemeUtils.isDarkThemeEnabled;
 
 import android.content.Context;
 import android.graphics.Typeface;
@@ -17,7 +17,7 @@ import io.github.rosemoe.sora.widget.schemes.EditorColorScheme;
 import io.github.rosemoe.sora.widget.schemes.SchemeDarcula;
 import mod.jbk.code.CodeEditorColorSchemes;
 import mod.jbk.code.CodeEditorLanguages;
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class EditorUtils {
     EditorUtils() {

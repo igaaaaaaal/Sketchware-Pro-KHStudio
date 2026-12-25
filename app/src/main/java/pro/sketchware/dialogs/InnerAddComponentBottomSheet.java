@@ -1,4 +1,4 @@
-package pro.khstudio.dialogs;
+package pro.sketchware.dialogs;
 
 import android.content.Intent;
 import android.hardware.Sensor;
@@ -30,9 +30,9 @@ import a.a.a.UiUtils;
 import a.a.a.uq;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.components.ComponentsHandler;
-import pro.khstudio.R;
-import pro.khstudio.databinding.LogicAddComponentDialogBinding;
-import pro.khstudio.lib.DebouncedClickListener;
+import pro.sketchware.R;
+import pro.sketchware.databinding.LogicAddComponentDialogBinding;
+import pro.sketchware.lib.DebouncedClickListener;
 
 public class InnerAddComponentBottomSheet extends BottomSheetDialogFragment {
     private final AtomicInteger selectedMime = new AtomicInteger(0);

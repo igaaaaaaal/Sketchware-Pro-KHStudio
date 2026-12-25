@@ -30,8 +30,8 @@ import a.a.a.UiUtils;
 import a.a.a.mv;
 import a.a.a.nv;
 import mod.jbk.editor.manage.library.LibrarySettingsImporter;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ManageLibraryFirebaseBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ManageLibraryFirebaseBinding;
 
 public class FirebaseActivity extends BaseAppCompatActivity implements View.OnClickListener {
     public ManageLibraryFirebaseBinding binding;

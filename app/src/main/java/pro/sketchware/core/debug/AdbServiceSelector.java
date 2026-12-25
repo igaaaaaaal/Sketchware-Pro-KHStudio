@@ -1,4 +1,4 @@
-package pro.khstudio.core.debug;
+package pro.sketchware.core.debug;
 
 import java.util.List;
 

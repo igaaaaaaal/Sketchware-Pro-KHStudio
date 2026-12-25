@@ -16,8 +16,8 @@ import java.util.Objects;
 
 import a.a.a.jq;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.xml.XmlBuilder;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.xml.XmlBuilder;
 
 public class AppCompatInjection {
 

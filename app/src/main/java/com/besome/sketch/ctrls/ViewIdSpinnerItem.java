@@ -6,8 +6,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 
-import pro.khstudio.R;
-import pro.khstudio.databinding.VarIdSpinnerItemBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.VarIdSpinnerItemBinding;
 
 public class ViewIdSpinnerItem extends LinearLayout {
 

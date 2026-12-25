@@ -1,4 +1,4 @@
-package pro.khstudio.lib.base;
+package pro.sketchware.lib.base;
 
 import android.view.LayoutInflater;
 import android.view.ViewGroup;

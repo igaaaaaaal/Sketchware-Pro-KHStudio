@@ -1,7 +1,7 @@
-package pro.khstudio.menu;
+package pro.sketchware.menu;
 
 import static android.text.TextUtils.isEmpty;
-import static pro.khstudio.utility.SketchwareUtil.getDip;
+import static pro.sketchware.utility.SketchwareUtil.getDip;
 
 import android.annotation.SuppressLint;
 import android.text.Editable;
@@ -43,14 +43,14 @@ import dev.pranav.filepicker.SelectionMode;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.activities.tools.ConfigActivity;
 import mod.hilal.saif.asd.AsdDialog;
-import pro.khstudio.R;
-import pro.khstudio.activities.resourceseditor.components.utils.StringsEditorManager;
-import pro.khstudio.lib.base.BaseTextWatcher;
-import pro.khstudio.lib.highlighter.SimpleHighlighter;
-import pro.khstudio.utility.CustomVariableUtil;
-import pro.khstudio.utility.FilePathUtil;
-import pro.khstudio.utility.FileResConfig;
-import pro.khstudio.utility.FileUtil;
+import pro.sketchware.R;
+import pro.sketchware.activities.resourceseditor.components.utils.StringsEditorManager;
+import pro.sketchware.lib.base.BaseTextWatcher;
+import pro.sketchware.lib.highlighter.SimpleHighlighter;
+import pro.sketchware.utility.CustomVariableUtil;
+import pro.sketchware.utility.FilePathUtil;
+import pro.sketchware.utility.FileResConfig;
+import pro.sketchware.utility.FileUtil;
 
 public class ExtraMenuBean {
 

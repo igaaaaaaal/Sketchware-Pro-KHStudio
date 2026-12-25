@@ -1,7 +1,7 @@
 package mod.hilal.saif.activities.android_manifest;
 
-import static pro.khstudio.utility.GsonUtils.getGson;
-import static pro.khstudio.utility.SketchwareUtil.getDip;
+import static pro.sketchware.utility.GsonUtils.getGson;
+import static pro.sketchware.utility.SketchwareUtil.getDip;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -22,12 +22,12 @@ import java.util.HashMap;
 import mod.hey.studios.code.SrcCodeEditor;
 import mod.hey.studios.util.Helper;
 import mod.remaker.view.CustomAttributeView;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ActivityManageCustomAttributeBinding;
-import pro.khstudio.databinding.CustomDialogAttributeBinding;
-import pro.khstudio.databinding.DialogCreateNewFileLayoutBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.ThemeUtils;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ActivityManageCustomAttributeBinding;
+import pro.sketchware.databinding.CustomDialogAttributeBinding;
+import pro.sketchware.databinding.DialogCreateNewFileLayoutBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.ThemeUtils;
 
 public class AndroidManifestInjectionDetails extends BaseAppCompatActivity {
 

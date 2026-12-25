@@ -44,11 +44,11 @@ import a.a.a.UiUtils;
 import a.a.a.wB;
 import mod.hey.studios.project.ProjectSettings;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.PropertyGridItemBinding;
-import pro.khstudio.databinding.PropertyGroupItemBinding;
-import pro.khstudio.databinding.PropertyPopupSaveToFavoriteBinding;
-import pro.khstudio.databinding.ViewPropertyBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.PropertyGridItemBinding;
+import pro.sketchware.databinding.PropertyGroupItemBinding;
+import pro.sketchware.databinding.PropertyPopupSaveToFavoriteBinding;
+import pro.sketchware.databinding.ViewPropertyBinding;
 
 public class ViewProperty extends LinearLayout implements Kw {
 

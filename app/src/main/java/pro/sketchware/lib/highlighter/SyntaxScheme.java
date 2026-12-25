@@ -1,4 +1,4 @@
-package pro.khstudio.lib.highlighter;
+package pro.sketchware.lib.highlighter;
 
 import android.content.Context;
 import android.graphics.Color;
@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import pro.khstudio.R;
-import pro.khstudio.SketchApplication;
-import pro.khstudio.utility.ThemeUtils;
+import pro.sketchware.R;
+import pro.sketchware.SketchApplication;
+import pro.sketchware.utility.ThemeUtils;
 
 public class SyntaxScheme {
 

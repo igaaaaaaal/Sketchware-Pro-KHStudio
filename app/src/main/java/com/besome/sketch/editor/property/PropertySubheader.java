@@ -7,7 +7,7 @@ import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
-import pro.khstudio.databinding.PropertySubheaderBinding;
+import pro.sketchware.databinding.PropertySubheaderBinding;
 
 public class PropertySubheader extends RelativeLayout {
 

@@ -52,13 +52,13 @@ import a.a.a.wq;
 import a.a.a.yy;
 import mod.hey.studios.util.Helper;
 import mod.jbk.util.LogUtil;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ManageResourceAddBinding;
-import pro.khstudio.lib.validator.FontNameValidator;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.FilePathUtil;
-import pro.khstudio.utility.FontUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ManageResourceAddBinding;
+import pro.sketchware.lib.validator.FontNameValidator;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.FilePathUtil;
+import pro.sketchware.utility.FontUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 /**
  * Unified dialog activity for adding or editing a project resource (Image, Sound, or Font).

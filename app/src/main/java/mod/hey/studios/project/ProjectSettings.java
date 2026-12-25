@@ -17,7 +17,7 @@ import java.util.HashMap;
 
 import mod.hey.studios.util.Helper;
 import mod.jbk.util.LogUtil;
-import pro.khstudio.utility.FileUtil;
+import pro.sketchware.utility.FileUtil;
 
 public class ProjectSettings {
 

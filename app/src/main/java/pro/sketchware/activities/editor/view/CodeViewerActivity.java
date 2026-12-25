@@ -1,4 +1,4 @@
-package pro.khstudio.activities.editor.view;
+package pro.sketchware.activities.editor.view;
 
 import android.os.Bundle;
 
@@ -8,9 +8,9 @@ import com.besome.sketch.lib.base.BaseAppCompatActivity;
 
 import a.a.a.Lx;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.databinding.ActivityCodeViewerBinding;
-import pro.khstudio.utility.EditorUtils;
-import pro.khstudio.utility.UI;
+import pro.sketchware.databinding.ActivityCodeViewerBinding;
+import pro.sketchware.utility.EditorUtils;
+import pro.sketchware.utility.UI;
 
 public class CodeViewerActivity extends BaseAppCompatActivity {
 

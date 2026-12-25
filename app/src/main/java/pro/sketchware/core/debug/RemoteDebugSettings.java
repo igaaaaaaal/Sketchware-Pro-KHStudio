@@ -1,4 +1,4 @@
-package pro.khstudio.core.debug;
+package pro.sketchware.core.debug;
 
 import android.content.Context;
 import android.content.SharedPreferences;

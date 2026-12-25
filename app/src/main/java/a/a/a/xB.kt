@@ -6,7 +6,7 @@ import android.content.res.Resources
 import java.util.ArrayList
 import java.util.HashMap
 import mod.agus.jcoderz.editor.event.ManageEvent
-import pro.khstudio.R
+import pro.sketchware.R
 
 object xB {
 

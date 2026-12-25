@@ -36,10 +36,10 @@ import a.a.a.qA;
 import a.a.a.Qp;
 import a.a.a.wq;
 
-import pro.khstudio.R;
-import pro.khstudio.databinding.FrManageSoundListBinding;
-import pro.khstudio.databinding.ManageSoundBinding;
-import pro.khstudio.databinding.ManageSoundListItemBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.FrManageSoundListBinding;
+import pro.sketchware.databinding.ManageSoundBinding;
+import pro.sketchware.databinding.ManageSoundListItemBinding;
 
 public class CollectionSoundsFragment extends qA {
     private String sc_id;

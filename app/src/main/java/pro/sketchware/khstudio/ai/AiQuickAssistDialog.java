@@ -1,4 +1,4 @@
-package pro.khstudio.khstudio.ai;
+package pro.sketchware.khstudio.ai;
 
 import android.app.AlertDialog;
 import android.content.ClipData;

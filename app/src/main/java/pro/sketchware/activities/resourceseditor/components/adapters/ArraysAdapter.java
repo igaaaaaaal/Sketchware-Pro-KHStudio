@@ -1,4 +1,4 @@
-package pro.khstudio.activities.resourceseditor.components.adapters;
+package pro.sketchware.activities.resourceseditor.components.adapters;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import pro.khstudio.activities.resourceseditor.components.fragments.ArraysEditor;
-import pro.khstudio.activities.resourceseditor.components.models.ArrayModel;
-import pro.khstudio.databinding.PalletCustomviewBinding;
+import pro.sketchware.activities.resourceseditor.components.fragments.ArraysEditor;
+import pro.sketchware.activities.resourceseditor.components.models.ArrayModel;
+import pro.sketchware.databinding.PalletCustomviewBinding;
 
 public class ArraysAdapter extends RecyclerView.Adapter<ArraysAdapter.ArrayViewHolder> {
 

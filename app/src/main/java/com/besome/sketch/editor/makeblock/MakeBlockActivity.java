@@ -18,8 +18,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import a.a.a.jC;
 import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.MakeBlockBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.MakeBlockBinding;
 
 public class MakeBlockActivity extends BaseAppCompatActivity {
 

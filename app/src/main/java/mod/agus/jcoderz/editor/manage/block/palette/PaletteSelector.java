@@ -10,8 +10,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import dev.aldi.sayuti.block.ExtraBlockFile;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.R;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.R;
 import mod.hey.studios.util.Helper;
 
 public class PaletteSelector {

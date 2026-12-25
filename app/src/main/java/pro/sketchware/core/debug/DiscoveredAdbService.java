@@ -1,4 +1,4 @@
-package pro.khstudio.core.debug;
+package pro.sketchware.core.debug;
 
 public final class DiscoveredAdbService {
     public static final String PAIRING = "_adb-tls-pairing._tcp.";

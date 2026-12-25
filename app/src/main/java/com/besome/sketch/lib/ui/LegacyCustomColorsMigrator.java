@@ -11,8 +11,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import a.a.a.DB;
 import a.a.a.wq;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.GsonUtils;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.GsonUtils;
 
 /**
  * TEMPORARY MIGRATION UTILITY

@@ -5,7 +5,7 @@ import android.content.Context;
 import com.besome.sketch.beans.LayoutBean;
 import com.besome.sketch.beans.ViewBean;
 
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class IconSpinner extends IconBase {
     public IconSpinner(Context context) {

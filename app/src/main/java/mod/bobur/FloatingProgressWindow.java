@@ -15,8 +15,8 @@ import android.view.WindowManager;
 
 import com.google.android.material.progressindicator.CircularProgressIndicator;
 
-import pro.khstudio.R;
-import pro.khstudio.databinding.WindowProgressBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.WindowProgressBinding;
 
 public class FloatingProgressWindow {
 

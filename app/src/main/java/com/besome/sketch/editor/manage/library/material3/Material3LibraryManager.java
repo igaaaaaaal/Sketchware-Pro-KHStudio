@@ -1,6 +1,6 @@
 package com.besome.sketch.editor.manage.library.material3;
 
-import static pro.khstudio.SketchApplication.getContext;
+import static pro.sketchware.SketchApplication.getContext;
 
 import android.content.Context;
 
@@ -9,8 +9,8 @@ import androidx.annotation.StyleRes;
 import com.besome.sketch.beans.ProjectLibraryBean;
 
 import a.a.a.jC;
-import pro.khstudio.R;
-import pro.khstudio.utility.ThemeUtils;
+import pro.sketchware.R;
+import pro.sketchware.utility.ThemeUtils;
 
 public class Material3LibraryManager {
 

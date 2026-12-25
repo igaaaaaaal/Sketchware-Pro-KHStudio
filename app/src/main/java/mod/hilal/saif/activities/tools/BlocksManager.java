@@ -1,6 +1,6 @@
 package mod.hilal.saif.activities.tools;
 
-import static pro.khstudio.utility.GsonUtils.getGson;
+import static pro.sketchware.utility.GsonUtils.getGson;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -48,14 +48,14 @@ import java.util.Objects;
 
 import mod.hey.studios.editor.manage.block.v2.BlockLoader;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ActivityBlocksManagerBinding;
-import pro.khstudio.databinding.DialogBlockConfigurationBinding;
-import pro.khstudio.databinding.DialogPaletteBinding;
-import pro.khstudio.databinding.PalletCustomviewBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.PropertiesUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ActivityBlocksManagerBinding;
+import pro.sketchware.databinding.DialogBlockConfigurationBinding;
+import pro.sketchware.databinding.DialogPaletteBinding;
+import pro.sketchware.databinding.PalletCustomviewBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.PropertiesUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class BlocksManager extends BaseAppCompatActivity {
 

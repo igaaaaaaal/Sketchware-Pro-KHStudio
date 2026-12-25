@@ -1,11 +1,11 @@
 package com.besome.sketch.design;
 
-import pro.khstudio.khstudio.ide.KhStudioManifestEditorDialog;
-import pro.khstudio.khstudio.ide.KhStudioGradleEditorDialog;
-import pro.khstudio.khstudio.ide.KhStudioTerminalDialog;
-import pro.khstudio.khstudio.ide.KhStudioProjectToolsDialog;
-import pro.khstudio.khstudio.ide.KhStudioApkAnalyzerDialog;
-import pro.khstudio.khstudio.ide.KhStudioFileExplorerDialog;
+import pro.sketchware.khstudio.ide.KhStudioManifestEditorDialog;
+import pro.sketchware.khstudio.ide.KhStudioGradleEditorDialog;
+import pro.sketchware.khstudio.ide.KhStudioTerminalDialog;
+import pro.sketchware.khstudio.ide.KhStudioProjectToolsDialog;
+import pro.sketchware.khstudio.ide.KhStudioApkAnalyzerDialog;
+import pro.sketchware.khstudio.ide.KhStudioFileExplorerDialog;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -32,11 +32,11 @@ import com.google.android.material.shape.MaterialShapeUtils;
 import com.google.android.material.shape.ShapeAppearanceModel;
 
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.DesignDrawerItemBinding;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.utility.ThemeUtils;
-import pro.khstudio.utility.UI;
+import pro.sketchware.R;
+import pro.sketchware.databinding.DesignDrawerItemBinding;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.ThemeUtils;
+import pro.sketchware.utility.UI;
 
 public class DesignDrawer extends LinearLayout {
     @SuppressLint("NonConstantResourceId")

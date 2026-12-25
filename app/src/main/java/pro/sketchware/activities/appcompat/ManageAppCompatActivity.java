@@ -1,4 +1,4 @@
-package pro.khstudio.activities.appcompat;
+package pro.sketchware.activities.appcompat;
 
 import android.os.Bundle;
 import android.view.Menu;
@@ -27,13 +27,13 @@ import a.a.a.jC;
 import a.a.a.UiUtils;
 import dev.aldi.sayuti.editor.injection.AppCompatInjection;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.activities.appcompat.adapters.AppCompatAdapter;
-import pro.khstudio.databinding.CustomDialogAttributeBinding;
-import pro.khstudio.databinding.ManageAppCompatBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.utility.UI;
+import pro.sketchware.R;
+import pro.sketchware.activities.appcompat.adapters.AppCompatAdapter;
+import pro.sketchware.databinding.CustomDialogAttributeBinding;
+import pro.sketchware.databinding.ManageAppCompatBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.UI;
 
 public class ManageAppCompatActivity extends BaseAppCompatActivity {
 

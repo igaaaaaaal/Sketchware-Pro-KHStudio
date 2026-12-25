@@ -1,4 +1,4 @@
-package pro.khstudio.activities.resourceseditor.components.utils;
+package pro.sketchware.activities.resourceseditor.components.utils;
 
 import androidx.annotation.NonNull;
 
@@ -18,8 +18,8 @@ import java.util.Map;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
-import pro.khstudio.activities.resourceseditor.ResourcesEditorActivity;
-import pro.khstudio.activities.resourceseditor.components.models.StyleModel;
+import pro.sketchware.activities.resourceseditor.ResourcesEditorActivity;
+import pro.sketchware.activities.resourceseditor.components.models.StyleModel;
 
 public class StylesEditorManager {
 

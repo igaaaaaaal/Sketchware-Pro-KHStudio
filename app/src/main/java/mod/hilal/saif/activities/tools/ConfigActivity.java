@@ -1,6 +1,6 @@
 package mod.hilal.saif.activities.tools;
 
-import static pro.khstudio.utility.GsonUtils.getGson;
+import static pro.sketchware.utility.GsonUtils.getGson;
 
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -37,11 +37,11 @@ import java.util.Map;
 
 import mod.hey.studios.util.Helper;
 import mod.jbk.util.LogUtil;
-import pro.khstudio.R;
-import pro.khstudio.databinding.DialogCreateNewFileLayoutBinding;
-import pro.khstudio.databinding.PreferenceActivityBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.DialogCreateNewFileLayoutBinding;
+import pro.sketchware.databinding.PreferenceActivityBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class ConfigActivity extends BaseAppCompatActivity {
 

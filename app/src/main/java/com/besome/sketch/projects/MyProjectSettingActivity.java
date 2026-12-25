@@ -51,14 +51,14 @@ import mod.hey.studios.project.ProjectSettings;
 import mod.hey.studios.util.Helper;
 import mod.hey.studios.util.ProjectFile;
 import mod.hilal.saif.activities.tools.ConfigActivity;
-import pro.khstudio.R;
-import pro.khstudio.activities.iconcreator.IconCreatorActivity;
-import pro.khstudio.control.VersionDialog;
-import pro.khstudio.databinding.MyprojectSettingBinding;
-import pro.khstudio.lib.validator.AppNameValidator;
-import pro.khstudio.lib.validator.PackageNameValidator;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.activities.iconcreator.IconCreatorActivity;
+import pro.sketchware.control.VersionDialog;
+import pro.sketchware.databinding.MyprojectSettingBinding;
+import pro.sketchware.lib.validator.AppNameValidator;
+import pro.sketchware.lib.validator.PackageNameValidator;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class MyProjectSettingActivity extends BaseAppCompatActivity implements View.OnClickListener {
 

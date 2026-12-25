@@ -20,9 +20,9 @@ import a.a.a.UiUtils;
 import a.a.a.sq;
 import a.a.a.wB;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.PropertyPopupSelectorSingleBinding;
-import pro.khstudio.databinding.PropertySelectorItemBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.PropertyPopupSelectorSingleBinding;
+import pro.sketchware.databinding.PropertySelectorItemBinding;
 
 @SuppressLint("ViewConstructor")
 public class PropertyStringPairSelectorItem extends RelativeLayout implements View.OnClickListener {

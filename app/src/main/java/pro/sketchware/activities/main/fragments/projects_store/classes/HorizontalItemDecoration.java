@@ -1,4 +1,4 @@
-package pro.khstudio.activities.main.fragments.projects_store.classes;
+package pro.sketchware.activities.main.fragments.projects_store.classes;
 
 import android.graphics.Rect;
 import android.view.View;

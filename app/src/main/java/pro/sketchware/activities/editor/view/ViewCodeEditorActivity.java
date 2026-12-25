@@ -1,4 +1,4 @@
-package pro.khstudio.activities.editor.view;
+package pro.sketchware.activities.editor.view;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -23,15 +23,15 @@ import a.a.a.cC;
 import a.a.a.jC;
 import io.github.rosemoe.sora.widget.CodeEditor;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.activities.appcompat.ManageAppCompatActivity;
-import pro.khstudio.activities.preview.LayoutPreviewActivity;
-import pro.khstudio.databinding.ViewCodeEditorBinding;
-import pro.khstudio.managers.inject.InjectRootLayoutManager;
-import pro.khstudio.tools.ViewBeanParser;
-import pro.khstudio.utility.EditorUtils;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.utility.relativelayout.CircularDependencyDetector;
+import pro.sketchware.R;
+import pro.sketchware.activities.appcompat.ManageAppCompatActivity;
+import pro.sketchware.activities.preview.LayoutPreviewActivity;
+import pro.sketchware.databinding.ViewCodeEditorBinding;
+import pro.sketchware.managers.inject.InjectRootLayoutManager;
+import pro.sketchware.tools.ViewBeanParser;
+import pro.sketchware.utility.EditorUtils;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.relativelayout.CircularDependencyDetector;
 
 public class ViewCodeEditorActivity extends BaseAppCompatActivity {
     private ViewCodeEditorBinding binding;

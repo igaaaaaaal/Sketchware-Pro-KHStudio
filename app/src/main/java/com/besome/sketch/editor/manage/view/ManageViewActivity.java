@@ -1,6 +1,6 @@
 package com.besome.sketch.editor.manage.view;
 
-import static pro.khstudio.utility.SketchwareUtil.dpToPx;
+import static pro.sketchware.utility.SketchwareUtil.dpToPx;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -42,8 +42,8 @@ import a.a.a.jC;
 import a.a.a.UiUtils;
 import a.a.a.wq;
 import a.a.a.xw;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ManageViewBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ManageViewBinding;
 
 public class ManageViewActivity extends BaseAppCompatActivity implements OnClickListener, ViewPager.OnPageChangeListener {
     private static final int TAB_COUNT = 2;

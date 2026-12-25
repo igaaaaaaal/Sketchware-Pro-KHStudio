@@ -1,4 +1,4 @@
-package pro.khstudio.activities.iconcreator;
+package pro.sketchware.activities.iconcreator;
 
 import android.content.Context;
 import android.content.Intent;
@@ -44,11 +44,11 @@ import a.a.a.HB;
 import a.a.a.iB;
 import a.a.a.wq;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ActivityIconCreatorBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.utility.UI;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ActivityIconCreatorBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.UI;
 
 public class IconCreatorActivity extends BaseAppCompatActivity {
 

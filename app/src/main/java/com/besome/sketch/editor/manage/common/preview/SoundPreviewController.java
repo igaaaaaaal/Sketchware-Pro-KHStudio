@@ -23,8 +23,8 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 import a.a.a.UiUtils;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ManageSoundPreviewBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ManageSoundPreviewBinding;
 
 /**
  * Reusable controller that manages audio playback, SeekBar synchronization,

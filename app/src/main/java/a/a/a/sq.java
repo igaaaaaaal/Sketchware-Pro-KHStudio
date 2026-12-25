@@ -10,7 +10,7 @@ import com.besome.sketch.beans.LayoutBean;
 import com.besome.sketch.beans.TextBean;
 import com.besome.sketch.beans.ViewBean;
 
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class sq {
 

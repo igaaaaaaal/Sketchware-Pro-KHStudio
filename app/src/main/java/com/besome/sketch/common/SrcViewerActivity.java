@@ -1,7 +1,7 @@
 package com.besome.sketch.common;
 
-import pro.khstudio.khstudio.ide.KhStudioQuickSwitcherDialog;
-import pro.khstudio.khstudio.ide.KhStudioRecentFilesManager;
+import pro.sketchware.khstudio.ide.KhStudioQuickSwitcherDialog;
+import pro.sketchware.khstudio.ide.KhStudioRecentFilesManager;
 
 import android.os.Bundle;
 import android.view.Gravity;
@@ -29,9 +29,9 @@ import a.a.a.jC;
 import a.a.a.yq;
 import a.a.a.yq.ExportType;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.SrcViewerBinding;
-import pro.khstudio.utility.EditorUtils;
+import pro.sketchware.R;
+import pro.sketchware.databinding.SrcViewerBinding;
+import pro.sketchware.utility.EditorUtils;
 
 public class SrcViewerActivity extends BaseAppCompatActivity {
 

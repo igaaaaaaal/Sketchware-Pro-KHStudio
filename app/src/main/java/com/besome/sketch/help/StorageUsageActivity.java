@@ -17,11 +17,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ActivityStorageUsageBinding;
-import pro.khstudio.dialogs.ProgressDialog;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ActivityStorageUsageBinding;
+import pro.sketchware.dialogs.ProgressDialog;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class StorageUsageActivity extends BaseAppCompatActivity {
 

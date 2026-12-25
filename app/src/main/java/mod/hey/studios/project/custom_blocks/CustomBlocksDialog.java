@@ -33,12 +33,12 @@ import mod.hey.studios.editor.manage.block.ExtraBlockInfo;
 import mod.hey.studios.editor.manage.block.v2.BlockLoader;
 import mod.hey.studios.util.Helper;
 import mod.hilal.saif.activities.tools.ConfigActivity;
-import pro.khstudio.R;
-import pro.khstudio.databinding.DialogPaletteBinding;
-import pro.khstudio.databinding.ItemCustomBlockBinding;
-import pro.khstudio.databinding.ViewUsedCustomBlocksBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.DialogPaletteBinding;
+import pro.sketchware.databinding.ItemCustomBlockBinding;
+import pro.sketchware.databinding.ViewUsedCustomBlocksBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class CustomBlocksDialog {
 

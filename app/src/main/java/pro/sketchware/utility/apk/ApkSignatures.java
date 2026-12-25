@@ -1,12 +1,12 @@
-package pro.khstudio.utility.apk;
+package pro.sketchware.utility.apk;
 
 import android.content.Context;
 import android.view.LayoutInflater;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import pro.khstudio.R;
-import pro.khstudio.databinding.DialogAppSignaturesBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.DialogAppSignaturesBinding;
 
 public class ApkSignatures {
 

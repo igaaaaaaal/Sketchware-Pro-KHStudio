@@ -1,4 +1,4 @@
-package pro.khstudio.tools;
+package pro.sketchware.tools;
 
 import android.text.Editable;
 import android.text.TextWatcher;

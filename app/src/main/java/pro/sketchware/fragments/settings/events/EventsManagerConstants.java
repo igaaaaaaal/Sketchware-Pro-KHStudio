@@ -1,4 +1,4 @@
-package pro.khstudio.fragments.settings.events;
+package pro.sketchware.fragments.settings.events;
 
 import android.os.Environment;
 

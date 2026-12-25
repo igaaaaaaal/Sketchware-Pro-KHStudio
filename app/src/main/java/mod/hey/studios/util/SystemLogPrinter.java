@@ -7,7 +7,7 @@ import java.io.PrintStream;
 import kellinwood.logging.LogManager;
 import kellinwood.logging.Logger;
 import mod.jbk.util.LogUtil;
-import pro.khstudio.utility.FileUtil;
+import pro.sketchware.utility.FileUtil;
 
 public class SystemLogPrinter {
 

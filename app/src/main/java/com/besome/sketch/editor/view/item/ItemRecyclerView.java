@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import a.a.a.wB;
-import pro.khstudio.utility.PropertiesUtil;
+import pro.sketchware.utility.PropertiesUtil;
 
 public class ItemRecyclerView extends RecyclerView implements ItemView, EditorListItem {
 

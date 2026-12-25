@@ -1,4 +1,4 @@
-package pro.khstudio.activities.main.fragments.projects_store;
+package pro.sketchware.activities.main.fragments.projects_store;
 
 import android.content.Intent;
 import android.net.Uri;
@@ -17,13 +17,13 @@ import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 
-import pro.khstudio.activities.main.fragments.projects_store.adapters.ProjectScreenshotsAdapter;
-import pro.khstudio.activities.main.fragments.projects_store.api.ProjectModel;
-import pro.khstudio.databinding.FragmentStoreProjectPreviewBinding;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.utility.UI;
+import pro.sketchware.activities.main.fragments.projects_store.adapters.ProjectScreenshotsAdapter;
+import pro.sketchware.activities.main.fragments.projects_store.api.ProjectModel;
+import pro.sketchware.databinding.FragmentStoreProjectPreviewBinding;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.UI;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class ProjectPreviewActivity extends BaseAppCompatActivity {
     private static final long TITLE_CONTAINER_FADE_DURATION = 150L;

@@ -1,4 +1,4 @@
-package pro.khstudio;
+package pro.sketchware;
 
 import android.app.Application;
 import android.content.Context;
@@ -12,11 +12,11 @@ import androidx.annotation.NonNull;
 
 import com.besome.sketch.tools.CollectErrorActivity;
 
-import pro.khstudio.utility.AnalyticsHelper;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.LanguageManager;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.utility.theme.ThemeManager;
+import pro.sketchware.utility.AnalyticsHelper;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.LanguageManager;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.theme.ThemeManager;
 
 public class SketchApplication extends Application {
     private static final String SHRINKER_PREFS = "shrinker_failure";

@@ -1,8 +1,8 @@
-package pro.khstudio.activities.resourceseditor.components.models;
+package pro.sketchware.activities.resourceseditor.components.models;
 
 import java.util.LinkedHashMap;
 
-import pro.khstudio.activities.resourceseditor.components.fragments.ArraysEditor.ARRAYS_TYPES;
+import pro.sketchware.activities.resourceseditor.components.fragments.ArraysEditor.ARRAYS_TYPES;
 
 public class ArrayModel {
 

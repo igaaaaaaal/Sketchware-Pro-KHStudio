@@ -1,4 +1,4 @@
-package pro.khstudio.activities.about;
+package pro.sketchware.activities.about;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -19,14 +19,14 @@ import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.activities.about.fragments.BetaChangesFragment;
-import pro.khstudio.activities.about.fragments.ChangeLogFragment;
-import pro.khstudio.activities.about.fragments.TeamFragment;
-import pro.khstudio.activities.about.models.AboutAppViewModel;
-import pro.khstudio.activities.about.models.AboutResponseModel;
-import pro.khstudio.databinding.ActivityAboutAppBinding;
-import pro.khstudio.utility.Network;
+import pro.sketchware.R;
+import pro.sketchware.activities.about.fragments.BetaChangesFragment;
+import pro.sketchware.activities.about.fragments.ChangeLogFragment;
+import pro.sketchware.activities.about.fragments.TeamFragment;
+import pro.sketchware.activities.about.models.AboutAppViewModel;
+import pro.sketchware.activities.about.models.AboutResponseModel;
+import pro.sketchware.databinding.ActivityAboutAppBinding;
+import pro.sketchware.utility.Network;
 
 public class AboutActivity extends BaseAppCompatActivity {
 

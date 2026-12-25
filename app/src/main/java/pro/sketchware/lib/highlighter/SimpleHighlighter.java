@@ -1,4 +1,4 @@
-package pro.khstudio.lib.highlighter;
+package pro.sketchware.lib.highlighter;
 
 import android.os.Handler;
 import android.os.Looper;

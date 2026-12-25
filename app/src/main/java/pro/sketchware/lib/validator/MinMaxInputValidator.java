@@ -1,4 +1,4 @@
-package pro.khstudio.lib.validator;
+package pro.sketchware.lib.validator;
 
 import android.content.Context;
 import android.text.Editable;

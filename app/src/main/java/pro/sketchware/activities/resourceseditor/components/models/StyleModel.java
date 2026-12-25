@@ -1,4 +1,4 @@
-package pro.khstudio.activities.resourceseditor.components.models;
+package pro.sketchware.activities.resourceseditor.components.models;
 
 import java.util.LinkedHashMap;
 

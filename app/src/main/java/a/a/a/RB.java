@@ -6,7 +6,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.regex.Pattern;
 
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class RB extends MB {
 

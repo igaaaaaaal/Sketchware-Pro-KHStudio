@@ -39,18 +39,18 @@ import a.a.a.sq;
 import a.a.a.wq;
 import a.a.a.yq;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.activities.resourceseditor.components.models.ColorModel;
-import pro.khstudio.activities.resourceseditor.components.utils.ColorsEditorManager;
-import pro.khstudio.databinding.ColorPickerBinding;
-import pro.khstudio.databinding.ColorPickerCustomAttrBinding;
-import pro.khstudio.databinding.ColorPickerSimpleHexBinding;
-import pro.khstudio.databinding.ItemAttrBinding;
-import pro.khstudio.lib.validator.ColorInputValidator;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.GsonUtils;
-import pro.khstudio.utility.PropertiesUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.activities.resourceseditor.components.models.ColorModel;
+import pro.sketchware.activities.resourceseditor.components.utils.ColorsEditorManager;
+import pro.sketchware.databinding.ColorPickerBinding;
+import pro.sketchware.databinding.ColorPickerCustomAttrBinding;
+import pro.sketchware.databinding.ColorPickerSimpleHexBinding;
+import pro.sketchware.databinding.ItemAttrBinding;
+import pro.sketchware.lib.validator.ColorInputValidator;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.GsonUtils;
+import pro.sketchware.utility.PropertiesUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class ColorPickerDialog extends PopupWindow {
 

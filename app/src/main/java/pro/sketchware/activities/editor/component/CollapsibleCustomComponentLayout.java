@@ -1,4 +1,4 @@
-package pro.khstudio.activities.editor.component;
+package pro.sketchware.activities.editor.component;
 
 import android.content.Context;
 import android.util.AttributeSet;
@@ -12,7 +12,7 @@ import com.besome.sketch.lib.ui.CollapsibleButton;
 import java.util.List;
 
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
+import pro.sketchware.R;
 
 public class CollapsibleCustomComponentLayout extends CollapsibleLayout<CollapsibleButton> {
     private CollapsibleButton delete;

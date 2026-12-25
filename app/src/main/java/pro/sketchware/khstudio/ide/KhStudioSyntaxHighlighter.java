@@ -1,4 +1,4 @@
-package pro.khstudio.khstudio.ide;
+package pro.sketchware.khstudio.ide;
 
 import android.graphics.Color;
 import android.text.Editable;

@@ -1,4 +1,4 @@
-package pro.khstudio.core.debug;
+package pro.sketchware.core.debug;
 
 import java.io.Closeable;
 import java.io.IOException;

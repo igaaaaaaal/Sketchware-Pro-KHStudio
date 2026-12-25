@@ -26,12 +26,12 @@ import a.a.a.jC;
 import a.a.a.UiUtils;
 import a.a.a.rq;
 import a.a.a.wq;
-import pro.khstudio.R;
-import pro.khstudio.databinding.FileSelectorPopupSelectXmlActivityItemBinding;
-import pro.khstudio.databinding.FileSelectorPopupSelectXmlBinding;
-import pro.khstudio.utility.SketchwareUtil;
-import pro.khstudio.utility.ThemeUtils;
-import pro.khstudio.utility.UI;
+import pro.sketchware.R;
+import pro.sketchware.databinding.FileSelectorPopupSelectXmlActivityItemBinding;
+import pro.sketchware.databinding.FileSelectorPopupSelectXmlBinding;
+import pro.sketchware.utility.SketchwareUtil;
+import pro.sketchware.utility.ThemeUtils;
+import pro.sketchware.utility.UI;
 
 public class ViewSelectorActivity extends BaseAppCompatActivity {
     private final int[] x = new int[19];

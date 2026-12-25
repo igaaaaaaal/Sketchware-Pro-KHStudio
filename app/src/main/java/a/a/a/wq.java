@@ -5,7 +5,7 @@ import android.os.Environment;
 
 import java.io.File;
 
-import pro.khstudio.SketchApplication;
+import pro.sketchware.SketchApplication;
 
 public class wq {
 

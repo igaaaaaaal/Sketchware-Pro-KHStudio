@@ -5,9 +5,9 @@ import static com.google.android.material.color.MaterialColors.harmonizeWithPrim
 import android.content.Context;
 import android.view.ContextThemeWrapper;
 
-import pro.khstudio.R;
-import pro.khstudio.SketchApplication;
-import pro.khstudio.menu.DefaultExtraMenuBean;
+import pro.sketchware.R;
+import pro.sketchware.SketchApplication;
+import pro.sketchware.menu.DefaultExtraMenuBean;
 
 public class kq {
     public static int a(String opcode, String blockType) {

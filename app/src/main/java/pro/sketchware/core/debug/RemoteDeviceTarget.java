@@ -1,4 +1,4 @@
-package pro.khstudio.core.debug;
+package pro.sketchware.core.debug;
 
 /** Immutable run target: preserve the chosen device even if settings change during a build. */
 public final class RemoteDeviceTarget {

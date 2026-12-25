@@ -14,8 +14,8 @@ import com.besome.sketch.lib.ui.PropertyTwoLineItem;
 import a.a.a.DeviceUtils;
 import a.a.a.UiUtils;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ActivitySystemInfoBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ActivitySystemInfoBinding;
 
 public class SystemInfoActivity extends BaseAppCompatActivity {
 

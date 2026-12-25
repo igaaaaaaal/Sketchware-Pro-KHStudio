@@ -1,4 +1,4 @@
-package pro.khstudio.activities.editor.command.adapters;
+package pro.sketchware.activities.editor.command.adapters;
 
 import android.util.Pair;
 import android.view.LayoutInflater;
@@ -13,9 +13,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.HashMap;
 
 import mod.hilal.saif.blocks.CommandBlock;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ItemXmlCommandBinding;
-import pro.khstudio.listeners.ItemClickListener;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ItemXmlCommandBinding;
+import pro.sketchware.listeners.ItemClickListener;
 import mod.hey.studios.util.Helper;
 
 public class XMLCommandAdapter

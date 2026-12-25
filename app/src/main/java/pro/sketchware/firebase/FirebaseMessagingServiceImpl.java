@@ -1,4 +1,4 @@
-package pro.khstudio.firebase;
+package pro.sketchware.firebase;
 
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -14,8 +14,8 @@ import androidx.core.app.NotificationCompat;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
-import pro.khstudio.R;
-import pro.khstudio.activities.main.activities.MainActivity;
+import pro.sketchware.R;
+import pro.sketchware.activities.main.activities.MainActivity;
 
 public class FirebaseMessagingServiceImpl extends FirebaseMessagingService {
 

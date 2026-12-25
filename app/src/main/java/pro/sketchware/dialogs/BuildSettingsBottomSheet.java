@@ -1,8 +1,8 @@
-package pro.khstudio.dialogs;
+package pro.sketchware.dialogs;
 
-import pro.khstudio.khstudio.ide.KhStudioBuildDoctor;
-import pro.khstudio.khstudio.ide.KhStudioBuildProfileManager;
-import pro.khstudio.khstudio.ide.KhStudioBuildProfileDialog;
+import pro.sketchware.khstudio.ide.KhStudioBuildDoctor;
+import pro.sketchware.khstudio.ide.KhStudioBuildProfileManager;
+import pro.sketchware.khstudio.ide.KhStudioBuildProfileDialog;
 import java.util.List;
 
 import static mod.hey.studios.build.BuildSettings.SETTING_ANDROID_JAR_PATH;
@@ -44,10 +44,10 @@ import java.io.File;
 import a.a.a.wq;
 import mod.hey.studios.build.BuildSettings;
 import mod.hey.studios.util.Helper;
-import pro.khstudio.R;
-import pro.khstudio.databinding.ProjectConfigLayoutBinding;
-import pro.khstudio.utility.FileUtil;
-import pro.khstudio.utility.SketchwareUtil;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ProjectConfigLayoutBinding;
+import pro.sketchware.utility.FileUtil;
+import pro.sketchware.utility.SketchwareUtil;
 
 public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
     public static final String TAG = BuildSettingsBottomSheet.class.getSimpleName();
@@ -183,10 +183,10 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
             Runnable refreshModeLabel = () -> {
                 String mode = projectSettings.getValue(
                         BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
-                java.util.List<File> keystores = pro.khstudio.utility.KeystoreSelector.listKeystores();
+                java.util.List<File> keystores = pro.sketchware.utility.KeystoreSelector.listKeystores();
                 if (BuildSettings.SETTING_BUILD_MODE_RELEASE.equals(mode)) {
                     if (!keystores.isEmpty()) {
-                        String activePath = pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath();
+                        String activePath = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
                         String activeName = new File(activePath).getName();
                         modeBadge.setText("RELEASE");
                         modeBadge.setTextColor(0xFF6EE7B7);
@@ -210,7 +210,7 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
             modeRow.setOnClickListener(v -> {
                 String mode = projectSettings.getValue(
                         BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
-                java.util.List<File> keystores = pro.khstudio.utility.KeystoreSelector.listKeystores();
+                java.util.List<File> keystores = pro.sketchware.utility.KeystoreSelector.listKeystores();
                 if (BuildSettings.SETTING_BUILD_MODE_DEBUG.equals(mode)) {
                     if (keystores.isEmpty()) {
                         new MaterialAlertDialogBuilder(requireContext())
@@ -223,13 +223,13 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
                                 })
                                 .show();
                     } else if (keystores.size() == 1) {
-                        pro.khstudio.utility.KeystoreSelector.setSelectedKeystorePath(
+                        pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
                                 keystores.get(0).getAbsolutePath());
                         projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_RELEASE);
                         refreshModeLabel.run();
                     } else {
                         String[] names = new String[keystores.size()];
-                        String current = pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath();
+                        String current = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
                         int checked = 0;
                         for (int i = 0; i < keystores.size(); i++) {
                             names[i] = keystores.get(i).getName();
@@ -243,7 +243,7 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
                                 .setSingleChoiceItems(names, checked, (dlg, which) -> selected[0] = which)
                                 .setNegativeButton("Batal", null)
                                 .setPositiveButton("Pakai Keystore", (dlg, w) -> {
-                                    pro.khstudio.utility.KeystoreSelector.setSelectedKeystorePath(
+                                    pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
                                             keystores.get(selected[0]).getAbsolutePath());
                                     projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_RELEASE);
                                     refreshModeLabel.run();
@@ -251,7 +251,7 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
                                 .show();
                     }
                 } else {
-                    String activePath = pro.khstudio.utility.KeystoreSelector.resolveActiveKeystorePath();
+                    String activePath = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
                     String activeName = new File(activePath).getName();
                     new MaterialAlertDialogBuilder(requireContext())
                             .setTitle("Mode Release")
@@ -288,7 +288,7 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
                                         .setSingleChoiceItems(names, checked, (d2, which) -> selected[0] = which)
                                         .setNegativeButton("Batal", null)
                                         .setPositiveButton("Pakai Keystore", (d2, w2) -> {
-                                            pro.khstudio.utility.KeystoreSelector.setSelectedKeystorePath(
+                                            pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
                                                     keystores.get(selected[0]).getAbsolutePath());
                                             refreshModeLabel.run();
                                         })

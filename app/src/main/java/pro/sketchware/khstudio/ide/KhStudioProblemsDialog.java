@@ -1,4 +1,4 @@
-package pro.khstudio.khstudio.ide;
+package pro.sketchware.khstudio.ide;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import pro.khstudio.khstudio.ai.AiLogHelper;
+import pro.sketchware.khstudio.ai.AiLogHelper;
 
 public class KhStudioProblemsDialog {
 

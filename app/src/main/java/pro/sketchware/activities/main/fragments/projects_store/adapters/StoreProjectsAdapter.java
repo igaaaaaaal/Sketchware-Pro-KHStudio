@@ -1,6 +1,6 @@
-package pro.khstudio.activities.main.fragments.projects_store.adapters;
+package pro.sketchware.activities.main.fragments.projects_store.adapters;
 
-import static pro.khstudio.utility.UI.loadImageFromUrl;
+import static pro.sketchware.utility.UI.loadImageFromUrl;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -15,9 +15,9 @@ import com.google.gson.Gson;
 
 import java.util.List;
 
-import pro.khstudio.activities.main.fragments.projects_store.ProjectPreviewActivity;
-import pro.khstudio.activities.main.fragments.projects_store.api.ProjectModel;
-import pro.khstudio.databinding.ViewStoreProjectItemBinding;
+import pro.sketchware.activities.main.fragments.projects_store.ProjectPreviewActivity;
+import pro.sketchware.activities.main.fragments.projects_store.api.ProjectModel;
+import pro.sketchware.databinding.ViewStoreProjectItemBinding;
 
 public class StoreProjectsAdapter extends RecyclerView.Adapter<StoreProjectsAdapter.ViewHolder> {
 

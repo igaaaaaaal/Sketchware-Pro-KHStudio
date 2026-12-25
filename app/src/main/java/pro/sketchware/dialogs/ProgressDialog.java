@@ -1,4 +1,4 @@
-package pro.khstudio.dialogs;
+package pro.sketchware.dialogs;
 
 import android.content.Context;
 import android.content.DialogInterface;
@@ -9,8 +9,8 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import pro.khstudio.R;
-import pro.khstudio.databinding.ProgressMsgBoxBinding;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ProgressMsgBoxBinding;
 
 public class ProgressDialog {
 

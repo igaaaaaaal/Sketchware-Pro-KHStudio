@@ -1,4 +1,4 @@
-package pro.khstudio.khstudio.ide;
+package pro.sketchware.khstudio.ide;
 
 import android.app.Activity;
 import android.app.Dialog;

@@ -35,9 +35,9 @@ import a.a.a.UiUtils;
 import a.a.a.oq;
 import mod.hey.studios.project.ProjectSettings;
 import mod.pranav.viewbinding.ViewBindingBuilder;
-import pro.khstudio.R;
-import pro.khstudio.utility.FontUtil;
-import pro.khstudio.utility.InjectAttributeHandler;
+import pro.sketchware.R;
+import pro.sketchware.utility.FontUtil;
+import pro.sketchware.utility.InjectAttributeHandler;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

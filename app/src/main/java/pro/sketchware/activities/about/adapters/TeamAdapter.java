@@ -1,8 +1,8 @@
-package pro.khstudio.activities.about.adapters;
+package pro.sketchware.activities.about.adapters;
 
-import static pro.khstudio.utility.UI.advancedCorners;
-import static pro.khstudio.utility.UI.loadImageFromUrl;
-import static pro.khstudio.utility.UI.rippleRound;
+import static pro.sketchware.utility.UI.advancedCorners;
+import static pro.sketchware.utility.UI.loadImageFromUrl;
+import static pro.sketchware.utility.UI.rippleRound;
 
 import android.content.Context;
 import android.content.Intent;
@@ -20,9 +20,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 
 import a.a.a.UiUtils;
-import pro.khstudio.R;
-import pro.khstudio.activities.about.models.AboutResponseModel;
-import pro.khstudio.databinding.AboutTeamviewBinding;
+import pro.sketchware.R;
+import pro.sketchware.activities.about.models.AboutResponseModel;
+import pro.sketchware.databinding.AboutTeamviewBinding;
 
 public class TeamAdapter extends RecyclerView.Adapter<TeamAdapter.ViewHolder> {
 
