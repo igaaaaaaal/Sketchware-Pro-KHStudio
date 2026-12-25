@@ -183,19 +183,20 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
             Runnable refreshModeLabel = () -> {
                 String mode = projectSettings.getValue(
                         BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
-                boolean hasJks = releaseKeyFile.exists() && releaseKeyFile.length() > 0;
-                boolean hasP12 = releaseP12File.exists() && releaseP12File.length() > 0;
+                java.util.List<File> keystores = pro.sketchware.utility.KeystoreSelector.listKeystores();
                 if (BuildSettings.SETTING_BUILD_MODE_RELEASE.equals(mode)) {
-                    if (hasJks || hasP12) {
+                    if (!keystores.isEmpty()) {
+                        String activePath = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
+                        String activeName = new File(activePath).getName();
                         modeBadge.setText("RELEASE");
                         modeBadge.setTextColor(0xFF6EE7B7);
                         modeBadge.setBackground(roundRect(0xFF0D2B22, 16 * d, 0xFF1F5C49, 1 * d));
-                        modeSub.setText("Keystore: " + (hasJks ? "release_key.jks" : "release_key.p12") + " siap");
+                        modeSub.setText("Keystore: " + activeName + " siap");
                     } else {
                         modeBadge.setText("NO KEY");
                         modeBadge.setTextColor(0xFFFCD34D);
                         modeBadge.setBackground(roundRect(0xFF2E2411, 16 * d, 0xFF6B4F1D, 1 * d));
-                        modeSub.setText("Belum ada release_key.jks / .p12");
+                        modeSub.setText("Belum ada keystore (.p12 / .pfx / .bks / .jks)");
                     }
                 } else {
                     modeBadge.setText("DEBUG");
@@ -209,22 +210,45 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
             modeRow.setOnClickListener(v -> {
                 String mode = projectSettings.getValue(
                         BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
-                boolean hasKey = (releaseKeyFile.exists() && releaseKeyFile.length() > 0)
-                        || (releaseP12File.exists() && releaseP12File.length() > 0);
+                java.util.List<File> keystores = pro.sketchware.utility.KeystoreSelector.listKeystores();
                 if (BuildSettings.SETTING_BUILD_MODE_DEBUG.equals(mode)) {
-                    if (!hasKey) {
+                    if (keystores.isEmpty()) {
                         new MaterialAlertDialogBuilder(requireContext())
                                 .setTitle("Release Key Belum Ada")
-                                .setMessage("File sketchware/keystore/release_key.jks belum ditemukan. Buat keystore rilis dulu?")
+                                .setMessage("Belum ada file keystore di sketchware/keystore/. Buat keystore rilis dulu?")
                                 .setNegativeButton("Batal", null)
                                 .setPositiveButton("Buat Keystore", (dlg, w) -> {
                                     dismiss();
                                     startActivity(new Intent(requireContext(), NewKeyStoreActivity.class));
                                 })
                                 .show();
-                    } else {
+                    } else if (keystores.size() == 1) {
+                        pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
+                                keystores.get(0).getAbsolutePath());
                         projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_RELEASE);
                         refreshModeLabel.run();
+                    } else {
+                        String[] names = new String[keystores.size()];
+                        String current = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
+                        int checked = 0;
+                        for (int i = 0; i < keystores.size(); i++) {
+                            names[i] = keystores.get(i).getName();
+                            if (keystores.get(i).getAbsolutePath().equals(current)) {
+                                checked = i;
+                            }
+                        }
+                        final int[] selected = new int[]{checked};
+                        new MaterialAlertDialogBuilder(requireContext())
+                                .setTitle("Pilih Keystore Release")
+                                .setSingleChoiceItems(names, checked, (dlg, which) -> selected[0] = which)
+                                .setNegativeButton("Batal", null)
+                                .setPositiveButton("Pakai Keystore", (dlg, w) -> {
+                                    pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
+                                            keystores.get(selected[0]).getAbsolutePath());
+                                    projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_RELEASE);
+                                    refreshModeLabel.run();
+                                })
+                                .show();
                     }
                 } else {
                     projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
