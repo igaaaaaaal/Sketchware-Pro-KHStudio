@@ -812,7 +812,7 @@ public class ProjectBuilder {
 
     public void signReleaseApk(String keystorePassword, String aliasName, String aliasPassword, String signatureAlgorithm)
             throws Exception {
-        String keyPath = wq.j();
+        String keyPath = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
         File keyFile = new File(keyPath);
         if (!keyFile.exists() || keyFile.length() == 0) {
             File p12File = new File(keyFile.getParentFile(), "release_key.p12");

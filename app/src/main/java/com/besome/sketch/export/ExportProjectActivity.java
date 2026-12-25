@@ -425,7 +425,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                     task.setSignWithTestkey(true);
                 } else {
                     task.configureResultJarSigning(
-                            wq.j(),
+                            pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath(),
                             credentials.getKeyStorePassword().toCharArray(),
                             credentials.getKeyAlias(),
                             credentials.getKeyPassword().toCharArray(),
@@ -503,7 +503,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                     task.setSignWithTestkey(true);
                 } else {
                     task.configureResultJarSigning(
-                            wq.j(),
+                            pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath(),
                             credentials.getKeyStorePassword().toCharArray(),
                             credentials.getKeyAlias(),
                             credentials.getKeyPassword().toCharArray(),
@@ -800,7 +800,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                         Security.addProvider(new BouncyCastleProvider());
                         CustomKeySigner.signZip(
                                 new ZipSigner(),
-                                wq.j(),
+                                pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath(),
                                 signingKeystorePassword,
                                 signingAliasName,
                                 signingAliasPassword,

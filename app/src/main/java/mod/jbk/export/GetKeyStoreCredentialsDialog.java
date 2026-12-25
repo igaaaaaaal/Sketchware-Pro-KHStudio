@@ -67,15 +67,43 @@ public class GetKeyStoreCredentialsDialog {
 
     private void onNextButtonClick(DialogInterface dialogInterface) {
         if (mode == SigningMode.OWN_KEY_STORE) {
-            if (new File(wq.j()).exists()) {
+            java.util.List<File> keystores = pro.sketchware.utility.KeystoreSelector.listKeystores();
+            if (!keystores.isEmpty()) {
                 if (validateInputs()) {
-                    dialogInterface.dismiss();
-                    receiver.gotCredentials(new Credentials(
+                    Credentials creds = new Credentials(
                             Helper.getText(binding.etSigningAlgorithm),
                             Helper.getText(binding.etPassword),
                             Helper.getText(binding.etAlias),
                             Helper.getText(binding.etPassword)
-                    ));
+                    );
+                    if (keystores.size() == 1) {
+                        pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
+                                keystores.get(0).getAbsolutePath());
+                        dialogInterface.dismiss();
+                        receiver.gotCredentials(creds);
+                    } else {
+                        String[] names = new String[keystores.size()];
+                        String current = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
+                        int checked = 0;
+                        for (int i = 0; i < keystores.size(); i++) {
+                            names[i] = keystores.get(i).getName();
+                            if (keystores.get(i).getAbsolutePath().equals(current)) {
+                                checked = i;
+                            }
+                        }
+                        final int[] selected = new int[]{checked};
+                        new AlertDialog.Builder(activity)
+                                .setTitle("Select Keystore")
+                                .setSingleChoiceItems(names, checked, (d, which) -> selected[0] = which)
+                                .setNegativeButton("Cancel", null)
+                                .setPositiveButton("Use Keystore", (d, which) -> {
+                                    pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
+                                            keystores.get(selected[0]).getAbsolutePath());
+                                    dialogInterface.dismiss();
+                                    receiver.gotCredentials(creds);
+                                })
+                                .show();
+                    }
                 }
             } else {
                 SketchwareUtil.toastError(Helper.getResString(R.string.get_key_store_credentials_keystore_not_found));

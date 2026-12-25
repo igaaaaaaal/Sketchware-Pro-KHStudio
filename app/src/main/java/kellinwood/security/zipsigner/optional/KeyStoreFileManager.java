@@ -96,7 +96,15 @@ public class KeyStoreFileManager {
                 fis.close();
                 return ks;
             } catch (Exception e) {
-                throw new RuntimeException("Failed to load keystore: " + e.getMessage(), e);
+                try {
+                    ks = KeyStore.getInstance("PKCS12");
+                    FileInputStream fis = new FileInputStream(keystorePath);
+                    ks.load(fis, password);
+                    fis.close();
+                    return ks;
+                } catch (Exception e2) {
+                    throw new RuntimeException("Failed to load keystore: " + e2.getMessage(), e2);
+                }
             }
         }
     }
