@@ -1,105 +1,430 @@
 package pro.sketchware.activities.main.fragments.projects_store;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewParent;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.LinearSnapHelper;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.recyclerview.widget.SnapHelper;
 
-import com.google.android.material.transition.MaterialFadeThrough;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import pro.sketchware.BuildConfig;
-import pro.sketchware.activities.main.fragments.projects_store.adapters.StorePagerProjectsAdapter;
-import pro.sketchware.activities.main.fragments.projects_store.adapters.StoreProjectsAdapter;
-import pro.sketchware.activities.main.fragments.projects_store.api.SketchubAPI;
-import pro.sketchware.activities.main.fragments.projects_store.classes.CenterZoomListener;
-import pro.sketchware.databinding.FragmentProjectsStoreBinding;
-import pro.sketchware.utility.UI;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+import mod.hilal.saif.activities.tools.AppSettings;
 
 public class ProjectsStoreFragment extends Fragment {
-    private FragmentProjectsStoreBinding binding;
-    private SketchubAPI sketchubAPI;
 
+    private LinearLayout listContainer;
+    private TextView statusText;
+    private ProgressBar progressBar;
+    private Button refreshButton;
+    private LinearLayout rootContainer;
+
+    @Nullable
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setEnterTransition(new MaterialFadeThrough());
-        setReturnTransition(new MaterialFadeThrough());
-        setExitTransition(new MaterialFadeThrough());
-        setReenterTransition(new MaterialFadeThrough());
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        Context ctx = requireContext();
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int pad = (int) (16 * d);
+        int sm = (int) (8 * d);
+        int bottomPad = (int) (96 * d);
+
+        ScrollView scroll = new ScrollView(ctx);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(0xFF0A0E17);
+
+        rootContainer = new LinearLayout(ctx);
+        rootContainer.setOrientation(LinearLayout.VERTICAL);
+        rootContainer.setPadding(pad, pad, pad, bottomPad);
+        scroll.addView(rootContainer, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Header row
+        LinearLayout header = new LinearLayout(ctx);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout titleWrap = new LinearLayout(ctx);
+        titleWrap.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        header.addView(titleWrap, titleLp);
+
+        TextView title = new TextView(ctx);
+        title.setText("GitHub Hub");
+        title.setTextColor(0xFFF3F6FA);
+        title.setTextSize(20f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        titleWrap.addView(title);
+
+        statusText = new TextView(ctx);
+        statusText.setText("Repository & project sync");
+        statusText.setTextColor(0xFF8FA0B5);
+        statusText.setTextSize(12f);
+        titleWrap.addView(statusText);
+
+        refreshButton = new Button(ctx);
+        refreshButton.setText("Refresh");
+        refreshButton.setAllCaps(false);
+        refreshButton.setTextColor(0xFFF3F6FA);
+        refreshButton.setBackground(roundRect(0xFF172033, 10 * d, 0xFF2B3852, 1 * d));
+        refreshButton.setOnClickListener(v -> loadGitHubState());
+        header.addView(refreshButton);
+
+        rootContainer.addView(header);
+
+        progressBar = new ProgressBar(ctx);
+        progressBar.setVisibility(View.GONE);
+        LinearLayout.LayoutParams pbLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pbLp.gravity = Gravity.CENTER_HORIZONTAL;
+        pbLp.topMargin = pad;
+        rootContainer.addView(progressBar, pbLp);
+
+        listContainer = new LinearLayout(ctx);
+        listContainer.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        listLp.topMargin = sm;
+        rootContainer.addView(listContainer, listLp);
+
+        return scroll;
     }
 
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        binding = FragmentProjectsStoreBinding.inflate(inflater, container, false);
-        sketchubAPI = new SketchubAPI(BuildConfig.SKETCHUB_API_KEY);
-        return binding.getRoot();
+    public void onResume() {
+        super.onResume();
+        loadGitHubState();
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-
-        setupRecyclerView(binding.editorsChoiceProjectsRecyclerView);
-        fetchData();
-
-        UI.addSystemWindowInsetToPadding(binding.textEditorsChoice, true, false, true, false);
-        UI.addSystemWindowInsetToPadding(binding.editorsChoiceProjectsRecyclerView, true, false, true, false);
-        UI.addSystemWindowInsetToPadding(binding.textRecent, true, false, true, false);
-        UI.addSystemWindowInsetToPadding(binding.recentProjectsRecyclerView, true, false, true, false);
-        UI.addSystemWindowInsetToPadding(binding.textMostDownloaded, true, false, true, false);
-        UI.addSystemWindowInsetToPadding(binding.mostDownloadedProjectsRecyclerView, true, false, true, true);
-        UI.addSystemWindowInsetToMargin(binding.cardWarning, true, false, true, false);
+    private SharedPreferences getKhPrefs() {
+        return requireContext().getSharedPreferences("khstudio_settings", Context.MODE_PRIVATE);
     }
 
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        binding = null; // avoid memory leaks
+    private SharedPreferences getProjectGitPrefs() {
+        return requireContext().getSharedPreferences("khstudio_git_projects", Context.MODE_PRIVATE);
     }
 
-    private void setupRecyclerView(RecyclerView recyclerView) {
-        LinearLayoutManager layoutManager = new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false);
-        recyclerView.setLayoutManager(layoutManager);
+    private void loadGitHubState() {
+        if (!isAdded() || listContainer == null) return;
+        listContainer.removeAllViews();
 
-        SnapHelper snapHelper = new LinearSnapHelper();
-        snapHelper.attachToRecyclerView(recyclerView);
+        SharedPreferences prefs = getKhPrefs();
+        String token = prefs.getString("git_token", "").trim();
+        String username = prefs.getString("git_username", "").trim();
 
-        recyclerView.addOnScrollListener(new CenterZoomListener());
-
-        recyclerView.setClipToPadding(false);
-        recyclerView.setClipChildren(false);
-
-        ViewParent parent = recyclerView.getParent();
-        if (parent instanceof ViewGroup) {
-            ((ViewGroup) parent).setClipChildren(false);
-            ((ViewGroup) parent).setClipToPadding(false);
+        if (token.isEmpty()) {
+            progressBar.setVisibility(View.GONE);
+            refreshButton.setVisibility(View.GONE);
+            statusText.setText("Not connected");
+            showConnectCard();
+            return;
         }
+
+        refreshButton.setVisibility(View.VISIBLE);
+        statusText.setText(username.isEmpty() ? "Loading repositories..." : "@" + username + " • Loading...");
+        fetchRepositories(token, username);
     }
 
-    private void fetchData() {
-        var activity = getActivity();
-        sketchubAPI.getEditorsChoicerProjects(1, projectModel -> {
-            if (projectModel != null) {
-                binding.editorsChoiceProjectsRecyclerView.setAdapter(new StorePagerProjectsAdapter(projectModel.getProjects(), activity));
+    private void showConnectCard() {
+        Context ctx = requireContext();
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int pad = (int) (20 * d);
+        int sm = (int) (10 * d);
+
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setPadding(pad, pad, pad, pad);
+        card.setBackground(roundRect(0xFF101726, 16 * d, 0xFF26334D, 1 * d));
+
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cardLp.topMargin = pad;
+        listContainer.addView(card, cardLp);
+
+        TextView heading = new TextView(ctx);
+        heading.setText("Connect GitHub Account");
+        heading.setTextColor(0xFFF3F6FA);
+        heading.setTextSize(17f);
+        heading.setTypeface(Typeface.DEFAULT_BOLD);
+        card.addView(heading);
+
+        TextView desc = new TextView(ctx);
+        desc.setText("Add your GitHub Personal Access Token in Settings to view repositories and link them to your local projects.");
+        desc.setTextColor(0xFF8FA0B5);
+        desc.setTextSize(13f);
+        desc.setGravity(Gravity.CENTER);
+        desc.setPadding(0, sm, 0, pad);
+        card.addView(desc);
+
+        Button btn = new Button(ctx);
+        btn.setText("Open Settings");
+        btn.setAllCaps(false);
+        btn.setTextColor(0xFF0A0E17);
+        btn.setTypeface(Typeface.DEFAULT_BOLD);
+        btn.setBackground(roundRect(0xFFE6C27A, 12 * d, 0xFFE6C27A, 0));
+        btn.setOnClickListener(v -> startActivity(new Intent(ctx, AppSettings.class)));
+        card.addView(btn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private void fetchRepositories(String token, String username) {
+        progressBar.setVisibility(View.VISIBLE);
+        refreshButton.setEnabled(false);
+
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL("https://api.github.com/user/repos?sort=updated&per_page=50");
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(12000);
+                conn.setReadTimeout(12000);
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                conn.setRequestProperty("Authorization", "Bearer " + token);
+                conn.setRequestProperty("User-Agent", "KHStudio-Code");
+
+                int code = conn.getResponseCode();
+                InputStream is = (code >= 200 && code < 300) ? conn.getInputStream() : conn.getErrorStream();
+                StringBuilder sb = new StringBuilder();
+                if (is != null) {
+                    try (BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            sb.append(line);
+                        }
+                    }
+                }
+                String body = sb.toString();
+
+                if (!isAdded()) return;
+                requireActivity().runOnUiThread(() -> {
+                    if (!isAdded()) return;
+                    progressBar.setVisibility(View.GONE);
+                    refreshButton.setEnabled(true);
+                    listContainer.removeAllViews();
+
+                    if (code >= 200 && code < 300) {
+                        try {
+                            JSONArray arr = new JSONArray(body);
+                            String prefix = username.isEmpty() ? "" : "@" + username + " • ";
+                            statusText.setText(prefix + arr.length() + " repositories");
+                            if (arr.length() == 0) {
+                                addMessageCard("No repositories found in this GitHub account.");
+                                return;
+                            }
+                            for (int i = 0; i < arr.length(); i++) {
+                                JSONObject repo = arr.getJSONObject(i);
+                                addRepoCard(repo);
+                            }
+                        } catch (Exception e) {
+                            statusText.setText("Parse error");
+                            addMessageCard("Failed to parse GitHub response: " + e.getMessage());
+                        }
+                    } else if (code == 401) {
+                        statusText.setText("Token expired / invalid");
+                        showConnectCard();
+                    } else {
+                        statusText.setText("GitHub error (HTTP " + code + ")");
+                        addMessageCard("Unable to load repositories (HTTP " + code + "). Check your token permissions.");
+                    }
+                });
+            } catch (Exception e) {
+                String err = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+                if (!isAdded()) return;
+                requireActivity().runOnUiThread(() -> {
+                    if (!isAdded()) return;
+                    progressBar.setVisibility(View.GONE);
+                    refreshButton.setEnabled(true);
+                    statusText.setText("Connection error");
+                    listContainer.removeAllViews();
+                    addMessageCard("Failed to reach GitHub: " + err);
+                });
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
             }
-        });
-        sketchubAPI.getMostDownloadedProjects(1, projectModel -> {
-            if (projectModel != null) {
-                binding.mostDownloadedProjectsRecyclerView.setAdapter(new StoreProjectsAdapter(projectModel.getProjects(), activity));
-            }
-        });
-        sketchubAPI.getRecentProjects(1, projectModel -> {
-            if (projectModel != null) {
-                binding.recentProjectsRecyclerView.setAdapter(new StoreProjectsAdapter(projectModel.getProjects(), activity));
-            }
-        });
+        }).start();
+    }
+
+    private void addMessageCard(String message) {
+        Context ctx = requireContext();
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int pad = (int) (16 * d);
+
+        TextView tv = new TextView(ctx);
+        tv.setText(message);
+        tv.setTextColor(0xFF8FA0B5);
+        tv.setTextSize(13f);
+        tv.setPadding(pad, pad, pad, pad);
+        tv.setBackground(roundRect(0xFF101726, 14 * d, 0xFF232F46, 1 * d));
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = (int) (8 * d);
+        listContainer.addView(tv, lp);
+    }
+
+    private void addRepoCard(JSONObject repo) {
+        Context ctx = requireContext();
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int pad = (int) (14 * d);
+
+        String fullName = repo.optString("full_name", "unknown/repo");
+        String defaultBranch = repo.optString("default_branch", "main");
+        String htmlUrl = repo.optString("html_url", "");
+        String cloneUrl = repo.optString("clone_url", htmlUrl);
+        String language = repo.optString("language", "");
+        boolean isPrivate = repo.optBoolean("private", false);
+        String linkedScId = getProjectGitPrefs().getString("repo_to_scid:" + fullName, "");
+
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(pad, pad, pad, pad);
+        card.setBackground(roundRect(0xFF101726, 14 * d, linkedScId.isEmpty() ? 0xFF232F46 : 0xFFE6C27A, 1 * d));
+
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cardLp.topMargin = (int) (10 * d);
+        listContainer.addView(card, cardLp);
+
+        TextView nameView = new TextView(ctx);
+        nameView.setText(fullName);
+        nameView.setTextColor(0xFFF3F6FA);
+        nameView.setTextSize(15f);
+        nameView.setTypeface(Typeface.DEFAULT_BOLD);
+        nameView.setSingleLine(true);
+        nameView.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+        card.addView(nameView);
+
+        StringBuilder meta = new StringBuilder();
+        meta.append(isPrivate ? "Private" : "Public");
+        meta.append(" • ").append(defaultBranch);
+        if (!language.isEmpty() && !"null".equals(language)) {
+            meta.append(" • ").append(language);
+        }
+        if (!linkedScId.isEmpty()) {
+            meta.append(" • Linked: ID ").append(linkedScId);
+        }
+
+        TextView metaView = new TextView(ctx);
+        metaView.setText(meta.toString());
+        metaView.setTextColor(linkedScId.isEmpty() ? 0xFF8FA0B5 : 0xFFE6C27A);
+        metaView.setTextSize(12f);
+        metaView.setPadding(0, (int) (4 * d), 0, 0);
+        card.addView(metaView);
+
+        card.setOnClickListener(v -> showRepoActionsDialog(fullName, defaultBranch, htmlUrl, cloneUrl, linkedScId));
+    }
+
+    private void showRepoActionsDialog(String fullName, String defaultBranch, String htmlUrl, String cloneUrl, String linkedScId) {
+        Context ctx = requireContext();
+        String linkLabel = linkedScId.isEmpty()
+                ? "Link to local project (sc_id)"
+                : "Unlink from project ID " + linkedScId;
+        String[] actions = {
+                linkLabel,
+                "Copy clone URL",
+                "Open in browser"
+        };
+
+        new MaterialAlertDialogBuilder(ctx)
+                .setTitle(fullName)
+                .setItems(actions, (dialog, which) -> {
+                    if (which == 0) {
+                        if (linkedScId.isEmpty()) {
+                            showLinkProjectDialog(fullName, defaultBranch);
+                        } else {
+                            getProjectGitPrefs().edit()
+                                    .remove("repo_to_scid:" + fullName)
+                                    .remove("scid_to_repo:" + linkedScId)
+                                    .remove("scid_to_branch:" + linkedScId)
+                                    .apply();
+                            Toast.makeText(ctx, "Unlinked " + fullName, Toast.LENGTH_SHORT).show();
+                            loadGitHubState();
+                        }
+                    } else if (which == 1) {
+                        ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null) {
+                            cm.setPrimaryClip(ClipData.newPlainText("Git Clone URL", cloneUrl));
+                            Toast.makeText(ctx, "Clone URL copied", Toast.LENGTH_SHORT).show();
+                        }
+                    } else if (which == 2 && !htmlUrl.isEmpty()) {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(htmlUrl)));
+                    }
+                })
+                .setNegativeButton("Close", null)
+                .show();
+    }
+
+    private void showLinkProjectDialog(String fullName, String defaultBranch) {
+        Context ctx = requireContext();
+        int pad = (int) (20 * ctx.getResources().getDisplayMetrics().density);
+        LinearLayout wrap = new LinearLayout(ctx);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setPadding(pad, pad / 2, pad, 0);
+
+        EditText input = new EditText(ctx);
+        input.setHint("Local Project ID (e.g. 602)");
+        input.setSingleLine(true);
+        wrap.addView(input);
+
+        new MaterialAlertDialogBuilder(ctx)
+                .setTitle("Link " + fullName)
+                .setView(wrap)
+                .setPositiveButton("Link", (d, w) -> {
+                    String scId = input.getText().toString().trim();
+                    if (scId.isEmpty()) {
+                        Toast.makeText(ctx, "Enter a project ID first", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    getProjectGitPrefs().edit()
+                            .putString("repo_to_scid:" + fullName, scId)
+                            .putString("scid_to_repo:" + scId, fullName)
+                            .putString("scid_to_branch:" + scId, defaultBranch)
+                            .apply();
+                    Toast.makeText(ctx, "Linked to project ID " + scId, Toast.LENGTH_SHORT).show();
+                    loadGitHubState();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private GradientDrawable roundRect(int fill, float radius, int stroke, float strokeWidth) {
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(fill);
+        gd.setCornerRadius(radius);
+        if (strokeWidth > 0) {
+            gd.setStroke((int) strokeWidth, stroke);
+        }
+        return gd;
     }
 }

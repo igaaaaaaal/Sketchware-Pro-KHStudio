@@ -62,7 +62,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="end|bottom"
             android:layout_marginEnd="16dp"
-            android:layout_marginBottom="24dp"
+            android:layout_marginBottom="88dp"
             android:text="@string/common_word_new_project"
             app:icon="@drawable/ic_mtrl_add"
             app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior"
@@ -70,7 +70,7 @@
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tabs"
-            android:visibility="gone"
+            android:visibility="visible"
             android:layout_width="wrap_content"
             android:layout_height="56dp"
             android:layout_marginBottom="16dp"
@@ -98,8 +98,8 @@
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:icon="@drawable/sketchub_letter_logo"
-                android:text="@string/common_word_store" />
+                android:icon="@drawable/ic_mtrl_box"
+                android:text="GitHub" />
         </com.google.android.material.tabs.TabLayout>
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
