@@ -202,6 +202,7 @@ public class KhStudioTerminalActivity extends AppCompatActivity implements Termi
                 ? new String[]{
                         "HOME=" + home,
                         "PREFIX=" + prefix,
+                        "APT_CONFIG=" + prefix + "/etc/apt/khstudio-apt.conf",
                         "TMPDIR=" + prefix + "/tmp",
                         "LD_LIBRARY_PATH=" + prefix + "/lib",
                         "PATH=" + prefix + "/bin:" + prefix + "/bin/applets:/system/bin:/system/xbin",

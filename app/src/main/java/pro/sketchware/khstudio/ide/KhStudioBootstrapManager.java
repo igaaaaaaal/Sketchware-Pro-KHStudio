@@ -137,6 +137,10 @@ public class KhStudioBootstrapManager {
 
         if (!homeDir.exists()) homeDir.mkdirs();
         if (!tmpDir.exists()) tmpDir.mkdirs();
+        cb.onProgress("Patching paths for KHStudio Code...", 95);
+        rewriteTermuxPaths(prefixDir, "/data/data/com.termux/files/usr", prefixDir.getAbsolutePath());
+        writeAptConfig(prefixDir, homeDir);
+
         chmod(new File(prefixDir, "bin"), 0755);
         chmod(tmpDir, 0777);
 
@@ -215,5 +219,91 @@ public class KhStudioBootstrapManager {
             }
         }
         f.delete();
+    }
+
+    private static void rewriteTermuxPaths(File prefixDir, String oldPrefix, String newPrefix) {
+        if (prefixDir == null || !prefixDir.exists() || oldPrefix.equals(newPrefix)) return;
+        File[] dirs = new File[]{
+                new File(prefixDir, "bin"),
+                new File(prefixDir, "etc"),
+                new File(prefixDir, "share/termux-tools")
+        };
+        for (File dir : dirs) {
+            rewriteDirRecursive(dir, oldPrefix, newPrefix);
+        }
+    }
+
+    private static void rewriteDirRecursive(File f, String oldPrefix, String newPrefix) {
+        if (f == null || !f.exists()) return;
+        if (f.isDirectory()) {
+            File[] children = f.listFiles();
+            if (children != null) {
+                for (File c : children) rewriteDirRecursive(c, oldPrefix, newPrefix);
+            }
+            return;
+        }
+        // Skip symlink dan file besar (> 512 KB) biar aman & tidak merusak ELF binary
+        try {
+            if (!f.getAbsolutePath().equals(f.getCanonicalPath())) return;
+        } catch (IOException e) {
+            return;
+        }
+        if (!f.isFile() || f.length() == 0 || f.length() > 512 * 1024) return;
+
+        try {
+            byte[] bytes = new byte[(int) f.length()];
+            try (java.io.FileInputStream fis = new java.io.FileInputStream(f)) {
+                int read = 0;
+                while (read < bytes.length) {
+                    int n = fis.read(bytes, read, bytes.length - read);
+                    if (n < 0) break;
+                    read += n;
+                }
+            }
+            // Cek null byte di 256 byte pertama untuk skip ELF/binary
+            int checkLen = Math.min(bytes.length, 256);
+            for (int i = 0; i < checkLen; i++) {
+                if (bytes[i] == 0) return;
+            }
+            String content = new String(bytes, StandardCharsets.UTF_8);
+            if (!content.contains(oldPrefix)) return;
+
+            String updated = content.replace(oldPrefix, newPrefix);
+            boolean wasExec = f.canExecute();
+            try (FileOutputStream fos = new FileOutputStream(f)) {
+                fos.write(updated.getBytes(StandardCharsets.UTF_8));
+            }
+            if (wasExec) chmod(f, 0755);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void writeAptConfig(File prefixDir, File homeDir) {
+        try {
+            File aptDir = new File(prefixDir, "etc/apt");
+            if (!aptDir.exists()) aptDir.mkdirs();
+            String p = prefixDir.getAbsolutePath();
+            String cfg = ""
+                    + "Dir \"" + p + "\";\n"
+                    + "Dir::State \"" + p + "/var/lib/apt\";\n"
+                    + "Dir::Cache \"" + p + "/var/cache/apt\";\n"
+                    + "Dir::Etc \"" + p + "/etc/apt\";\n"
+                    + "Dir::Bin::Methods \"" + p + "/lib/apt/methods\";\n"
+                    + "Dir::Bin::dpkg \"" + p + "/bin/dpkg\";\n"
+                    + "DPkg::Options { \"--admindir=" + p + "/var/lib/dpkg\"; };\n";
+            try (FileOutputStream fos = new FileOutputStream(new File(aptDir, "khstudio-apt.conf"))) {
+                fos.write(cfg.getBytes(StandardCharsets.UTF_8));
+            }
+            File profile = new File(homeDir, ".bashrc");
+            if (!profile.exists()) {
+                String rc = "export PREFIX=\"" + p + "\"\n"
+                        + "export APT_CONFIG=\"" + p + "/etc/apt/khstudio-apt.conf\"\n"
+                        + "export TMPDIR=\"" + p + "/tmp\"\n";
+                try (FileOutputStream fos = new FileOutputStream(profile)) {
+                    fos.write(rc.getBytes(StandardCharsets.UTF_8));
+                }
+            }
+        } catch (Exception ignored) {
+        }
     }
 }
