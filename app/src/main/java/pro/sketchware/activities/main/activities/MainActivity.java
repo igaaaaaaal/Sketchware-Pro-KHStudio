@@ -154,6 +154,9 @@ public class MainActivity extends BasePermissionAppCompatActivity {
         binding = MainBinding.inflate(getLayoutInflater());
 
         setContentView(binding.getRoot());
+        if (savedInstanceState == null) {
+            pro.sketchware.khstudio.ui.SplashOverlayHelper.attach(this);
+        }
         setSupportActionBar(binding.toolbar);
 
         binding.statusBarOverlapper.setMinimumHeight(UI.getStatusBarHeight(this));
