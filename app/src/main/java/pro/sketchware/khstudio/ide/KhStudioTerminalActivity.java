@@ -20,6 +20,8 @@ import android.widget.Button;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.app.AlertDialog;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -43,6 +45,8 @@ public class KhStudioTerminalActivity extends AppCompatActivity implements Termi
     private boolean altPressed = false;
     private Button btnCtrl;
     private Button btnAlt;
+    private Button btnBootstrap;
+    private File currentWorkDir;
     private TextView pathLabel;
     private float textSizeSp = 12f;
 
@@ -55,6 +59,7 @@ public class KhStudioTerminalActivity extends AppCompatActivity implements Termi
 
         String scId = getIntent().getStringExtra(EXTRA_SC_ID);
         File workDir = resolveWorkDir(scId);
+        currentWorkDir = workDir;
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -95,6 +100,14 @@ public class KhStudioTerminalActivity extends AppCompatActivity implements Termi
         titleBox.addView(title);
         titleBox.addView(pathLabel);
         toolbar.addView(titleBox, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (!KhStudioBootstrapManager.isInstalled(this)) {
+            btnBootstrap = makeKeyBtn("Linux", "#3F2E14", "#E6C27A", "#B88424");
+            btnBootstrap.setOnClickListener(v -> confirmInstallBootstrap());
+            LinearLayout.LayoutParams bsLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30));
+            bsLp.setMarginEnd(dp(6));
+            toolbar.addView(btnBootstrap, bsLp);
+        }
 
         Button btnKeyboard = makeKeyBtn("KB", "#232C3D", "#E2E8F0", "#334155");
         btnKeyboard.setOnClickListener(v -> showKeyboard());
@@ -173,16 +186,99 @@ public class KhStudioTerminalActivity extends AppCompatActivity implements Termi
     }
 
     private void startSession(File workDir) {
-        String shell = "/system/bin/sh";
-        String cwd = workDir.exists() ? workDir.getAbsolutePath() : Environment.getExternalStorageDirectory().getAbsolutePath();
-        String[] env = new String[]{
-                "HOME=" + getFilesDir().getAbsolutePath(),
-                "TERM=xterm-256color",
-                "PATH=/sbin:/system/sbin:/system/bin:/system/xbin:/vendor/bin",
-                "PWD=" + cwd
-        };
-        session = new TerminalSession(shell, cwd, new String[]{}, env, 2000, this);
+        if (session != null) {
+            session.finishIfRunning();
+        }
+        String cwd = (workDir != null && workDir.exists())
+                ? workDir.getAbsolutePath()
+                : Environment.getExternalStorageDirectory().getAbsolutePath();
+
+        boolean hasLinux = KhStudioBootstrapManager.isInstalled(this);
+        String prefix = KhStudioBootstrapManager.getPrefixDir(this).getAbsolutePath();
+        String home = KhStudioBootstrapManager.getHomeDir(this).getAbsolutePath();
+        String shell = hasLinux ? KhStudioBootstrapManager.getBashFile(this).getAbsolutePath() : "/system/bin/sh";
+
+        String[] env = hasLinux
+                ? new String[]{
+                        "HOME=" + home,
+                        "PREFIX=" + prefix,
+                        "TMPDIR=" + prefix + "/tmp",
+                        "LD_LIBRARY_PATH=" + prefix + "/lib",
+                        "PATH=" + prefix + "/bin:" + prefix + "/bin/applets:/system/bin:/system/xbin",
+                        "TERM=xterm-256color",
+                        "LANG=en_US.UTF-8",
+                        "PWD=" + cwd
+                }
+                : new String[]{
+                        "HOME=" + getFilesDir().getAbsolutePath(),
+                        "TERM=xterm-256color",
+                        "PATH=/sbin:/system/sbin:/system/bin:/system/xbin:/vendor/bin",
+                        "PWD=" + cwd
+                };
+
+        String[] args = hasLinux ? new String[]{"-l"} : new String[]{};
+        session = new TerminalSession(shell, cwd, args, env, 2000, this);
         terminalView.attachSession(session);
+        pathLabel.setText((hasLinux ? "bash • " : "sh • ") + cwd);
+    }
+
+    private void confirmInstallBootstrap() {
+        String arch = KhStudioBootstrapManager.detectArch();
+        new AlertDialog.Builder(this)
+                .setTitle("Install Linux Environment")
+                .setMessage("Download & ekstrak bootstrap-" + arch + ".zip ke KHStudio Code?\n\nSetelah selesai, terminal otomatis pakai bash lengkap (di dalam aplikasi, tanpa Termux).")
+                .setPositiveButton("Install", (d, w) -> runBootstrapInstall())
+                .setNegativeButton("Batal", null)
+                .show();
+    }
+
+    private void runBootstrapInstall() {
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setPadding(dp(20), dp(16), dp(20), dp(12));
+
+        TextView msg = new TextView(this);
+        msg.setText("Menyiapkan download...");
+        wrap.addView(msg);
+
+        ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        pb.setMax(100);
+        pb.setProgress(0);
+        LinearLayout.LayoutParams pbLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pbLp.topMargin = dp(12);
+        wrap.addView(pb, pbLp);
+
+        AlertDialog progressDialog = new AlertDialog.Builder(this)
+                .setTitle("Installing Linux...")
+                .setView(wrap)
+                .setCancelable(false)
+                .show();
+
+        new Thread(() -> {
+            try {
+                KhStudioBootstrapManager.install(getApplicationContext(), (text, percent) ->
+                        runOnUiThread(() -> {
+                            msg.setText(text);
+                            pb.setProgress(percent);
+                        }));
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    if (btnBootstrap != null) btnBootstrap.setVisibility(View.GONE);
+                    Toast.makeText(this, "Linux environment siap! Memuat bash...", Toast.LENGTH_SHORT).show();
+                    startSession(currentWorkDir);
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    new AlertDialog.Builder(this)
+                            .setTitle("Install Gagal")
+                            .setMessage(e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName())
+                            .setPositiveButton("OK", null)
+                            .show();
+                });
+            }
+        }).start();
     }
 
     private void sendKey(String text) {

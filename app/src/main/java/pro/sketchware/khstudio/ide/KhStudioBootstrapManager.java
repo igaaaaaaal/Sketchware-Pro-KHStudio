@@ -1,0 +1,219 @@
+package pro.sketchware.khstudio.ide;
+
+import android.content.Context;
+import android.os.Build;
+import android.system.Os;
+
+import java.io.BufferedInputStream;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+public class KhStudioBootstrapManager {
+
+    public interface ProgressCallback {
+        void onProgress(String message, int percent);
+    }
+
+    public static File getPrefixDir(Context ctx) {
+        return new File(ctx.getFilesDir(), "usr");
+    }
+
+    public static File getHomeDir(Context ctx) {
+        return new File(ctx.getFilesDir(), "home");
+    }
+
+    public static File getBashFile(Context ctx) {
+        return new File(getPrefixDir(ctx), "bin/bash");
+    }
+
+    public static boolean isInstalled(Context ctx) {
+        File bash = getBashFile(ctx);
+        return bash.exists() && bash.canExecute();
+    }
+
+    public static String detectArch() {
+        for (String abi : Build.SUPPORTED_ABIS) {
+            if ("arm64-v8a".equals(abi)) return "aarch64";
+            if ("armeabi-v7a".equals(abi) || "armeabi".equals(abi)) return "arm";
+            if ("x86_64".equals(abi)) return "x86_64";
+            if ("x86".equals(abi)) return "i686";
+        }
+        return "aarch64";
+    }
+
+    public static String getBootstrapUrl(String arch) {
+        return "https://github.com/termux/termux-packages/releases/latest/download/bootstrap-" + arch + ".zip";
+    }
+
+    public static void install(Context ctx, ProgressCallback cb) throws Exception {
+        String arch = detectArch();
+        String urlStr = getBootstrapUrl(arch);
+
+        File filesDir = ctx.getFilesDir();
+        File prefixDir = getPrefixDir(ctx);
+        File stagingDir = new File(filesDir, "usr-staging");
+        File homeDir = getHomeDir(ctx);
+        File tmpDir = new File(prefixDir, "tmp");
+
+        deleteRecursive(stagingDir);
+        if (!stagingDir.mkdirs()) {
+            throw new IOException("Gagal membuat folder staging: " + stagingDir.getAbsolutePath());
+        }
+
+        File zipFile = new File(ctx.getCacheDir(), "kh_bootstrap_" + arch + ".zip");
+        if (zipFile.exists()) zipFile.delete();
+
+        // 1. Download bootstrap zip
+        cb.onProgress("Downloading bootstrap-" + arch + ".zip...", 5);
+        downloadWithRedirects(urlStr, zipFile, cb);
+
+        // 2. Extract zip & collect SYMLINKS.txt
+        cb.onProgress("Extracting Linux environment...", 60);
+        try (ZipInputStream zis = new ZipInputStream(new BufferedInputStream(new java.io.FileInputStream(zipFile)))) {
+            byte[] buffer = new byte[16384];
+            ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                String name = entry.getName();
+                if ("SYMLINKS.txt".equals(name)) {
+                    BufferedReader br = new BufferedReader(new InputStreamReader(zis, StandardCharsets.UTF_8));
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        int sep = line.indexOf('←');
+                        if (sep <= 0) continue;
+                        String target = line.substring(0, sep);
+                        String linkRel = line.substring(sep + 1);
+                        File linkFile = new File(stagingDir, linkRel);
+                        File parent = linkFile.getParentFile();
+                        if (parent != null && !parent.exists()) parent.mkdirs();
+                        if (linkFile.exists()) linkFile.delete();
+                        try {
+                            Os.symlink(target, linkFile.getAbsolutePath());
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    continue;
+                }
+
+                File outFile = new File(stagingDir, name);
+                if (entry.isDirectory()) {
+                    outFile.mkdirs();
+                } else {
+                    File parent = outFile.getParentFile();
+                    if (parent != null && !parent.exists()) parent.mkdirs();
+                    try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                        int read;
+                        while ((read = zis.read(buffer)) != -1) {
+                            fos.write(buffer, 0, read);
+                        }
+                    }
+                    if (name.startsWith("bin/")
+                            || name.startsWith("libexec/")
+                            || name.startsWith("lib/apt/methods/")) {
+                        chmod(outFile, 0755);
+                    }
+                }
+            }
+        } finally {
+            if (zipFile.exists()) zipFile.delete();
+        }
+
+        // 3. Swap staging -> files/usr
+        cb.onProgress("Finalizing permissions...", 90);
+        if (prefixDir.exists()) {
+            deleteRecursive(prefixDir);
+        }
+        if (!stagingDir.renameTo(prefixDir)) {
+            throw new IOException("Gagal memindahkan staging ke " + prefixDir.getAbsolutePath());
+        }
+
+        if (!homeDir.exists()) homeDir.mkdirs();
+        if (!tmpDir.exists()) tmpDir.mkdirs();
+        chmod(new File(prefixDir, "bin"), 0755);
+        chmod(tmpDir, 0777);
+
+        cb.onProgress("Linux bootstrap ready!", 100);
+    }
+
+    private static void downloadWithRedirects(String urlStr, File dest, ProgressCallback cb) throws IOException {
+        String current = urlStr;
+        HttpURLConnection conn = null;
+        for (int i = 0; i < 6; i++) {
+            URL url = new URL(current);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            conn.setRequestProperty("User-Agent", "KHStudio-Code");
+            int code = conn.getResponseCode();
+            if (code == HttpURLConnection.HTTP_MOVED_TEMP
+                    || code == HttpURLConnection.HTTP_MOVED_PERM
+                    || code == 307 || code == 308) {
+                String loc = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (loc == null || loc.isEmpty()) throw new IOException("Redirect kosong dari server");
+                current = loc;
+                continue;
+            }
+            if (code < 200 || code >= 300) {
+                conn.disconnect();
+                throw new IOException("HTTP " + code + " saat download bootstrap");
+            }
+            break;
+        }
+
+        if (conn == null) throw new IOException("Gagal membuka koneksi download");
+
+        long total = conn.getContentLengthLong();
+        long downloaded = 0;
+        int lastPct = 5;
+
+        try (InputStream in = new BufferedInputStream(conn.getInputStream());
+             FileOutputStream out = new FileOutputStream(dest)) {
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                out.write(buf, 0, n);
+                downloaded += n;
+                if (total > 0) {
+                    int pct = 5 + (int) ((downloaded * 50L) / total);
+                    if (pct >= lastPct + 3) {
+                        lastPct = pct;
+                        long mbDown = downloaded / (1024 * 1024);
+                        long mbTotal = total / (1024 * 1024);
+                        cb.onProgress("Downloading... " + mbDown + " / " + mbTotal + " MB", pct);
+                    }
+                }
+            }
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    private static void chmod(File f, int mode) {
+        if (f == null || !f.exists()) return;
+        try {
+            Os.chmod(f.getAbsolutePath(), mode);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void deleteRecursive(File f) {
+        if (f == null || !f.exists()) return;
+        if (f.isDirectory()) {
+            File[] children = f.listFiles();
+            if (children != null) {
+                for (File c : children) deleteRecursive(c);
+            }
+        }
+        f.delete();
+    }
+}
