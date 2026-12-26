@@ -342,6 +342,48 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
             binding.pinText.setText(R.string.common_word_pin_project);
         }
 
+        try {
+            android.view.ViewGroup optionsParent = (android.view.ViewGroup) binding.projectConfig.getParent();
+            if (optionsParent != null && optionsParent.findViewWithTag("kh_git_option") == null) {
+                float d = activity.getResources().getDisplayMetrics().density;
+                android.widget.LinearLayout gitRow = new android.widget.LinearLayout(activity);
+                gitRow.setTag("kh_git_option");
+                gitRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+                gitRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                gitRow.setPadding((int) (24 * d), (int) (14 * d), (int) (24 * d), (int) (14 * d));
+                android.util.TypedValue outValue = new android.util.TypedValue();
+                activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
+                gitRow.setBackgroundResource(outValue.resourceId);
+
+                android.widget.ImageView icon = new android.widget.ImageView(activity);
+                icon.setImageResource(R.drawable.ic_mtrl_box);
+                icon.setColorFilter(binding.pinIcon.getImageTintList() != null
+                        ? binding.pinIcon.getImageTintList().getDefaultColor()
+                        : 0xFFE6C27A);
+                android.widget.LinearLayout.LayoutParams iconLp =
+                        new android.widget.LinearLayout.LayoutParams((int) (24 * d), (int) (24 * d));
+                iconLp.setMarginEnd((int) (16 * d));
+                gitRow.addView(icon, iconLp);
+
+                android.widget.TextView label = new android.widget.TextView(activity);
+                label.setText("Git & GitHub");
+                label.setTextSize(16f);
+                label.setTextColor(binding.pinText.getCurrentTextColor());
+                gitRow.addView(label);
+
+                gitRow.setOnClickListener(v -> {
+                    projectOptionsBSD.dismiss();
+                    String scId = MapUtils.c(projectMap, "sc_id");
+                    String appName = MapUtils.c(projectMap, "my_app_name");
+                    pro.sketchware.khstudio.git.ProjectGitDialogHelper.show(activity, scId, appName);
+                });
+
+                int insertIdx = Math.max(0, optionsParent.indexOfChild(binding.projectConfig));
+                optionsParent.addView(gitRow, insertIdx);
+            }
+        } catch (Throwable ignored) {
+        }
+
         projectOptionsBSD.show();
     }
 
