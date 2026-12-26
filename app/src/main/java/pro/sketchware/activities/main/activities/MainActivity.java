@@ -136,7 +136,18 @@ public class MainActivity extends BasePermissionAppCompatActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        SplashScreen.installSplashScreen(this);
+        SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
+        splashScreen.setOnExitAnimationListener(splashViewProvider -> {
+            View splashView = splashViewProvider.getView();
+            splashView.animate()
+                    .alpha(0f)
+                    .scaleX(1.06f)
+                    .scaleY(1.06f)
+                    .setDuration(420L)
+                    .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
+                    .withEndAction(splashViewProvider::remove)
+                    .start();
+        });
         super.onCreate(savedInstanceState);
         enableEdgeToEdgeNoContrast();
 

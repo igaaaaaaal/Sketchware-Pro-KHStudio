@@ -4,26 +4,57 @@
     android:viewportWidth="512"
     android:viewportHeight="512">
 
-    <!-- Huruf K -->
+    <!-- Soft outer glow -->
     <path
-        android:fillColor="@color/splash_content_color"
-        android:pathData="M150,176 h30 v160 h-30 z" />
-    <path
-        android:fillColor="@color/splash_content_color"
-        android:pathData="M180,256 L224,176 h34 L212,256 z" />
-    <path
-        android:fillColor="@color/splash_content_color"
-        android:pathData="M180,256 L212,256 L258,336 h-34 z" />
+        android:fillColor="#1AD4AF37"
+        android:pathData="M256,88 a168,168 0 1,0 0,336 a168,168 0 1,0 0,-336 z" />
 
-    <!-- Huruf H -->
+    <!-- Emblem dark plate -->
     <path
-        android:fillColor="@color/splash_content_color"
-        android:pathData="M276,176 h30 v160 h-30 z" />
+        android:fillColor="#111827"
+        android:pathData="M156,120 h200 a36,36 0 0,1 36,36 v200 a36,36 0 0,1 -36,36 h-200 a36,36 0 0,1 -36,-36 v-200 a36,36 0 0,1 36,-36 z" />
+
+    <!-- Luxury gold border -->
     <path
-        android:fillColor="@color/splash_content_color"
-        android:pathData="M332,176 h30 v160 h-30 z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="6"
+        android:strokeAlpha="0.85"
+        android:pathData="M156,120 h200 a36,36 0 0,1 36,36 v200 a36,36 0 0,1 -36,36 h-200 a36,36 0 0,1 -36,-36 v-200 a36,36 0 0,1 36,-36 z" />
+
+    <!-- Subtle inner hairline -->
     <path
-        android:fillColor="@color/splash_content_color"
-        android:pathData="M306,242 h26 v28 h-26 z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeAlpha="0.12"
+        android:pathData="M164,132 h184 a24,24 0 0,1 24,24 v200 a24,24 0 0,1 -24,24 h-184 a24,24 0 0,1 -24,-24 v-200 a24,24 0 0,1 24,-24 z" />
+
+    <!-- Huruf K (champagne gold) -->
+    <path
+        android:fillColor="#F3E5AB"
+        android:pathData="M158,184 h28 v144 h-28 z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M186,256 L232,184 h34 L216,256 z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M186,256 L216,256 L266,328 h-34 z" />
+
+    <!-- Huruf H (crisp ivory) -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M280,184 h28 v144 h-28 z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M328,184 h28 v144 h-28 z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M308,243 h20 v26 h-20 z" />
+
+    <!-- Accent dot -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M256,358 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
 
 </vector>
