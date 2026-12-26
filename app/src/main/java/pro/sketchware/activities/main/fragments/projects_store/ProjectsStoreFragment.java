@@ -9,6 +9,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -32,12 +33,16 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 
 import mod.hilal.saif.activities.tools.AppSettings;
+import pro.sketchware.khstudio.git.LocalGitManager;
 
 public class ProjectsStoreFragment extends Fragment {
 
@@ -45,7 +50,6 @@ public class ProjectsStoreFragment extends Fragment {
     private TextView statusText;
     private ProgressBar progressBar;
     private Button refreshButton;
-    private LinearLayout rootContainer;
 
     @Nullable
     @Override
@@ -60,21 +64,19 @@ public class ProjectsStoreFragment extends Fragment {
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(0xFF0A0E17);
 
-        rootContainer = new LinearLayout(ctx);
+        LinearLayout rootContainer = new LinearLayout(ctx);
         rootContainer.setOrientation(LinearLayout.VERTICAL);
         rootContainer.setPadding(pad, pad, pad, bottomPad);
         scroll.addView(rootContainer, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Header row
         LinearLayout header = new LinearLayout(ctx);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         LinearLayout titleWrap = new LinearLayout(ctx);
         titleWrap.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        header.addView(titleWrap, titleLp);
+        header.addView(titleWrap, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView title = new TextView(ctx);
         title.setText("GitHub Hub");
@@ -84,7 +86,7 @@ public class ProjectsStoreFragment extends Fragment {
         titleWrap.addView(title);
 
         statusText = new TextView(ctx);
-        statusText.setText("Repository & project sync");
+        statusText.setText("Local Git (JGit) & GitHub sync");
         statusText.setTextColor(0xFF8FA0B5);
         statusText.setTextSize(12f);
         titleWrap.addView(statusText);
@@ -129,6 +131,24 @@ public class ProjectsStoreFragment extends Fragment {
 
     private SharedPreferences getProjectGitPrefs() {
         return requireContext().getSharedPreferences("khstudio_git_projects", Context.MODE_PRIVATE);
+    }
+
+    private File resolveProjectDir(String scId) {
+        String custom = getProjectGitPrefs().getString("scid_to_dir:" + scId, "").trim();
+        if (!custom.isEmpty()) {
+            return new File(custom);
+        }
+        File ext = Environment.getExternalStorageDirectory();
+        File[] candidates = new File[]{
+                new File(ext, ".khstudio/data/" + scId),
+                new File(ext, ".sketchware/data/" + scId),
+                new File(ext, ".sketchware/mysc/" + scId),
+                new File(ext, "Sketchware/data/" + scId)
+        };
+        for (File c : candidates) {
+            if (c.exists()) return c;
+        }
+        return candidates[1];
     }
 
     private void loadGitHubState() {
@@ -177,7 +197,7 @@ public class ProjectsStoreFragment extends Fragment {
         card.addView(heading);
 
         TextView desc = new TextView(ctx);
-        desc.setText("Add your GitHub Personal Access Token in Settings to view repositories and link them to your local projects.");
+        desc.setText("Add your GitHub Personal Access Token in Settings to view repositories and run full local Git (commit, push, pull, branch, log).");
         desc.setTextColor(0xFF8FA0B5);
         desc.setTextSize(13f);
         desc.setGravity(Gravity.CENTER);
@@ -241,8 +261,7 @@ public class ProjectsStoreFragment extends Fragment {
                                 return;
                             }
                             for (int i = 0; i < arr.length(); i++) {
-                                JSONObject repo = arr.getJSONObject(i);
-                                addRepoCard(repo);
+                                addRepoCard(arr.getJSONObject(i));
                             }
                         } catch (Exception e) {
                             statusText.setText("Parse error");
@@ -268,9 +287,7 @@ public class ProjectsStoreFragment extends Fragment {
                     addMessageCard("Failed to reach GitHub: " + err);
                 });
             } finally {
-                if (conn != null) {
-                    conn.disconnect();
-                }
+                if (conn != null) conn.disconnect();
             }
         }).start();
     }
@@ -305,6 +322,10 @@ public class ProjectsStoreFragment extends Fragment {
         String language = repo.optString("language", "");
         boolean isPrivate = repo.optBoolean("private", false);
         String linkedScId = getProjectGitPrefs().getString("repo_to_scid:" + fullName, "");
+        String activeBranch = linkedScId.isEmpty()
+                ? defaultBranch
+                : getProjectGitPrefs().getString("scid_to_branch:" + linkedScId, defaultBranch);
+        boolean hasLocalGit = !linkedScId.isEmpty() && LocalGitManager.isRepo(resolveProjectDir(linkedScId));
 
         LinearLayout card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -327,12 +348,12 @@ public class ProjectsStoreFragment extends Fragment {
 
         StringBuilder meta = new StringBuilder();
         meta.append(isPrivate ? "Private" : "Public");
-        meta.append(" • ").append(defaultBranch);
+        meta.append(" • ").append(activeBranch);
         if (!language.isEmpty() && !"null".equals(language)) {
             meta.append(" • ").append(language);
         }
         if (!linkedScId.isEmpty()) {
-            meta.append(" • Linked: ID ").append(linkedScId);
+            meta.append(" • ID ").append(linkedScId).append(hasLocalGit ? " (.git OK)" : " (not init)");
         }
 
         TextView metaView = new TextView(ctx);
@@ -342,45 +363,78 @@ public class ProjectsStoreFragment extends Fragment {
         metaView.setPadding(0, (int) (4 * d), 0, 0);
         card.addView(metaView);
 
-        card.setOnClickListener(v -> showRepoActionsDialog(fullName, defaultBranch, htmlUrl, cloneUrl, linkedScId));
+        card.setOnClickListener(v -> showRepoActionsDialog(fullName, activeBranch, htmlUrl, cloneUrl, linkedScId));
     }
 
-    private void showRepoActionsDialog(String fullName, String defaultBranch, String htmlUrl, String cloneUrl, String linkedScId) {
+    private void showRepoActionsDialog(String fullName, String activeBranch, String htmlUrl, String cloneUrl, String linkedScId) {
         Context ctx = requireContext();
-        String linkLabel = linkedScId.isEmpty()
-                ? "Link to local project (sc_id)"
-                : "Unlink from project ID " + linkedScId;
-        String[] actions = {
-                linkLabel,
-                "Copy clone URL",
-                "Open in browser"
-        };
+        List<String> items = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+
+        if (linkedScId.isEmpty()) {
+            items.add("Link to local project (sc_id)");
+            actions.add(() -> showLinkProjectDialog(fullName, activeBranch));
+        } else {
+            File dir = resolveProjectDir(linkedScId);
+            boolean isGit = LocalGitManager.isRepo(dir);
+
+            if (!isGit) {
+                items.add("Git Init & Connect Remote");
+                actions.add(() -> runGitTask("Init Git repo...", () -> LocalGitManager.initAndLink(dir, cloneUrl, activeBranch)));
+            } else {
+                items.add("Git Status (changed files)");
+                actions.add(() -> runGitStatus(dir, fullName));
+
+                items.add("Commit All Changes");
+                actions.add(() -> showCommitDialog(dir, fullName));
+
+                items.add("Push to GitHub (" + activeBranch + ")");
+                actions.add(() -> runGitTask("Pushing to origin/" + activeBranch + "...",
+                        () -> LocalGitManager.push(requireContext(), dir, cloneUrl, activeBranch)));
+
+                items.add("Pull from GitHub");
+                actions.add(() -> runGitTask("Pulling latest changes...",
+                        () -> LocalGitManager.pull(requireContext(), dir)));
+
+                items.add("Branches (switch / create)");
+                actions.add(() -> showBranchDialog(dir, linkedScId, activeBranch));
+
+                items.add("Commit History (last 20)");
+                actions.add(() -> runGitLog(dir, fullName));
+            }
+
+            items.add("Set local folder path");
+            actions.add(() -> showFolderPathDialog(linkedScId, dir));
+
+            items.add("Unlink from project ID " + linkedScId);
+            actions.add(() -> {
+                getProjectGitPrefs().edit()
+                        .remove("repo_to_scid:" + fullName)
+                        .remove("scid_to_repo:" + linkedScId)
+                        .remove("scid_to_branch:" + linkedScId)
+                        .apply();
+                Toast.makeText(ctx, "Unlinked " + fullName, Toast.LENGTH_SHORT).show();
+                loadGitHubState();
+            });
+        }
+
+        items.add("Copy clone URL");
+        actions.add(() -> {
+            ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("Git Clone URL", cloneUrl));
+                Toast.makeText(ctx, "Clone URL copied", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        if (!htmlUrl.isEmpty()) {
+            items.add("Open in browser");
+            actions.add(() -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(htmlUrl))));
+        }
 
         new MaterialAlertDialogBuilder(ctx)
                 .setTitle(fullName)
-                .setItems(actions, (dialog, which) -> {
-                    if (which == 0) {
-                        if (linkedScId.isEmpty()) {
-                            showLinkProjectDialog(fullName, defaultBranch);
-                        } else {
-                            getProjectGitPrefs().edit()
-                                    .remove("repo_to_scid:" + fullName)
-                                    .remove("scid_to_repo:" + linkedScId)
-                                    .remove("scid_to_branch:" + linkedScId)
-                                    .apply();
-                            Toast.makeText(ctx, "Unlinked " + fullName, Toast.LENGTH_SHORT).show();
-                            loadGitHubState();
-                        }
-                    } else if (which == 1) {
-                        ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
-                        if (cm != null) {
-                            cm.setPrimaryClip(ClipData.newPlainText("Git Clone URL", cloneUrl));
-                            Toast.makeText(ctx, "Clone URL copied", Toast.LENGTH_SHORT).show();
-                        }
-                    } else if (which == 2 && !htmlUrl.isEmpty()) {
-                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(htmlUrl)));
-                    }
-                })
+                .setItems(items.toArray(new String[0]), (dialog, which) -> actions.get(which).run())
                 .setNegativeButton("Close", null)
                 .show();
     }
@@ -416,6 +470,219 @@ public class ProjectsStoreFragment extends Fragment {
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
+    }
+
+    private void showFolderPathDialog(String scId, File currentDir) {
+        Context ctx = requireContext();
+        int pad = (int) (20 * ctx.getResources().getDisplayMetrics().density);
+        LinearLayout wrap = new LinearLayout(ctx);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setPadding(pad, pad / 2, pad, 0);
+
+        EditText input = new EditText(ctx);
+        input.setHint("/storage/emulated/0/.sketchware/data/" + scId);
+        input.setText(currentDir.getAbsolutePath());
+        wrap.addView(input);
+
+        new MaterialAlertDialogBuilder(ctx)
+                .setTitle("Local Folder (ID " + scId + ")")
+                .setView(wrap)
+                .setPositiveButton("Save", (d, w) -> {
+                    String path = input.getText().toString().trim();
+                    if (!path.isEmpty()) {
+                        getProjectGitPrefs().edit().putString("scid_to_dir:" + scId, path).apply();
+                        Toast.makeText(ctx, "Folder path updated", Toast.LENGTH_SHORT).show();
+                        loadGitHubState();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void showCommitDialog(File dir, String fullName) {
+        Context ctx = requireContext();
+        int pad = (int) (20 * ctx.getResources().getDisplayMetrics().density);
+        LinearLayout wrap = new LinearLayout(ctx);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setPadding(pad, pad / 2, pad, 0);
+
+        EditText input = new EditText(ctx);
+        input.setHint("Commit message (e.g. feat: update UI)");
+        wrap.addView(input);
+
+        new MaterialAlertDialogBuilder(ctx)
+                .setTitle("Commit • " + fullName)
+                .setView(wrap)
+                .setPositiveButton("Commit", (d, w) -> {
+                    String msg = input.getText().toString().trim();
+                    runGitTask("Committing changes...", () -> LocalGitManager.commitAll(requireContext(), dir, msg));
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void showBranchDialog(File dir, String scId, String currentBranch) {
+        progressBar.setVisibility(View.VISIBLE);
+        new Thread(() -> {
+            try {
+                List<String> branches = LocalGitManager.listBranches(dir);
+                if (!isAdded()) return;
+                requireActivity().runOnUiThread(() -> {
+                    if (!isAdded()) return;
+                    progressBar.setVisibility(View.GONE);
+                    List<String> options = new ArrayList<>(branches);
+                    options.add("+ Create new branch");
+
+                    new MaterialAlertDialogBuilder(requireContext())
+                            .setTitle("Branches (current: " + currentBranch + ")")
+                            .setItems(options.toArray(new String[0]), (d, which) -> {
+                                if (which == branches.size()) {
+                                    showCreateBranchDialog(dir, scId);
+                                } else {
+                                    String target = branches.get(which);
+                                    runGitTask("Switching to " + target + "...", () -> {
+                                        LocalGitManager.checkoutBranch(dir, target, false);
+                                        getProjectGitPrefs().edit().putString("scid_to_branch:" + scId, target).apply();
+                                        return "Switched to branch " + target;
+                                    });
+                                }
+                            })
+                            .setNegativeButton("Close", null)
+                            .show();
+                });
+            } catch (Exception e) {
+                showAsyncError(e);
+            }
+        }).start();
+    }
+
+    private void showCreateBranchDialog(File dir, String scId) {
+        Context ctx = requireContext();
+        int pad = (int) (20 * ctx.getResources().getDisplayMetrics().density);
+        LinearLayout wrap = new LinearLayout(ctx);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setPadding(pad, pad / 2, pad, 0);
+
+        EditText input = new EditText(ctx);
+        input.setHint("New branch name (e.g. feat/new-ui)");
+        input.setSingleLine(true);
+        wrap.addView(input);
+
+        new MaterialAlertDialogBuilder(ctx)
+                .setTitle("Create Branch")
+                .setView(wrap)
+                .setPositiveButton("Create", (d, w) -> {
+                    String name = input.getText().toString().trim();
+                    if (name.isEmpty()) return;
+                    runGitTask("Creating branch " + name + "...", () -> {
+                        LocalGitManager.checkoutBranch(dir, name, true);
+                        getProjectGitPrefs().edit().putString("scid_to_branch:" + scId, name).apply();
+                        return "Created & switched to " + name;
+                    });
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void runGitStatus(File dir, String fullName) {
+        progressBar.setVisibility(View.VISIBLE);
+        new Thread(() -> {
+            try {
+                LocalGitManager.StatusResult st = LocalGitManager.getStatus(dir);
+                String branch = LocalGitManager.getCurrentBranch(dir);
+                StringBuilder sb = new StringBuilder();
+                sb.append("Branch: ").append(branch).append("
+");
+                sb.append("Path: ").append(dir.getAbsolutePath()).append("
+
+");
+                if (st.totalChanges() == 0) {
+                    sb.append("Working tree clean.");
+                } else {
+                    appendList(sb, "Modified", st.modified);
+                    appendList(sb, "Added", st.added);
+                    appendList(sb, "Untracked", st.untracked);
+                    appendList(sb, "Removed", st.removed);
+                    appendList(sb, "Missing", st.missing);
+                }
+                showResultDialog("Status • " + fullName, sb.toString().trim());
+            } catch (Exception e) {
+                showAsyncError(e);
+            }
+        }).start();
+    }
+
+    private void runGitLog(File dir, String fullName) {
+        progressBar.setVisibility(View.VISIBLE);
+        new Thread(() -> {
+            try {
+                List<String> logs = LocalGitManager.getRecentLog(dir, 20);
+                String msg = logs.isEmpty() ? "No commits yet." : TextUtils.join("
+
+", logs);
+                showResultDialog("History • " + fullName, msg);
+            } catch (Exception e) {
+                showAsyncError(e);
+            }
+        }).start();
+    }
+
+    private interface GitTask {
+        String run() throws Exception;
+    }
+
+    private void runGitTask(String loadingMsg, GitTask task) {
+        progressBar.setVisibility(View.VISIBLE);
+        Toast.makeText(requireContext(), loadingMsg, Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                String result = task.run();
+                if (!isAdded()) return;
+                requireActivity().runOnUiThread(() -> {
+                    if (!isAdded()) return;
+                    progressBar.setVisibility(View.GONE);
+                    showResultDialog("Git Result", result);
+                    loadGitHubState();
+                });
+            } catch (Exception e) {
+                showAsyncError(e);
+            }
+        }).start();
+    }
+
+    private void showResultDialog(String title, String message) {
+        if (!isAdded()) return;
+        requireActivity().runOnUiThread(() -> {
+            if (!isAdded()) return;
+            progressBar.setVisibility(View.GONE);
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(title)
+                    .setMessage(message)
+                    .setPositiveButton("OK", null)
+                    .show();
+        });
+    }
+
+    private void showAsyncError(Exception e) {
+        String err = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+        showResultDialog("Git Error", err);
+    }
+
+    private void appendList(StringBuilder sb, String label, List<String> list) {
+        if (list.isEmpty()) return;
+        sb.append(label).append(" (").append(list.size()).append("):
+");
+        int max = Math.min(list.size(), 15);
+        for (int i = 0; i < max; i++) {
+            sb.append("• ").append(list.get(i)).append("
+");
+        }
+        if (list.size() > max) {
+            sb.append("... and ").append(list.size() - max).append(" more
+");
+        }
+        sb.append("
+");
     }
 
     private GradientDrawable roundRect(int fill, float radius, int stroke, float strokeWidth) {
