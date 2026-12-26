@@ -113,6 +113,22 @@ public class SrcCodeEditor extends BaseAppCompatActivity {
     private String scId;
     private String activityName;
 
+    public static void applyKhEditorSettings(Context c, CodeEditor ed) {
+        SharedPreferences kh = c.getSharedPreferences("khstudio_settings", Context.MODE_PRIVATE);
+        if (kh.contains("editor_font_size")) {
+            ed.setTextSize(kh.getInt("editor_font_size", 14));
+        }
+        if (kh.contains("editor_tab_size")) {
+            ed.setTabWidth(kh.getInt("editor_tab_size", 4));
+        }
+        if (kh.contains("editor_word_wrap")) {
+            ed.setWordwrap(kh.getBoolean("editor_word_wrap", false));
+        }
+        if (kh.contains("editor_line_numbers")) {
+            ed.setLineNumberEnabled(kh.getBoolean("editor_line_numbers", true));
+        }
+    }
+
     public static void loadCESettings(Context c, CodeEditor ed, String prefix) {
         loadCESettings(c, ed, prefix, false);
     }
@@ -129,6 +145,7 @@ public class SrcCodeEditor extends BaseAppCompatActivity {
         if (loadTheme) selectTheme(ed, theme);
         ed.setTextSize(text_size);
         ed.setWordwrap(word_wrap);
+        applyKhEditorSettings(c, ed);
         ed.getProps().symbolPairAutoCompletion = auto_complete_symbol_pairs;
         ed.getComponent(EditorAutoCompletion.class).setEnabled(auto_c);
     }
@@ -366,6 +383,7 @@ public class SrcCodeEditor extends BaseAppCompatActivity {
 
         binding.editor.setTypefaceText(EditorUtils.getTypeface(this));
         binding.editor.setTextSize(16);
+        applyKhEditorSettings(this, binding.editor);
 
         if (fromAndroidManifest) {
             String filePath = FileUtil.getExternalStorageDir() + "/.khstudio/data/" + scId + "/Injection/androidmanifest/activities_components.json";
