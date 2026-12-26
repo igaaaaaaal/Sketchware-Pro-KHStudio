@@ -591,11 +591,8 @@ public class ProjectsStoreFragment extends Fragment {
                 LocalGitManager.StatusResult st = LocalGitManager.getStatus(dir);
                 String branch = LocalGitManager.getCurrentBranch(dir);
                 StringBuilder sb = new StringBuilder();
-                sb.append("Branch: ").append(branch).append("
-");
-                sb.append("Path: ").append(dir.getAbsolutePath()).append("
-
-");
+                sb.append("Branch: ").append(branch).append("\n");
+                sb.append("Path: ").append(dir.getAbsolutePath()).append("\n\n");
                 if (st.totalChanges() == 0) {
                     sb.append("Working tree clean.");
                 } else {
@@ -617,9 +614,7 @@ public class ProjectsStoreFragment extends Fragment {
         new Thread(() -> {
             try {
                 List<String> logs = LocalGitManager.getRecentLog(dir, 20);
-                String msg = logs.isEmpty() ? "No commits yet." : TextUtils.join("
-
-", logs);
+                String msg = logs.isEmpty() ? "No commits yet." : TextUtils.join("\n\n", logs);
                 showResultDialog("History • " + fullName, msg);
             } catch (Exception e) {
                 showAsyncError(e);
@@ -670,19 +665,15 @@ public class ProjectsStoreFragment extends Fragment {
 
     private void appendList(StringBuilder sb, String label, List<String> list) {
         if (list.isEmpty()) return;
-        sb.append(label).append(" (").append(list.size()).append("):
-");
+        sb.append(label).append(" (").append(list.size()).append("):\n");
         int max = Math.min(list.size(), 15);
         for (int i = 0; i < max; i++) {
-            sb.append("• ").append(list.get(i)).append("
-");
+            sb.append("• ").append(list.get(i)).append("\n");
         }
         if (list.size() > max) {
-            sb.append("... and ").append(list.size() - max).append(" more
-");
+            sb.append("... and ").append(list.size() - max).append(" more\n");
         }
-        sb.append("
-");
+        sb.append("\n");
     }
 
     private GradientDrawable roundRect(int fill, float radius, int stroke, float strokeWidth) {
