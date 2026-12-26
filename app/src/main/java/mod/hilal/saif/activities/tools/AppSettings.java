@@ -2,7 +2,11 @@ package mod.hilal.saif.activities.tools;
 
 import static com.besome.sketch.editor.view.ViewEditor.shakeView;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.text.InputType;
+import android.widget.EditText;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -47,6 +51,7 @@ import pro.sketchware.activities.editor.component.ManageCustomComponentActivity;
 import pro.sketchware.activities.settings.SettingsActivity;
 import pro.sketchware.databinding.ActivityAppSettingsBinding;
 import pro.sketchware.databinding.DialogSelectApkToSignBinding;
+import pro.sketchware.khstudio.ai.AiSettingsDialog;
 import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
 
@@ -119,6 +124,33 @@ public class AppSettings extends BaseAppCompatActivity {
         preferences.add(deviceCategory);
 
         deviceCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_folder, Helper.getResString(R.string.main_drawer_title_storage), getString(R.string.app_settings_storage_desc), new ActivityLauncher(StorageUsageActivity.class)), true);
+
+        LibraryCategoryView editorCategory = new LibraryCategoryView(this);
+        editorCategory.setTitle("Editor & Code Style");
+        preferences.add(editorCategory);
+
+        editorCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_article, "Editor & Syntax Preferences", "Font size, tab size, word wrap, line numbers & syntax theme", v -> showEditorPrefsDialog()), true);
+        editorCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_palette, "Editor Syntax Theme", "Set code highlighting theme separately from app theme", v -> showSyntaxThemeDialog()), false);
+
+        LibraryCategoryView toolsCategory = new LibraryCategoryView(this);
+        toolsCategory.setTitle("Tools & Integration");
+        preferences.add(toolsCategory);
+
+        toolsCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_component, "AI Provider & BYOK", "Configure OpenAI, Gemini, Groq, OpenRouter or custom endpoint", v -> AiSettingsDialog.show(this)), true);
+        toolsCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_settings_applications, "Git & GitHub", "Default branch and access token for repository integration", v -> showGitConfigDialog()), false);
+
+        LibraryCategoryView keymapCategory = new LibraryCategoryView(this);
+        keymapCategory.setTitle("Keymap & Shortcuts");
+        preferences.add(keymapCategory);
+
+        keymapCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_list, "Keyboard Shortcuts", "View and customize shortcuts for external keyboards", v -> showKeymapDialog()), false);
+
+        LibraryCategoryView backupCategory = new LibraryCategoryView(this);
+        backupCategory.setTitle("Backup & Build Cache");
+        preferences.add(backupCategory);
+
+        backupCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_box, ".khs Backup Preferences", "Default export folder and auto-backup before build", v -> showBackupPrefsDialog()), true);
+        backupCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_folder, "Clear Build Cache", "Free up space by removing temporary cache files", v -> clearBuildCacheDialog()), false);
 
         preferences.forEach(content::addView);
     }
@@ -306,6 +338,237 @@ public class AppSettings extends BaseAppCompatActivity {
         }.start();
 
         building_dialog.show();
+    }
+
+    private SharedPreferences getKhPrefs() {
+        return getSharedPreferences("khstudio_settings", Context.MODE_PRIVATE);
+    }
+
+    private void showEditorPrefsDialog() {
+        SharedPreferences prefs = getKhPrefs();
+        String[] options = {
+                "Font size: " + prefs.getInt("editor_font_size", 14) + " sp",
+                "Tab size: " + prefs.getInt("editor_tab_size", 4) + " spaces",
+                "Word wrap: " + (prefs.getBoolean("editor_word_wrap", false) ? "ON" : "OFF"),
+                "Line numbers: " + (prefs.getBoolean("editor_line_numbers", true) ? "ON" : "OFF"),
+                "Auto-indent: " + (prefs.getBoolean("editor_auto_indent", true) ? "ON" : "OFF")
+        };
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Editor & Code Style")
+                .setItems(options, (dialog, which) -> {
+                    switch (which) {
+                        case 0 -> {
+                            int current = prefs.getInt("editor_font_size", 14);
+                            int next = switch (current) {
+                                case 12 -> 14;
+                                case 14 -> 16;
+                                case 16 -> 18;
+                                default -> 12;
+                            };
+                            prefs.edit().putInt("editor_font_size", next).apply();
+                            SketchwareUtil.toast("Font size set to " + next + " sp", Toast.LENGTH_SHORT);
+                        }
+                        case 1 -> {
+                            int current = prefs.getInt("editor_tab_size", 4);
+                            int next = current == 4 ? 2 : 4;
+                            prefs.edit().putInt("editor_tab_size", next).apply();
+                            SketchwareUtil.toast("Tab size set to " + next + " spaces", Toast.LENGTH_SHORT);
+                        }
+                        case 2 -> {
+                            boolean next = !prefs.getBoolean("editor_word_wrap", false);
+                            prefs.edit().putBoolean("editor_word_wrap", next).apply();
+                            SketchwareUtil.toast("Word wrap: " + (next ? "ON" : "OFF"), Toast.LENGTH_SHORT);
+                        }
+                        case 3 -> {
+                            boolean next = !prefs.getBoolean("editor_line_numbers", true);
+                            prefs.edit().putBoolean("editor_line_numbers", next).apply();
+                            SketchwareUtil.toast("Line numbers: " + (next ? "ON" : "OFF"), Toast.LENGTH_SHORT);
+                        }
+                        case 4 -> {
+                            boolean next = !prefs.getBoolean("editor_auto_indent", true);
+                            prefs.edit().putBoolean("editor_auto_indent", next).apply();
+                            SketchwareUtil.toast("Auto-indent: " + (next ? "ON" : "OFF"), Toast.LENGTH_SHORT);
+                        }
+                    }
+                    showEditorPrefsDialog();
+                })
+                .setPositiveButton("Done", null)
+                .show();
+    }
+
+    private void showSyntaxThemeDialog() {
+        SharedPreferences prefs = getKhPrefs();
+        String[] themes = {"Follow App Theme", "Dark Luxury", "Dracula", "Monokai", "GitHub Light"};
+        int current = prefs.getInt("editor_syntax_theme", 0);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Editor Syntax Theme")
+                .setSingleChoiceItems(themes, current, (dialog, which) -> {
+                    prefs.edit().putInt("editor_syntax_theme", which).apply();
+                    SketchwareUtil.toast("Syntax theme: " + themes[which], Toast.LENGTH_SHORT);
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.common_word_cancel, null)
+                .show();
+    }
+
+    private void showGitConfigDialog() {
+        SharedPreferences prefs = getKhPrefs();
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(pad, pad / 2, pad, 0);
+
+        EditText branchInput = new EditText(this);
+        branchInput.setHint("Default branch (e.g. main)");
+        branchInput.setText(prefs.getString("git_default_branch", "main"));
+        layout.addView(branchInput);
+
+        EditText tokenInput = new EditText(this);
+        tokenInput.setHint("GitHub Personal Access Token");
+        tokenInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        tokenInput.setText(prefs.getString("git_token", ""));
+        layout.addView(tokenInput);
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Git & GitHub Configuration")
+                .setView(layout)
+                .setPositiveButton(R.string.common_word_save, (d, w) -> {
+                    String branch = branchInput.getText().toString().trim();
+                    String token = tokenInput.getText().toString().trim();
+                    prefs.edit()
+                            .putString("git_default_branch", branch.isEmpty() ? "main" : branch)
+                            .putString("git_token", token)
+                            .apply();
+                    SketchwareUtil.toast("Git settings saved", Toast.LENGTH_SHORT);
+                })
+                .setNegativeButton(R.string.common_word_cancel, null)
+                .show();
+    }
+
+    private void showKeymapDialog() {
+        SharedPreferences prefs = getKhPrefs();
+        String[] actions = {"Save File", "Autocomplete", "Run / Build APK", "Format Code"};
+        String[] keys = {"key_save", "key_autocomplete", "key_build", "key_format"};
+        String[] defaults = {"Ctrl+S", "Ctrl+Space", "F9", "Ctrl+Alt+L"};
+
+        String[] items = new String[actions.length];
+        for (int i = 0; i < actions.length; i++) {
+            items[i] = actions[i] + "  —  " + prefs.getString(keys[i], defaults[i]);
+        }
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Keyboard Shortcuts")
+                .setItems(items, (dialog, which) -> {
+                    EditText input = new EditText(this);
+                    input.setText(prefs.getString(keys[which], defaults[which]));
+                    input.setHint("e.g. " + defaults[which]);
+                    int pad = (int) (20 * getResources().getDisplayMetrics().density);
+                    LinearLayout wrap = new LinearLayout(this);
+                    wrap.setPadding(pad, pad / 2, pad, 0);
+                    wrap.addView(input, new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    new MaterialAlertDialogBuilder(this)
+                            .setTitle("Shortcut: " + actions[which])
+                            .setView(wrap)
+                            .setPositiveButton(R.string.common_word_save, (d, w) -> {
+                                String val = input.getText().toString().trim();
+                                prefs.edit().putString(keys[which], val.isEmpty() ? defaults[which] : val).apply();
+                                showKeymapDialog();
+                            })
+                            .setNegativeButton(R.string.common_word_cancel, null)
+                            .show();
+                })
+                .setPositiveButton("Done", null)
+                .show();
+    }
+
+    private void showBackupPrefsDialog() {
+        SharedPreferences prefs = getKhPrefs();
+        boolean autoBackup = prefs.getBoolean("auto_backup_before_build", false);
+        String backupDir = prefs.getString("backup_export_dir", "/.khstudio/backups");
+
+        String[] items = {
+                "Auto-backup (.khs) before build: " + (autoBackup ? "ON" : "OFF"),
+                "Export folder: " + backupDir
+        };
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(".khs Backup Preferences")
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        boolean next = !autoBackup;
+                        prefs.edit().putBoolean("auto_backup_before_build", next).apply();
+                        SketchwareUtil.toast("Auto-backup: " + (next ? "ON" : "OFF"), Toast.LENGTH_SHORT);
+                        showBackupPrefsDialog();
+                    } else {
+                        EditText input = new EditText(this);
+                        input.setText(backupDir);
+                        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+                        LinearLayout wrap = new LinearLayout(this);
+                        wrap.setPadding(pad, pad / 2, pad, 0);
+                        wrap.addView(input, new LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                        new MaterialAlertDialogBuilder(this)
+                                .setTitle("Default Export Folder")
+                                .setView(wrap)
+                                .setPositiveButton(R.string.common_word_save, (d, w) -> {
+                                    String val = input.getText().toString().trim();
+                                    prefs.edit().putString("backup_export_dir", val.isEmpty() ? "/.khstudio/backups" : val).apply();
+                                    showBackupPrefsDialog();
+                                })
+                                .setNegativeButton(R.string.common_word_cancel, null)
+                                .show();
+                    }
+                })
+                .setPositiveButton("Done", null)
+                .show();
+    }
+
+    private void clearBuildCacheDialog() {
+        long sizeBytes = getFolderSize(getCacheDir());
+        File extCache = getExternalCacheDir();
+        if (extCache != null) {
+            sizeBytes += getFolderSize(extCache);
+        }
+        String sizeMb = String.format(java.util.Locale.US, "%.2f MB", sizeBytes / (1024f * 1024f));
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Clear Build Cache")
+                .setMessage("Remove temporary cache files (" + sizeMb + ")? Your projects in .khstudio/ will not be deleted.")
+                .setPositiveButton("Clear", (dialog, which) -> {
+                    deleteDirContents(getCacheDir());
+                    if (extCache != null) {
+                        deleteDirContents(extCache);
+                    }
+                    SketchwareUtil.toast("Build cache cleared", Toast.LENGTH_SHORT);
+                })
+                .setNegativeButton(R.string.common_word_cancel, null)
+                .show();
+    }
+
+    private long getFolderSize(File dir) {
+        if (dir == null || !dir.exists()) return 0L;
+        long total = 0L;
+        File[] files = dir.listFiles();
+        if (files == null) return 0L;
+        for (File f : files) {
+            total += f.isDirectory() ? getFolderSize(f) : f.length();
+        }
+        return total;
+    }
+
+    private void deleteDirContents(File dir) {
+        if (dir == null || !dir.exists()) return;
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            if (f.isDirectory()) {
+                deleteDirContents(f);
+            }
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+        }
     }
 
     private class ActivityLauncher implements View.OnClickListener {
