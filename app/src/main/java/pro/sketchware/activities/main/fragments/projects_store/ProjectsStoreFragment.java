@@ -5,6 +5,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -62,7 +63,7 @@ public class ProjectsStoreFragment extends Fragment {
 
         ScrollView scroll = new ScrollView(ctx);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(0xFF0A0E17);
+        scroll.setBackgroundColor(colorBg());
 
         LinearLayout rootContainer = new LinearLayout(ctx);
         rootContainer.setOrientation(LinearLayout.VERTICAL);
@@ -80,22 +81,22 @@ public class ProjectsStoreFragment extends Fragment {
 
         TextView title = new TextView(ctx);
         title.setText("GitHub Hub");
-        title.setTextColor(0xFFF3F6FA);
+        title.setTextColor(colorTextPrimary());
         title.setTextSize(20f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         titleWrap.addView(title);
 
         statusText = new TextView(ctx);
         statusText.setText("Local Git (JGit) & GitHub sync");
-        statusText.setTextColor(0xFF8FA0B5);
+        statusText.setTextColor(colorTextSecondary());
         statusText.setTextSize(12f);
         titleWrap.addView(statusText);
 
         refreshButton = new Button(ctx);
         refreshButton.setText("Refresh");
         refreshButton.setAllCaps(false);
-        refreshButton.setTextColor(0xFFF3F6FA);
-        refreshButton.setBackground(roundRect(0xFF172033, 10 * d, 0xFF2B3852, 1 * d));
+        refreshButton.setTextColor(colorTextPrimary());
+        refreshButton.setBackground(roundRect(colorBtnBg(), 10 * d, colorBtnStroke(), 1 * d));
         refreshButton.setOnClickListener(v -> loadGitHubState());
         header.addView(refreshButton);
 
@@ -182,7 +183,7 @@ public class ProjectsStoreFragment extends Fragment {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
         card.setPadding(pad, pad, pad, pad);
-        card.setBackground(roundRect(0xFF101726, 16 * d, 0xFF26334D, 1 * d));
+        card.setBackground(roundRect(colorCard(), 16 * d, colorStroke(), 1 * d));
 
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -191,14 +192,14 @@ public class ProjectsStoreFragment extends Fragment {
 
         TextView heading = new TextView(ctx);
         heading.setText("Connect GitHub Account");
-        heading.setTextColor(0xFFF3F6FA);
+        heading.setTextColor(colorTextPrimary());
         heading.setTextSize(17f);
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         card.addView(heading);
 
         TextView desc = new TextView(ctx);
         desc.setText("Add your GitHub Personal Access Token in Settings to view repositories and run full local Git (commit, push, pull, branch, log).");
-        desc.setTextColor(0xFF8FA0B5);
+        desc.setTextColor(colorTextSecondary());
         desc.setTextSize(13f);
         desc.setGravity(Gravity.CENTER);
         desc.setPadding(0, sm, 0, pad);
@@ -207,7 +208,7 @@ public class ProjectsStoreFragment extends Fragment {
         Button btn = new Button(ctx);
         btn.setText("Open Settings");
         btn.setAllCaps(false);
-        btn.setTextColor(0xFF0A0E17);
+        btn.setTextColor(colorAccentBtnText());
         btn.setTypeface(Typeface.DEFAULT_BOLD);
         btn.setBackground(roundRect(0xFFE6C27A, 12 * d, 0xFFE6C27A, 0));
         btn.setOnClickListener(v -> startActivity(new Intent(ctx, AppSettings.class)));
@@ -299,10 +300,10 @@ public class ProjectsStoreFragment extends Fragment {
 
         TextView tv = new TextView(ctx);
         tv.setText(message);
-        tv.setTextColor(0xFF8FA0B5);
+        tv.setTextColor(colorTextSecondary());
         tv.setTextSize(13f);
         tv.setPadding(pad, pad, pad, pad);
-        tv.setBackground(roundRect(0xFF101726, 14 * d, 0xFF232F46, 1 * d));
+        tv.setBackground(roundRect(colorCard(), 14 * d, colorStroke(), 1 * d));
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -330,7 +331,7 @@ public class ProjectsStoreFragment extends Fragment {
         LinearLayout card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(pad, pad, pad, pad);
-        card.setBackground(roundRect(0xFF101726, 14 * d, linkedScId.isEmpty() ? 0xFF232F46 : 0xFFE6C27A, 1 * d));
+        card.setBackground(roundRect(colorCard(), 14 * d, linkedScId.isEmpty() ? colorStroke() : colorAccent(), 1 * d));
 
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -339,7 +340,7 @@ public class ProjectsStoreFragment extends Fragment {
 
         TextView nameView = new TextView(ctx);
         nameView.setText(fullName);
-        nameView.setTextColor(0xFFF3F6FA);
+        nameView.setTextColor(colorTextPrimary());
         nameView.setTextSize(15f);
         nameView.setTypeface(Typeface.DEFAULT_BOLD);
         nameView.setSingleLine(true);
@@ -358,7 +359,7 @@ public class ProjectsStoreFragment extends Fragment {
 
         TextView metaView = new TextView(ctx);
         metaView.setText(meta.toString());
-        metaView.setTextColor(linkedScId.isEmpty() ? 0xFF8FA0B5 : 0xFFE6C27A);
+        metaView.setTextColor(linkedScId.isEmpty() ? colorTextSecondary() : colorAccent());
         metaView.setTextSize(12f);
         metaView.setPadding(0, (int) (4 * d), 0, 0);
         card.addView(metaView);
@@ -675,6 +676,21 @@ public class ProjectsStoreFragment extends Fragment {
         }
         sb.append("\n");
     }
+
+    private boolean isDarkMode() {
+        int mode = requireContext().getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return mode == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private int colorBg() { return isDarkMode() ? 0xFF0A0E17 : 0xFFF7F9FC; }
+    private int colorCard() { return isDarkMode() ? 0xFF101726 : 0xFFFFFFFF; }
+    private int colorStroke() { return isDarkMode() ? 0xFF26334D : 0xFFDCE3EE; }
+    private int colorTextPrimary() { return isDarkMode() ? 0xFFF3F6FA : 0xFF111827; }
+    private int colorTextSecondary() { return isDarkMode() ? 0xFF8FA0B5 : 0xFF5A6577; }
+    private int colorBtnBg() { return isDarkMode() ? 0xFF172033 : 0xFFEBF0F7; }
+    private int colorBtnStroke() { return isDarkMode() ? 0xFF2B3852 : 0xFFCDD6E4; }
+    private int colorAccent() { return isDarkMode() ? 0xFFE6C27A : 0xFFB88424; }
+    private int colorAccentBtnText() { return 0xFF0A0E17; }
 
     private GradientDrawable roundRect(int fill, float radius, int stroke, float strokeWidth) {
         GradientDrawable gd = new GradientDrawable();
