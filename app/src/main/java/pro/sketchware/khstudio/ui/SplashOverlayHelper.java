@@ -18,8 +18,6 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.besome.sketch.R;
-
 import java.io.File;
 
 public class SplashOverlayHelper {
@@ -53,7 +51,8 @@ public class SplashOverlayHelper {
 
         ImageView logo = new ImageView(activity);
         try {
-            logo.setImageResource(R.drawable.splash_logo);
+            int logoId = activity.getResources().getIdentifier("splash_logo", "drawable", activity.getPackageName());
+            if (logoId != 0) logo.setImageResource(logoId);
         } catch (Throwable ignored) {
         }
         LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams((int) (96 * d), (int) (96 * d));
