@@ -21,6 +21,11 @@
         android:title="@string/common_word_create_keystore" />
 
     <item
+        android:id="@+id/khstudio_terminal"
+        android:icon="@drawable/ic_mtrl_terminal"
+        android:title="KHStudio Terminal" />
+
+    <item
         android:id="@+id/app_settings"
         android:icon="@drawable/ic_mtrl_settings"
         android:title="@string/common_word_settings" />

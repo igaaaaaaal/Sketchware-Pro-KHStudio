@@ -96,6 +96,10 @@ public class MainDrawer extends NavigationView {
             } else {
                 activity.startActivity(intent);
             }
+        } else if (id == R.id.khstudio_terminal) {
+            Intent intent = new Intent(activity, pro.sketchware.khstudio.ide.KhStudioTerminalActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            activity.startActivity(intent);
         } else if (id == R.id.app_settings) {
             Intent intent = new Intent(activity, AppSettings.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
