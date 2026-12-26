@@ -114,6 +114,8 @@ configurations.configureEach { configuration ->
 }
 
 dependencies {
+    implementation 'com.termux.termux-app:terminal-view:0.118.0'
+    implementation 'com.termux.termux-app:terminal-emulator:0.118.0'
     implementation 'org.eclipse.jgit:org.eclipse.jgit:6.10.0.202406032230-r'
     implementation fileTree(dir: "libs", include: ["*.jar", "*.aar"])
 
