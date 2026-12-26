@@ -419,31 +419,118 @@ public class AppSettings extends BaseAppCompatActivity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(pad, pad / 2, pad, 0);
 
+        EditText usernameInput = new EditText(this);
+        usernameInput.setHint("GitHub username (auto-filled on test)");
+        usernameInput.setText(prefs.getString("git_username", ""));
+        usernameInput.setSingleLine(true);
+        layout.addView(usernameInput);
+
         EditText branchInput = new EditText(this);
         branchInput.setHint("Default branch (e.g. main)");
         branchInput.setText(prefs.getString("git_default_branch", "main"));
+        branchInput.setSingleLine(true);
         layout.addView(branchInput);
 
         EditText tokenInput = new EditText(this);
-        tokenInput.setHint("GitHub Personal Access Token");
+        tokenInput.setHint("GitHub Personal Access Token (PAT)");
         tokenInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         tokenInput.setText(prefs.getString("git_token", ""));
+        tokenInput.setSingleLine(true);
         layout.addView(tokenInput);
 
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle("Git & GitHub Configuration")
                 .setView(layout)
                 .setPositiveButton(R.string.common_word_save, (d, w) -> {
+                    String username = usernameInput.getText().toString().trim();
                     String branch = branchInput.getText().toString().trim();
                     String token = tokenInput.getText().toString().trim();
                     prefs.edit()
+                            .putString("git_username", username)
                             .putString("git_default_branch", branch.isEmpty() ? "main" : branch)
                             .putString("git_token", token)
                             .apply();
                     SketchwareUtil.toast("Git settings saved", Toast.LENGTH_SHORT);
                 })
+                .setNeutralButton("Test Connection", null)
                 .setNegativeButton(R.string.common_word_cancel, null)
-                .show();
+                .create();
+
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+            String token = tokenInput.getText().toString().trim();
+            if (token.isEmpty()) {
+                SketchwareUtil.toast("Enter GitHub Personal Access Token first", Toast.LENGTH_SHORT);
+                return;
+            }
+            v.setEnabled(false);
+            testGitHubConnection(token, usernameInput, v);
+        }));
+
+        dialog.show();
+    }
+
+    private void testGitHubConnection(String token, EditText usernameInput, View testButton) {
+        SketchwareUtil.toast("Testing GitHub connection...", Toast.LENGTH_SHORT);
+        new Thread(() -> {
+            java.net.HttpURLConnection conn = null;
+            try {
+                java.net.URL url = new java.net.URL("https://api.github.com/user");
+                conn = (java.net.HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                conn.setRequestProperty("Authorization", "Bearer " + token);
+                conn.setRequestProperty("User-Agent", "KHStudio-Code");
+
+                int code = conn.getResponseCode();
+                java.io.InputStream is = (code >= 200 && code < 300) ? conn.getInputStream() : conn.getErrorStream();
+                StringBuilder sb = new StringBuilder();
+                if (is != null) {
+                    try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(is))) {
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            sb.append(line);
+                        }
+                    }
+                }
+
+                String finalResult = sb.toString();
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    testButton.setEnabled(true);
+                    if (code >= 200 && code < 300) {
+                        try {
+                            org.json.JSONObject json = new org.json.JSONObject(finalResult);
+                            String login = json.optString("login", "");
+                            if (!login.isEmpty()) {
+                                usernameInput.setText(login);
+                                getKhPrefs().edit().putString("git_username", login).apply();
+                            }
+                            String msg = login.isEmpty() ? "Connected to GitHub (HTTP " + code + ")" : "Connected as @" + login;
+                            SketchwareUtil.toast(msg, Toast.LENGTH_LONG);
+                        } catch (Exception e) {
+                            SketchwareUtil.toast("Connected to GitHub (HTTP " + code + ")", Toast.LENGTH_SHORT);
+                        }
+                    } else if (code == 401) {
+                        SketchwareUtil.toast("Invalid or expired token (HTTP 401)", Toast.LENGTH_LONG);
+                    } else {
+                        SketchwareUtil.toast("GitHub error: HTTP " + code, Toast.LENGTH_LONG);
+                    }
+                });
+            } catch (Exception e) {
+                String err = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    testButton.setEnabled(true);
+                    SketchwareUtil.toast("Connection failed: " + err, Toast.LENGTH_LONG);
+                });
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
+            }
+        }).start();
     }
 
     private void showKeymapDialog() {
