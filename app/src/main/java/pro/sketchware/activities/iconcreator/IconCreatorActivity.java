@@ -210,6 +210,7 @@ public class IconCreatorActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityIconCreatorBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        pro.sketchware.khstudio.ide.KhStudioIconCreatorHelper.attach(this);
         initialize();
     }
 
