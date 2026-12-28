@@ -329,7 +329,8 @@ public class ProjectsStoreFragment extends Fragment {
         boolean hasLocalGit = !linkedScId.isEmpty() && LocalGitManager.isRepo(resolveProjectDir(linkedScId));
 
         LinearLayout card = new LinearLayout(ctx);
-        card.setOrientation(LinearLayout.VERTICAL);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(android.view.Gravity.CENTER_VERTICAL);
         card.setPadding(pad, pad, pad, pad);
         card.setBackground(roundRect(colorCard(), 14 * d, linkedScId.isEmpty() ? colorStroke() : colorAccent(), 1 * d));
 
@@ -338,14 +339,32 @@ public class ProjectsStoreFragment extends Fragment {
         cardLp.topMargin = (int) (10 * d);
         listContainer.addView(card, cardLp);
 
+        int iconSize = (int) (36 * d);
+        android.widget.ImageView iconView = new android.widget.ImageView(ctx);
+        int icRes = ctx.getResources().getIdentifier("ic_github", "drawable", ctx.getPackageName());
+        if (icRes != 0) {
+            iconView.setImageResource(icRes);
+            iconView.setColorFilter(linkedScId.isEmpty() ? colorTextPrimary() : colorAccent());
+        }
+        int iconPad = (int) (7 * d);
+        iconView.setPadding(iconPad, iconPad, iconPad, iconPad);
+        iconView.setBackground(roundRect(linkedScId.isEmpty() ? (colorTextSecondary() & 0x00FFFFFF) | 0x1A000000 : (colorAccent() & 0x00FFFFFF) | 0x22000000, 10 * d, 0, 0));
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
+        iconLp.rightMargin = (int) (12 * d);
+        card.addView(iconView, iconLp);
+
+        LinearLayout textCol = new LinearLayout(ctx);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        card.addView(textCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
         TextView nameView = new TextView(ctx);
         nameView.setText(fullName);
         nameView.setTextColor(colorTextPrimary());
-        nameView.setTextSize(15f);
+        nameView.setTextSize(14.5f);
         nameView.setTypeface(Typeface.DEFAULT_BOLD);
         nameView.setSingleLine(true);
         nameView.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-        card.addView(nameView);
+        textCol.addView(nameView);
 
         StringBuilder meta = new StringBuilder();
         meta.append(isPrivate ? "Private" : "Public");
@@ -362,7 +381,14 @@ public class ProjectsStoreFragment extends Fragment {
         metaView.setTextColor(linkedScId.isEmpty() ? colorTextSecondary() : colorAccent());
         metaView.setTextSize(12f);
         metaView.setPadding(0, (int) (4 * d), 0, 0);
-        card.addView(metaView);
+        textCol.addView(metaView);
+
+        TextView chevron = new TextView(ctx);
+        chevron.setText("›");
+        chevron.setTextSize(22f);
+        chevron.setTextColor(colorTextSecondary());
+        chevron.setPadding((int) (8 * d), 0, (int) (2 * d), 0);
+        card.addView(chevron);
 
         card.setOnClickListener(v -> showRepoActionsDialog(fullName, activeBranch, htmlUrl, cloneUrl, linkedScId));
     }
@@ -421,10 +447,7 @@ public class ProjectsStoreFragment extends Fragment {
 
         items.add("Open repository (in-app)");
         actions.add(() -> {
-            String ghToken = getProjectGitPrefs().getString("github_token", "");
-            if (ghToken == null || ghToken.trim().isEmpty()) {
-                ghToken = ctx.getSharedPreferences("khstudio_git", Context.MODE_PRIVATE).getString("github_token", "");
-            }
+            String ghToken = ctx.getSharedPreferences("khstudio_settings", Context.MODE_PRIVATE).getString("git_token", "");
             pro.sketchware.khstudio.git.KhStudioRepoBrowserDialog.show(ctx, fullName, "", ghToken);
         });
 

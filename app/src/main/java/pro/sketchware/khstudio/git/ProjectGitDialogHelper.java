@@ -7,7 +7,16 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Environment;
 import android.text.TextUtils;
+import android.widget.CheckBox;
 import android.widget.EditText;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
@@ -49,6 +58,9 @@ public class ProjectGitDialogHelper {
         List<Runnable> actions = new ArrayList<>();
 
         if (repo.isEmpty()) {
+            items.add("Create & Share on GitHub");
+            actions.add(() -> showCreateRepoDialog(activity, scId, appName, branch, token, dir));
+
             items.add("Link to GitHub repository (owner/repo)");
             actions.add(() -> showLinkRepoDialog(activity, scId, appName, branch));
         } else {
@@ -119,6 +131,132 @@ public class ProjectGitDialogHelper {
             if (c.exists()) return c;
         }
         return candidates[1];
+    }
+
+    private static void showCreateRepoDialog(Activity activity, String scId, String appName, String defaultBranch, String token, File dir) {
+        SharedPreferences gitPrefs = activity.getSharedPreferences("khstudio_git_projects", Context.MODE_PRIVATE);
+        int pad = (int) (20 * activity.getResources().getDisplayMetrics().density);
+        LinearLayout wrap = new LinearLayout(activity);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setPadding(pad, pad / 2, pad, 0);
+
+        String suggested = (appName == null ? "app-" + scId : appName).replaceAll("[^A-Za-z0-9._-]+", "-").replaceAll("^-+|-+$", "");
+        if (suggested.isEmpty()) suggested = "project-" + scId;
+
+        EditText nameInput = new EditText(activity);
+        nameInput.setHint("Repository name");
+        nameInput.setText(suggested);
+        nameInput.setSingleLine(true);
+        wrap.addView(nameInput);
+
+        EditText descInput = new EditText(activity);
+        descInput.setHint("Description (optional)");
+        descInput.setSingleLine(true);
+        wrap.addView(descInput);
+
+        CheckBox privateBox = new CheckBox(activity);
+        privateBox.setText("Private repository");
+        privateBox.setChecked(false);
+        wrap.addView(privateBox);
+
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle("Share on GitHub")
+                .setView(wrap)
+                .setPositiveButton("Create & Share", (d, w) -> {
+                    String repoName = nameInput.getText().toString().trim();
+                    String desc = descInput.getText().toString().trim();
+                    boolean isPrivate = privateBox.isChecked();
+                    if (repoName.isEmpty()) {
+                        Toast.makeText(activity, "Nama repository tidak boleh kosong", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    Toast.makeText(activity, "Creating " + repoName + " on GitHub...", Toast.LENGTH_SHORT).show();
+                    new Thread(() -> {
+                        HttpURLConnection conn = null;
+                        try {
+                            JSONObject payload = new JSONObject();
+                            payload.put("name", repoName);
+                            payload.put("description", desc);
+                            payload.put("private", isPrivate);
+                            payload.put("auto_init", false);
+
+                            conn = (HttpURLConnection) new URL("https://api.github.com/user/repos").openConnection();
+                            conn.setRequestMethod("POST");
+                            conn.setConnectTimeout(15000);
+                            conn.setReadTimeout(20000);
+                            conn.setDoOutput(true);
+                            conn.setRequestProperty("Accept", "application/vnd.github+json");
+                            conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                            conn.setRequestProperty("User-Agent", "KHStudio-Code");
+                            conn.setRequestProperty("Authorization", "Bearer " + token);
+
+                            byte[] outBytes = payload.toString().getBytes(StandardCharsets.UTF_8);
+                            try (OutputStream os = conn.getOutputStream()) {
+                                os.write(outBytes);
+                            }
+
+                            int code = conn.getResponseCode();
+                            InputStream is = code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream();
+                            StringBuilder sb = new StringBuilder();
+                            if (is != null) {
+                                try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+                                    String line;
+                                    while ((line = br.readLine()) != null) sb.append(line);
+                                }
+                            }
+                            if (code < 200 || code >= 300) {
+                                String errMsg = "HTTP " + code;
+                                try {
+                                    JSONObject errJson = new JSONObject(sb.toString());
+                                    if (errJson.has("message")) errMsg += ": " + errJson.optString("message");
+                                } catch (Exception ignored) {}
+                                throw new Exception(errMsg);
+                            }
+
+                            JSONObject created = new JSONObject(sb.toString());
+                            String fullName = created.optString("full_name", "");
+                            String cloneUrl = created.optString("clone_url", "https://github.com/" + fullName + ".git");
+                            String targetBranch = created.optString("default_branch", defaultBranch);
+                            if (targetBranch.isEmpty()) targetBranch = "main";
+
+                            gitPrefs.edit()
+                                    .putString("repo_to_scid:" + fullName, scId)
+                                    .putString("scid_to_repo:" + scId, fullName)
+                                    .putString("scid_to_branch:" + scId, targetBranch)
+                                    .apply();
+
+                            String initMsg;
+                            try {
+                                LocalGitManager.initAndLink(dir, cloneUrl, targetBranch);
+                                LocalGitManager.commitAll(activity, dir, "Initial commit from KHStudio Code");
+                                LocalGitManager.push(activity, dir, cloneUrl, targetBranch);
+                                initMsg = "Repo created & pushed!
+
+" + fullName + " (" + targetBranch + ")";
+                            } catch (Exception pushEx) {
+                                initMsg = "Repo created & linked: " + fullName + "
+
+Note: auto push skipped (" + pushEx.getMessage() + "). You can Push manually from the Git menu.";
+                            }
+
+                            final String finalMsg = initMsg;
+                            activity.runOnUiThread(() -> {
+                                if (activity.isFinishing() || activity.isDestroyed()) return;
+                                new MaterialAlertDialogBuilder(activity)
+                                        .setTitle("GitHub Share")
+                                        .setMessage(finalMsg)
+                                        .setPositiveButton("OK", null)
+                                        .show();
+                            });
+                        } catch (Exception e) {
+                            showResult(activity, "Create Repo Failed", e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+                        } finally {
+                            if (conn != null) conn.disconnect();
+                        }
+                    }).start();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private static void showLinkRepoDialog(Activity activity, String scId, String appName, String defaultBranch) {
