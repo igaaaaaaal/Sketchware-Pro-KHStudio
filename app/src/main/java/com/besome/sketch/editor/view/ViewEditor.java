@@ -554,6 +554,14 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
         aa.setBackground(khFrame);
         aa.setElevation(dip * 4f);
         shape.addView(aa);
+        String khScId = "default";
+        if (context instanceof android.app.Activity) {
+            String tmpId = ((android.app.Activity) context).getIntent().getStringExtra("sc_id");
+            if (tmpId != null && !tmpId.trim().isEmpty()) {
+                khScId = tmpId;
+            }
+        }
+        pro.sketchware.khstudio.ide.KhStudioNewProjectHelper.applyCanvasFrame(shape, aa, context, khScId, dip);
 
         bgStatus = new LinearLayout(context);
         bgStatus.setBackgroundColor(0xff0084c2);

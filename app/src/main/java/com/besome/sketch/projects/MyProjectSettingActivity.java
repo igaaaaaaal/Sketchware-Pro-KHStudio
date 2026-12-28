@@ -130,7 +130,7 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
 
         initializeThemePresets();
         khNewProjectHelper = new pro.sketchware.khstudio.ide.KhStudioNewProjectHelper(this);
-        binding.getRoot().post(() -> khNewProjectHelper.attach(updatingExistingProject));
+        binding.getRoot().post(() -> khNewProjectHelper.attach(updatingExistingProject, sc_id));
 
         binding.tilAppName.setHint(Helper.getResString(R.string.myprojects_settings_hint_enter_application_name));
         binding.tilPackageName.setHint(Helper.getResString(R.string.manage_export_url_list_package_name));
