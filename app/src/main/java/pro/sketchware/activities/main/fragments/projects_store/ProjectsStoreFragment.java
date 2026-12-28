@@ -20,7 +20,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.ScrollView;
+import androidx.core.widget.NestedScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -61,7 +61,7 @@ public class ProjectsStoreFragment extends Fragment {
         int sm = (int) (8 * d);
         int bottomPad = (int) (96 * d);
 
-        ScrollView scroll = new ScrollView(ctx);
+        NestedScrollView scroll = new NestedScrollView(ctx);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(colorBg());
 
