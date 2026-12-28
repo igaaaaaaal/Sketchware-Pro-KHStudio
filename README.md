@@ -1,105 +1,53 @@
-# KHStudio Code
+<p align="center">
+  <img src="docs/logo.jpg" width="130" alt="KHStudio Code" />
+</p>
 
-**KHStudio Code** is a customized Android IDE build based on [Sketchware Pro](https://github.com/Sketchware-Pro/Sketchware-Pro), maintained by **KHStudio**.
+<h1 align="center">KHStudio Code</h1>
 
-### Key Modifications
-* Rebranded app identity and user-facing UI strings to **KHStudio Code**
-* Multi-format keystore selector (`.jks`, `.bks`, `.p12`, `.pfx`)
-* Integrated `KeystoreSelector` inside **Build Settings** with direct keystore switching in Release mode
-
-### License & Attribution
-Original base code remains under the terms documented in [`LICENSE.md`](LICENSE.md). All KHStudio Code modifications and enhancements are maintained separately as a fork/derivative build.
+<p align="center">
+  Customized Android IDE for on-device Android app development with an embedded Linux terminal, Git &amp; GitHub workflow, and multi-format release signing.
+</p>
 
 ---
 
-<!-- Original Upstream Documentation -->
+## Key Features
 
-<p align="center">
-  <img src="assets/Sketchware-Pro.png" style="width: 30%;" />
-</p>
+### Embedded Terminal & Linux Environment
+- Built-in **PTY terminal** (`terminal-view` + `terminal-emulator`) running natively inside **KHStudio Code** — no external Termux app required.
+- Quick **extra keys bar**: `ESC`, `TAB`, `CTRL`, `ALT`, arrow keys (`↑ ↓ ← →`), `/`, `-`, `|`, `HOME`, and `END`.
+- Automated **Linux bootstrap installer** (`KhStudioBootstrapManager`) for `aarch64`, `arm`, `x86_64`, and `i686`:
+  - Extracts into the internal `files/usr` sandbox with automatic Termux path rewriting.
+  - Auto-generates `khstudio-apt.conf` and configures `APT_CONFIG`, `PREFIX`, `LD_LIBRARY_PATH`, and `TMPDIR`.
+  - Upgrades the shell session automatically from `/system/bin/sh` to `bash`.
+- Accessible both **inside projects** (`KHStudio Shell`) and **globally** from the main navigation drawer (`KHStudio Terminal`).
 
-# Sketchware Pro
-[![GitHub contributors](https://img.shields.io/github/contributors/Sketchware-Pro/Sketchware-Pro)](https://github.com/Sketchware-Pro/Sketchware-Pro/graphs/contributors)
-[![GitHub last commit](https://img.shields.io/github/last-commit/Sketchware-Pro/Sketchware-Pro)](https://github.com/Sketchware-Pro/Sketchware-Pro/commits/)
-[![Discord server stats](https://img.shields.io/discord/790686719753846785)](http://discord.gg/kq39yhT4rX)
-[![Total downloads](https://img.shields.io/github/downloads/Sketchware-Pro/Sketchware-Pro/total)](https://github.com/Sketchware-Pro/Sketchware-Pro/releases)
-[![Repository Size](https://img.shields.io/github/repo-size/Sketchware-Pro/Sketchware-Pro)](https://github.com/Sketchware-Pro/Sketchware-Pro)
+### Git & GitHub Integration
+- Integrated **Git & GitHub** option inside the project options bottom sheet.
+- Theme-aware card UI that adapts to **Light & Dark mode** with native `ic_github` icon and chevron styling.
+- Configure default branch and access token via **Settings → Tools & Integration → Git & GitHub**.
 
-Welcome to Sketchware Pro! Here you'll find the source code of many classes in Sketchware Pro and, most importantly, the place to contribute to Sketchware Pro.
+### Build & Release Tools
+- Multi-format **keystore selector** (`.jks`, `.bks`, `.p12`, `.pfx`).
+- Integrated `KeystoreSelector` inside **Build Settings** for direct keystore switching in Release mode.
+- Themed **Light/Dark splash overlay** with live status reporting.
 
-## Building the App
-To build the app, you must use Gradle. It's highly recommended to use Android Studio for the best experience.
+## Technical Specifications
 
-### Source Code Map
+| Setting | Value |
+| --- | --- |
+| `compileSdk` | `37` |
+| `targetSdk` | `28` *(enables direct binary execution from `files/usr`)* |
+| `minSdk` | `26` |
+| Active Branch | `feat/v8-khstudio` |
 
-| Class           | Role                                        |
-| --------------- | ------------------------------------------- |
-| `a.a.a.ProjectBuilder`      | Helper for compiling an entire project       |
-| `a.a.a.Ix`      | Responsible for generating AndroidManifest.xml |
-| `a.a.a.Jx`      | Generates source code of activities          |
-| `a.a.a.Lx`      | Generates source code of components, such as listeners, etc. |
-| `a.a.a.Ox`      | Responsible for generating XML files of layouts |
-| `a.a.a.qq`      | Registry of built-in libraries' dependencies |
-| `a.a.a.tq`      | Responsible for the compiling dialog's quizzes |
-| `a.a.a.yq`      | Organizes Sketchware projects' file paths    |
+## Building
 
-> [!TIP]
-> You can also check the `mod` package, which contains the majority of contributors' changes.
+Build with **Gradle** or run the included **Android CI** workflow (`android.yml`) on GitHub Actions:
 
-## Contributing
+```bash
+./gradlew assembleDebug
+```
 
-If you'd like to contribute to Sketchware Pro, follow these steps:
+## License & Attribution
 
-1. Fork this repository.
-2. Make changes in your forked repository.
-3. Test out those changes.
-4. Create a pull request in this repository.
-5. Your pull request will be reviewed by the repository members and merged if accepted.
-
-We welcome contributions focused on core stability, modern Android tooling, compiler updates, and visual block functionality. Please note that all contributions are thoroughly reviewed.
-
-> [!NOTE]
-> Generative AI, LLM coding assistants, and AI-agent integrations are strictly out of scope for Sketchware Pro and will not be accepted.
-
-### Commit Message
-
-When you make changes to one or more files, you need to commit those changes with a commit message adhering to [Conventional Commits](https://www.conventionalcommits.org/) (enforced by repository ruleset):
-
-- Use lowercase commit types with an optional scope: `<type>(<scope>): <subject>` or `<type>: <subject>`
-  - `feat:` for a feature or enhancement.
-  - `fix:` for a bug fix.
-  - `build:` for build system, Gradle, or dependency changes.
-  - `refactor:` for code refactoring without behavior change.
-  - `style:` for formatting, themes, or visual adjustments.
-  - `docs:` for documentation changes.
-  - `test:` for test changes.
-  - `ci:` for CI/CD workflow updates.
-  - `chore:` for tooling and maintenance.
-- Keep the commit message short, imperative, and descriptive.
-- Do not use emojis in the commit prefix, as pushes failing the conventional regex pattern will be rejected.
-
-Examples:
-- `feat(editor): speed up compiling with new technique`
-- `fix(runtime): fix crash during launch on certain devices`
-- `build(deps): bump androidx core dependencies`
-
-> [!IMPORTANT]
-> If you want to add new features that don't require editing other packages other than `pro.sketchware`, make your changes in `pro.sketchware` package, and respect the directories and files structure and names.
-
-## Thanks for Contributing
-
-Thank you for contributing to Sketchware Pro! Your contributions help keep Sketchware Pro alive. Each accepted contribution will be noted down in the "About Team" activity. We'll use your GitHub name and profile picture initially, but they can be changed, of course.
-
-## Discord
-
-Want to chat with us, discuss changes, or just hang out? We have a Discord server just for that.
-
-[![Join our Discord server!](https://img.shields.io/discord/790686719753846785?label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/kq39yhT4rX)
-
-## Disclaimer
-
-This mod was not created for any harmful purposes, such as harming Sketchware; quite the opposite, actually. It was made to keep Sketchware alive by the community for the community. Please use it at your own discretion.
-
-We do NOT permit publishing Sketchware Pro as it is, or with modifications, on Play Store or on any other app store. Keep in mind that this project is still a mod. Unauthorized modding of apps is considered illegal and we discourage such behavior.
-
-We love Sketchware very much and are grateful to Sketchware's developers for creating such an amazing app. However, we haven't received updates for a long time. That's why we decided to keep Sketchware alive by creating this mod, and it's completely free. We don't demand any money :)
+KHStudio Code is a fork/derivative build based on Sketchware Pro. The original base code remains under the terms in [LICENSE.md](LICENSE.md). All KHStudio Code modifications and enhancements are maintained separately by KHStudio.
