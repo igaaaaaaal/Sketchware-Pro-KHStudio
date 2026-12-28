@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.jpg" width="130" alt="KHStudio Code" />
+  <img src="docs/logo.png" width="130" alt="KHStudio Code" />
 </p>
 
 <h1 align="center">KHStudio Code</h1>
