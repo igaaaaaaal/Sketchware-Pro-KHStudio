@@ -419,6 +419,15 @@ public class ProjectsStoreFragment extends Fragment {
             });
         }
 
+        items.add("Open repository (in-app)");
+        actions.add(() -> {
+            String ghToken = getProjectGitPrefs().getString("github_token", "");
+            if (ghToken == null || ghToken.trim().isEmpty()) {
+                ghToken = ctx.getSharedPreferences("khstudio_git", Context.MODE_PRIVATE).getString("github_token", "");
+            }
+            pro.sketchware.khstudio.git.KhStudioRepoBrowserDialog.show(ctx, fullName, "", ghToken);
+        });
+
         items.add("Copy clone URL");
         actions.add(() -> {
             ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
