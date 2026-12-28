@@ -230,13 +230,9 @@ public class ProjectGitDialogHelper {
                                 LocalGitManager.initAndLink(dir, cloneUrl, targetBranch);
                                 LocalGitManager.commitAll(activity, dir, "Initial commit from KHStudio Code");
                                 LocalGitManager.push(activity, dir, cloneUrl, targetBranch);
-                                initMsg = "Repo created & pushed!
-
-" + fullName + " (" + targetBranch + ")";
+                                initMsg = "Repo created & pushed!\n\n" + fullName + " (" + targetBranch + ")";
                             } catch (Exception pushEx) {
-                                initMsg = "Repo created & linked: " + fullName + "
-
-Note: auto push skipped (" + pushEx.getMessage() + "). You can Push manually from the Git menu.";
+                                initMsg = "Repo created & linked: " + fullName + "\n\nNote: auto push skipped (" + pushEx.getMessage() + "). You can Push manually from the Git menu.";
                             }
 
                             final String finalMsg = initMsg;
