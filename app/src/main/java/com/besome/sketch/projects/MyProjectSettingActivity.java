@@ -94,6 +94,7 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
     private String sc_id;
 
     private ThemePresetAdapter themePresetAdapter;
+    private pro.sketchware.khstudio.ide.KhStudioNewProjectHelper khNewProjectHelper;
 
     public static void saveBitmapTo(Bitmap bitmap, String path) {
         try (FileOutputStream fileOutputStream = new FileOutputStream(path)) {
@@ -128,6 +129,8 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
         binding.cancel.setOnClickListener(this);
 
         initializeThemePresets();
+        khNewProjectHelper = new pro.sketchware.khstudio.ide.KhStudioNewProjectHelper(this);
+        binding.getRoot().post(() -> khNewProjectHelper.attach(updatingExistingProject));
 
         binding.tilAppName.setHint(Helper.getResString(R.string.myprojects_settings_hint_enter_application_name));
         binding.tilPackageName.setHint(Helper.getResString(R.string.manage_export_url_list_package_name));
@@ -484,6 +487,7 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
         projectThemeColors[2] = theme.colorPrimaryDark;
         projectThemeColors[3] = theme.colorControlHighlight;
         projectThemeColors[4] = theme.colorControlNormal;
+        if (khNewProjectHelper != null) binding.getRoot().post(() -> khNewProjectHelper.updatePreviewColors());
 
         syncThemeColors();
     }
