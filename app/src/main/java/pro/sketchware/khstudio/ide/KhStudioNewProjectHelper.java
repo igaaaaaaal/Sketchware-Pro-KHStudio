@@ -100,21 +100,21 @@ public final class KhStudioNewProjectHelper {
     public static void applyCanvasFrame(FrameLayout shape, LinearLayout canvas, Context ctx, String scId, float dip) {
         String frame = getDeviceFrame(ctx, scId);
         GradientDrawable gd = new GradientDrawable();
-        gd.setColor(Color.WHITE);
+        gd.setColor(Color.TRANSPARENT);
 
         if ("Bezel Dark".equals(frame)) {
             gd.setCornerRadius(dip * 18f);
             gd.setStroke(Math.max(2, (int) (dip * 5f)), 0xFF1E293B);
-            canvas.setElevation(dip * 8f);
         } else if ("Punch-Hole".equals(frame) || "Dynamic Island".equals(frame)) {
             gd.setCornerRadius(dip * 16f);
             gd.setStroke(Math.max(2, (int) (dip * 3f)), 0xFF334155);
-            canvas.setElevation(dip * 6f);
         } else {
             gd.setStroke(Math.max(1, (int) (dip * 1.5f)), 0x44777777);
-            canvas.setElevation(dip * 4f);
         }
-        canvas.setBackground(gd);
+        canvas.setElevation(0f);
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            shape.setForeground(gd);
+        }
 
         if ("Punch-Hole".equals(frame) || "Dynamic Island".equals(frame)) {
             View cutout = new View(ctx);
