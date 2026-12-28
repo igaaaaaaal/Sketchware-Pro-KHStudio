@@ -225,11 +225,20 @@ public class ProjectGitDialogHelper {
                                     .putString("scid_to_branch:" + scId, targetBranch)
                                     .apply();
 
+                            final androidx.appcompat.app.AlertDialog[] progressRef = new androidx.appcompat.app.AlertDialog[1];
+                            final android.widget.TextView[] statusRef = new android.widget.TextView[1];
+
                             String initMsg;
                             try {
+                                updateShareProgress(activity, progressRef, statusRef, "1/3 Init Git lokal & remote...");
                                 LocalGitManager.initAndLink(dir, cloneUrl, targetBranch);
+
+                                updateShareProgress(activity, progressRef, statusRef, "2/3 Commit semua file project...");
                                 LocalGitManager.commitAll(activity, dir, "Initial commit from KHStudio Code");
+
+                                updateShareProgress(activity, progressRef, statusRef, "3/3 Push ke GitHub...");
                                 LocalGitManager.push(activity, dir, cloneUrl, targetBranch);
+
                                 initMsg = "Repo created & pushed!\n\n" + fullName + " (" + targetBranch + ")";
                             } catch (Exception pushEx) {
                                 initMsg = "Repo created & linked: " + fullName + "\n\nNote: auto push skipped (" + pushEx.getMessage() + "). You can Push manually from the Git menu.";
@@ -237,6 +246,9 @@ public class ProjectGitDialogHelper {
 
                             final String finalMsg = initMsg;
                             activity.runOnUiThread(() -> {
+                                if (progressRef[0] != null && progressRef[0].isShowing()) {
+                                    progressRef[0].dismiss();
+                                }
                                 if (activity.isFinishing() || activity.isDestroyed()) return;
                                 new MaterialAlertDialogBuilder(activity)
                                         .setTitle("GitHub Share")
@@ -253,6 +265,46 @@ public class ProjectGitDialogHelper {
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
+    }
+
+    private static void updateShareProgress(
+            Activity activity,
+            androidx.appcompat.app.AlertDialog[] dialogRef,
+            android.widget.TextView[] textRef,
+            String statusText) {
+        activity.runOnUiThread(() -> {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            if (dialogRef[0] == null) {
+                float d = activity.getResources().getDisplayMetrics().density;
+                android.widget.LinearLayout row = new android.widget.LinearLayout(activity);
+                row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+                row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                int pad = (int) (20 * d);
+                row.setPadding(pad, pad, pad, pad);
+
+                android.widget.ProgressBar pb = new android.widget.ProgressBar(activity);
+                row.addView(pb, new android.widget.LinearLayout.LayoutParams(
+                        (int) (32 * d), (int) (32 * d)));
+
+                android.widget.TextView tv = new android.widget.TextView(activity);
+                tv.setText(statusText);
+                tv.setTextSize(14f);
+                android.widget.LinearLayout.LayoutParams tvLp = new android.widget.LinearLayout.LayoutParams(
+                        0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                tvLp.leftMargin = (int) (16 * d);
+                row.addView(tv, tvLp);
+
+                textRef[0] = tv;
+                dialogRef[0] = new MaterialAlertDialogBuilder(activity)
+                        .setTitle("Sharing to GitHub")
+                        .setView(row)
+                        .setCancelable(false)
+                        .create();
+                dialogRef[0].show();
+            } else if (textRef[0] != null) {
+                textRef[0].setText(statusText);
+            }
+        });
     }
 
     private static void showLinkRepoDialog(Activity activity, String scId, String appName, String defaultBranch) {
