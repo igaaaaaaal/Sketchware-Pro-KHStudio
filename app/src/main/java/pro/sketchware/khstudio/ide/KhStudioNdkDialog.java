@@ -128,6 +128,11 @@ public class KhStudioNdkDialog {
         body.addView(btnOpenEditor, lpEd);
         btnOpenEditor.setOnClickListener(v -> KhStudioCppEditorActivity.start(activity, id, "native-lib.cpp"));
 
+        Button btnCloudBuild = makeBtn(activity, "Build .so (Cloud)", "#065F46", "#A7F3D0", "#10B981");
+        LinearLayout.LayoutParams lpCloud = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 40));
+        lpCloud.topMargin = dp(activity, 8);
+        body.addView(btnCloudBuild, lpCloud);
+
         Button btnRefresh = makeBtn(activity, "Refresh Status (.cpp / .so)", "#181D27", "#CBD5E1", "#2E394D");
         LinearLayout.LayoutParams lpRef = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 38));
         lpRef.topMargin = dp(activity, 10);
@@ -188,6 +193,7 @@ public class KhStudioNdkDialog {
         });
 
         btnRefresh.setOnClickListener(v -> refreshStatus.run());
+        btnCloudBuild.setOnClickListener(v -> KhStudioNdkCloudBuilder.startBuild(activity, id, refreshStatus));
 
         refreshStatus.run();
         dialog.setContentView(root);
