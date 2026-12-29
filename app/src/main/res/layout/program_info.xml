@@ -17,7 +17,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:navigationIcon="@drawable/ic_mtrl_arrow_back"
+            app:navigationIcon="?attr/homeAsUpIndicator"
             app:title="@string/common_word_app_information" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -117,7 +117,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/common_word_reset_settings"
+                            android:text="Reset settings"
                             app:icon="@drawable/ic_mtrl_reset"
                             app:iconGravity="textStart" />
 
