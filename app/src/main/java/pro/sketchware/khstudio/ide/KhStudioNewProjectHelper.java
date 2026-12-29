@@ -104,10 +104,10 @@ public final class KhStudioNewProjectHelper {
 
         if ("Bezel Dark".equals(frame)) {
             gd.setCornerRadius(dip * 18f);
-            gd.setStroke(Math.max(2, (int) (dip * 5f)), 0xFF1E293B);
+            gd.setStroke(Math.max(2, (int) (dip * 4f)), 0xFF1E293B);
         } else if ("Punch-Hole".equals(frame) || "Dynamic Island".equals(frame)) {
             gd.setCornerRadius(dip * 16f);
-            gd.setStroke(Math.max(2, (int) (dip * 3f)), 0xFF334155);
+            gd.setStroke(Math.max(1, (int) (dip * 2f)), 0xFF334155);
         } else {
             gd.setStroke(Math.max(1, (int) (dip * 1.5f)), 0x44777777);
         }
@@ -125,12 +125,12 @@ public final class KhStudioNewProjectHelper {
             FrameLayout.LayoutParams lp;
             if ("Punch-Hole".equals(frame)) {
                 cd.setCornerRadius(dip * 8f);
-                lp = new FrameLayout.LayoutParams((int) (dip * 12f), (int) (dip * 12f));
-                lp.topMargin = (int) (dip * 6f);
+                lp = new FrameLayout.LayoutParams((int) (dip * 10f), (int) (dip * 10f));
+                lp.topMargin = (int) (dip * 5f);
             } else {
                 cd.setCornerRadius(dip * 10f);
-                lp = new FrameLayout.LayoutParams((int) (dip * 56f), (int) (dip * 14f));
-                lp.topMargin = (int) (dip * 6f);
+                lp = new FrameLayout.LayoutParams((int) (dip * 48f), (int) (dip * 12f));
+                lp.topMargin = (int) (dip * 5f);
             }
             lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
             cutout.setBackground(cd);

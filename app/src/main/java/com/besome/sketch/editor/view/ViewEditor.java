@@ -545,7 +545,7 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
 
         aa = new LinearLayout(context);
         aa.setOrientation(LinearLayout.VERTICAL);
-        aa.setGravity(Gravity.CENTER);
+        aa.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         aa.setLayoutParams(new FrameLayout.LayoutParams(displayWidth, displayHeight));
         // khstudio_canvas_border: subtle device frame border so full-screen canvas stays visible
         android.graphics.drawable.GradientDrawable khFrame = new android.graphics.drawable.GradientDrawable();
