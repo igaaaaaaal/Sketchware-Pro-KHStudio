@@ -3,12 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/khs_bg">
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/layout_coordinator"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@color/khs_bg">
 
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/appbar"
@@ -29,10 +31,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="8dp"
-                app:cardBackgroundColor="?colorSurfaceContainer"
-                app:cardCornerRadius="50dp"
-                app:layout_scrollFlags="scroll|enterAlways|snap">
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="4dp"
+                app:cardBackgroundColor="@color/khs_surface"
+                app:cardCornerRadius="28dp"
+                app:cardElevation="0dp"
+                app:layout_scrollFlags="scroll|enterAlways|snap"
+                app:strokeColor="@color/khs_border"
+                app:strokeWidth="1dp">
 
                 <com.google.android.material.appbar.MaterialToolbar
                     android:id="@+id/toolbar"
@@ -45,7 +51,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/msg_search_for_projects"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textColor="@color/khs_text_muted"
+                        android:textSize="14sp" />
                 </com.google.android.material.appbar.MaterialToolbar>
             </com.google.android.material.card.MaterialCardView>
         </com.google.android.material.appbar.AppBarLayout>
@@ -64,31 +71,36 @@
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="88dp"
             android:text="@string/common_word_new_project"
+            android:textColor="#FFFFFF"
+            app:backgroundTint="@color/khs_accent"
+            app:cornerRadius="16dp"
+            app:elevation="2dp"
             app:icon="@drawable/ic_mtrl_add"
+            app:iconTint="#FFFFFF"
             app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior"
             tools:ignore="ContentDescription" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tabs"
-            android:visibility="visible"
             android:layout_width="wrap_content"
             android:layout_height="56dp"
-            android:layout_marginBottom="16dp"
             android:layout_gravity="bottom|center"
-            android:background="@drawable/bg_rounded_corners"
-            android:backgroundTint="?attr/colorSurfaceContainer"
-            android:elevation="3dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/khs_floating_nav_bg"
+            android:elevation="4dp"
+            android:visibility="visible"
+            app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior"
+            app:tabIconTint="@color/khs_tab_tint"
             app:tabIndicator="@drawable/sw_rounded_tab_indicator"
             app:tabIndicatorAnimationMode="fade"
+            app:tabIndicatorColor="@color/khs_accent_soft"
             app:tabIndicatorFullWidth="true"
             app:tabIndicatorGravity="stretch"
-            app:tabIndicatorColor="?attr/colorSecondaryContainer"
             app:tabInlineLabel="true"
-            app:tabIconTint="@color/sw_tab_icon_color"
-            app:tabSelectedTextColor="?attr/colorOnSecondaryContainer"
-            app:tabUnboundedRipple="true"
             app:tabMinWidth="128dp"
-            app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior">
+            app:tabSelectedTextColor="@color/khs_accent"
+            app:tabTextColor="@color/khs_text_secondary"
+            app:tabUnboundedRipple="true">
 
             <com.google.android.material.tabs.TabItem
                 android:layout_width="wrap_content"

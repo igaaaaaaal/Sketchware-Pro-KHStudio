@@ -1,132 +1,176 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:orientation="vertical">
+    android:background="@android:color/transparent"
+    android:foreground="@drawable/khs_project_card_ripple">
 
-    <LinearLayout
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="10dp">
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginVertical="5dp"
+        app:cardBackgroundColor="@color/khs_surface"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/khs_border"
+        app:strokeWidth="1dp">
 
-        <!-- Icon kotak rounded kecil ala Android Studio -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/img_icon_view"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-            app:cardCornerRadius="10dp"
-            app:cardElevation="0dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp">
-
-            <ImageView
-                android:id="@+id/img_icon"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:contentDescription="Project Icon"
-                android:scaleType="centerCrop"
-                app:srcCompat="@drawable/android_icon" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Info project rapat (nama + package/versi + badge ID di samping) -->
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="12dp">
 
+            <!-- Icon frame -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/img_icon_view"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                app:cardBackgroundColor="@color/khs_surface_alt"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/khs_border"
+                app:strokeWidth="1dp">
+
+                <ImageView
+                    android:id="@+id/img_icon"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Project Icon"
+                    android:scaleType="centerCrop"
+                    app:srcCompat="@drawable/android_icon" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Info project -->
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/project_name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Project Name"
+                        android:textColor="@color/khs_text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:id="@+id/img_pin"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="Pin"
+                        android:visibility="gone"
+                        app:srcCompat="@drawable/ic_mtrl_pin"
+                        app:tint="@color/khs_accent" />
+
+                    <TextView
+                        android:id="@+id/tv_published"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/khs_badge_id_bg"
+                        android:fontFamily="monospace"
+                        android:paddingHorizontal="7dp"
+                        android:paddingVertical="2dp"
+                        android:text="605"
+                        android:textColor="@color/khs_accent"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/project_name"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/package_name"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
                     android:ellipsize="end"
+                    android:fontFamily="monospace"
                     android:maxLines="1"
-                    android:text="Project Name"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:text="com.khstudio.app"
+                    android:textColor="@color/khs_text_secondary"
+                    android:textSize="11.5sp" />
 
-                <TextView
-                    android:id="@+id/tv_published"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/khstudio_ide_card_bg"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="1dp"
-                    android:text="605"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="5dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/app_name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="App - 1.0 (1)"
+                        android:textColor="@color/khs_text_muted"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/badge_cpp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/khs_badge_cpp_bg"
+                        android:fontFamily="monospace"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="1.5dp"
+                        android:text="C++"
+                        android:textColor="@color/khs_cyan_text"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/badge_py"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/khs_badge_py_bg"
+                        android:fontFamily="monospace"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="1.5dp"
+                        android:text="Py"
+                        android:textColor="@color/khs_green_text"
+                        android:textSize="9.5sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </LinearLayout>
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/package_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:fontFamily="monospace"
-                android:text="com.khstudio.app"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/app_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="App - 1.0 (1)"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="11sp"
-                android:alpha="0.8" />
+            <!-- Menu kanan -->
+            <ImageView
+                android:id="@+id/expand"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Options"
+                android:padding="7dp"
+                app:srcCompat="@drawable/ic_more_vert_white_24dp"
+                app:tint="@color/khs_text_secondary" />
         </LinearLayout>
-
-        <!-- Pin & Menu kanan -->
-        <ImageView
-            android:id="@+id/img_pin"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_marginStart="8dp"
-            android:contentDescription="Pin"
-            android:visibility="gone"
-            app:srcCompat="@drawable/ic_mtrl_pin"
-            app:tint="?attr/colorPrimary" />
-
-        <ImageView
-            android:id="@+id/expand"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Options"
-            android:padding="6dp"
-            app:srcCompat="@drawable/ic_more_vert_white_24dp"
-            app:tint="?attr/colorOnSurfaceVariant" />
-    </LinearLayout>
-
-    <!-- Hairline divider tipis ala IDE -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginStart="70dp"
-        android:alpha="0.35"
-        android:background="?attr/colorOutlineVariant" />
-
-</LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+</FrameLayout>

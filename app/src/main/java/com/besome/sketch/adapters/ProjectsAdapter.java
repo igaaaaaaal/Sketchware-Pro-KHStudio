@@ -133,7 +133,7 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
 
     @Override
     public void onBindViewHolder(@NonNull ProjectViewHolder holder, int position) {
-        holder.itemView.setBackgroundResource(getShapedBackgroundForList(getCurrentList(), position));
+        holder.itemView.setBackgroundResource(android.R.color.transparent);
         HashMap<String, Object> projectMap = getCurrentList().get(position);
         String scId = MapUtils.c(projectMap, "sc_id");
 
@@ -180,9 +180,17 @@ public class ProjectsAdapter extends ListAdapter<HashMap<String, Object>, Projec
         if (isPinned(projectMap)) {
             holder.binding.imgPin.setVisibility(View.VISIBLE);
         } else {
-            holder.binding.imgPin.setVisibility(View.INVISIBLE);
-
+            holder.binding.imgPin.setVisibility(View.GONE);
         }
+
+        File khsFilesDir = new File(android.os.Environment.getExternalStorageDirectory(),
+                ".khstudio/data/" + scId + "/files");
+        File cppDir = new File(khsFilesDir, "cpp");
+        File pyDir = new File(khsFilesDir, "python");
+        String[] cppList = cppDir.isDirectory() ? cppDir.list() : null;
+        String[] pyList = pyDir.isDirectory() ? pyDir.list() : null;
+        holder.binding.badgeCpp.setVisibility(cppList != null && cppList.length > 0 ? View.VISIBLE : View.GONE);
+        holder.binding.badgePy.setVisibility(pyList != null && pyList.length > 0 ? View.VISIBLE : View.GONE);
 
         String version = " - " + MapUtils.c(projectMap, "sc_ver_name") + " (" + MapUtils.c(projectMap, "sc_ver_code") + ")";
         holder.binding.appName.setText(MapUtils.c(projectMap, "my_ws_name") + version);

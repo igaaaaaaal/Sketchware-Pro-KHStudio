@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="khs_bg">#0A0E17</color>
+    <color name="khs_surface">#101726</color>
+    <color name="khs_surface_alt">#172033</color>
+    <color name="khs_border">#26334D</color>
+    <color name="khs_text_primary">#F3F6FA</color>
+    <color name="khs_text_secondary">#8FA0B5</color>
+    <color name="khs_text_muted">#6B7B93</color>
+    <color name="khs_accent">#3B82F6</color>
+    <color name="khs_accent_soft">#13233F</color>
+    <color name="khs_accent_border">#2563EB</color>
+    <color name="khs_cyan_bg">#102537</color>
+    <color name="khs_cyan_border">#0284C7</color>
+    <color name="khs_cyan_text">#7DD3FC</color>
+    <color name="khs_green_bg">#0E2921</color>
+    <color name="khs_green_border">#059669</color>
+    <color name="khs_green_text">#6EE7B7</color>
+</resources>

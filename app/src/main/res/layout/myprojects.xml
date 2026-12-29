@@ -4,6 +4,7 @@
     android:id="@+id/swipe_refresh"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/khs_bg"
     android:transitionGroup="true">
 
     <RelativeLayout
@@ -15,7 +16,7 @@
             android:id="@+id/nested_scroll"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:fadingEdgeLength="30dp"
+            android:fadingEdgeLength="24dp"
             android:fillViewport="true"
             android:requiresFadingEdge="vertical">
 
@@ -43,9 +44,10 @@
                         android:id="@+id/title_container"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginVertical="4dp"
-                        android:layout_marginStart="16dp"
-                        android:layout_marginEnd="4dp"
+                        android:layout_marginStart="20dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginEnd="16dp"
+                        android:layout_marginBottom="8dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -54,15 +56,20 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/common_word_projects"
-                            android:textAppearance="?attr/textAppearanceTitleLargeEmphasized" />
+                            android:textColor="@color/khs_text_primary"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
 
                         <ImageView
                             android:id="@+id/icon_sort"
-                            android:layout_width="@dimen/mtrl_min_touch_target_size"
-                            android:layout_height="@dimen/mtrl_min_touch_target_size"
-                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/khs_sort_pill_bg"
+                            android:contentDescription="Sort"
+                            android:padding="10dp"
                             android:scaleType="centerInside"
-                            app:srcCompat="@drawable/ic_mtrl_sort" />
+                            app:srcCompat="@drawable/ic_mtrl_sort"
+                            app:tint="@color/khs_text_primary" />
                     </LinearLayout>
 
                     <FrameLayout
@@ -88,7 +95,8 @@
                         android:layout_height="match_parent"
                         android:clipToPadding="false"
                         android:nestedScrollingEnabled="true"
-                        android:paddingBottom="96dp"
+                        android:paddingTop="2dp"
+                        android:paddingBottom="104dp"
                         android:splitMotionEvents="false"
                         android:transitionGroup="true"
                         android:visibility="gone"
