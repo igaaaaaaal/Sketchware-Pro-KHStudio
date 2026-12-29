@@ -12,7 +12,7 @@
 
     <item
         android:id="@+id/program_info"
-        android:icon="@drawable/ic_sketchware_24"
+        android:icon="@drawable/ic_mtrl_info"
         android:title="@string/common_word_app_information" />
 
     <item
