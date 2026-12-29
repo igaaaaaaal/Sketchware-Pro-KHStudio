@@ -92,14 +92,19 @@ public class KhStudioProjectToolsDialog {
         actionCard.setBackgroundColor(Color.parseColor("#12161F"));
         actionCard.setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10));
 
-        Button btnBackup = makeBtn(activity, "Snapshot (.zip)", "#2563EB", "#FFFFFF", "#2563EB");
+        Button btnBackup = makeBtn(activity, "Snapshot", "#2563EB", "#FFFFFF", "#2563EB");
+        Button btnNdk = makeBtn(activity, "C/C++ NDK", "#1E3A5F", "#93C5FD", "#2563EB");
         Button btnClean = makeBtn(activity, "Clean Cache", "#232C3D", "#FCA5A5", "#334155");
 
         LinearLayout.LayoutParams lpA = new LinearLayout.LayoutParams(0, dp(activity, 36), 1f);
-        lpA.setMarginEnd(dp(activity, 8));
+        lpA.setMarginEnd(dp(activity, 6));
+        LinearLayout.LayoutParams lpN = new LinearLayout.LayoutParams(0, dp(activity, 36), 1f);
+        lpN.setMarginEnd(dp(activity, 6));
         LinearLayout.LayoutParams lpB = new LinearLayout.LayoutParams(0, dp(activity, 36), 1f);
         actionCard.addView(btnBackup, lpA);
+        actionCard.addView(btnNdk, lpN);
         actionCard.addView(btnClean, lpB);
+        btnNdk.setOnClickListener(v -> KhStudioNdkDialog.show(activity, id));
         root.addView(actionCard);
         root.addView(divider(activity, "#2E394D"));
 
