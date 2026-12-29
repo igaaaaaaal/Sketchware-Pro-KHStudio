@@ -79,7 +79,12 @@ public final class KhStudioRepoBrowserDialog {
             } catch (Throwable t) {
                 MAIN.post(() -> {
                     if (!isAlive(ctx)) return;
-                    Toast.makeText(ctx, "Failed to load repo: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                    String msg = t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName();
+                    if (msg.contains("404")) {
+                        Toast.makeText(ctx, "Repo masih kosong atau branch belum ada commit di GitHub. Push file pertama dulu (atau jalankan Build .so Cloud).", Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(ctx, "Failed to load repo: " + msg, Toast.LENGTH_LONG).show();
+                    }
                 });
             }
         }).start();

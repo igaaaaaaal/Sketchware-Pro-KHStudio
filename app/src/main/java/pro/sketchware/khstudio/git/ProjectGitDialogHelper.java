@@ -257,7 +257,12 @@ public class ProjectGitDialogHelper {
                                         .show();
                             });
                         } catch (Exception e) {
-                            showResult(activity, "Create Repo Failed", e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+                            String errMsg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+                            if (errMsg.contains("422")) {
+                                showResult(activity, "Repo Sudah Ada", "Nama repo ini sudah dipakai di akun GitHub kamu. Gunakan nama repo lain, atau langsung tautkan/push ke repo yang sudah ada.");
+                            } else {
+                                showResult(activity, "Create Repo Failed", errMsg);
+                            }
                         } finally {
                             if (conn != null) conn.disconnect();
                         }
