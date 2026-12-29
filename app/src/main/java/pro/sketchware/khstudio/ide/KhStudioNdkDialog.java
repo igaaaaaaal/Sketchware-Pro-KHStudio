@@ -122,6 +122,12 @@ public class KhStudioNdkDialog {
         );
         body.addView(guideView);
 
+        Button btnOpenEditor = makeBtn(activity, "Open C/C++ Studio Editor", "#1E3A5F", "#93C5FD", "#2563EB");
+        LinearLayout.LayoutParams lpEd = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 40));
+        lpEd.topMargin = dp(activity, 10);
+        body.addView(btnOpenEditor, lpEd);
+        btnOpenEditor.setOnClickListener(v -> KhStudioCppEditorActivity.start(activity, id, "native-lib.cpp"));
+
         Button btnRefresh = makeBtn(activity, "Refresh Status (.cpp / .so)", "#181D27", "#CBD5E1", "#2E394D");
         LinearLayout.LayoutParams lpRef = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 38));
         lpRef.topMargin = dp(activity, 10);
