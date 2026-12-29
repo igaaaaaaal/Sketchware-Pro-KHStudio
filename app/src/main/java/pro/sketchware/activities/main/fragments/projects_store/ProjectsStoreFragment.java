@@ -62,6 +62,18 @@ public class ProjectsStoreFragment extends Fragment {
         int bottomPad = (int) (96 * d);
 
         NestedScrollView scroll = new NestedScrollView(ctx);
+        scroll.setClipToPadding(false);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(scroll, (v, insets) -> {
+            androidx.core.graphics.Insets sysBars = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            float d = ctx.getResources().getDisplayMetrics().density;
+            v.setPadding(
+                    sysBars.left,
+                    sysBars.top + (int) (8 * d),
+                    sysBars.right,
+                    sysBars.bottom + (int) (88 * d));
+            return insets;
+        });
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(colorBg());
 
