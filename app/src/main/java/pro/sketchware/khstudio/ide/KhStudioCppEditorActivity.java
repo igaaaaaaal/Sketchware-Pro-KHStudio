@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
@@ -46,23 +45,6 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
 
     public static final String EXTRA_SC_ID = "sc_id";
     public static final String EXTRA_FILE_NAME = "file_name";
-
-    private static final int COLOR_BG = Color.parseColor("#0D1117");
-    private static final int COLOR_SURFACE = Color.parseColor("#161B22");
-    private static final int COLOR_SURFACE_ALT = Color.parseColor("#1C222D");
-    private static final int COLOR_BORDER = Color.parseColor("#2A3342");
-    private static final int COLOR_TEXT = Color.parseColor("#E6EDF3");
-    private static final int COLOR_MUTED = Color.parseColor("#8B949E");
-    private static final int COLOR_ACCENT = Color.parseColor("#3B82F6");
-
-    // Syntax colors (GitHub Dark / Tokyo Night style)
-    private static final int SYN_KEYWORD = Color.parseColor("#FF7B72");
-    private static final int SYN_TYPE = Color.parseColor("#79C0FF");
-    private static final int SYN_PREPROC = Color.parseColor("#D2A8FF");
-    private static final int SYN_STRING = Color.parseColor("#A5D6FF");
-    private static final int SYN_NUMBER = Color.parseColor("#79C0FF");
-    private static final int SYN_COMMENT = Color.parseColor("#6E7681");
-    private static final int SYN_FUNC = Color.parseColor("#D2A8FF");
 
     private static final Pattern PATTERN_CPP_COMMENT = Pattern.compile("//.*|/\\*[\\s\\S]*?\\*/");
     private static final Pattern PATTERN_HASH_COMMENT = Pattern.compile("#.*");
@@ -125,9 +107,18 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
             cppDir.mkdirs();
         }
 
+        int bgColor = KhStudioTheme.bg(this);
+        int surfaceColor = KhStudioTheme.surface(this);
+        int surfaceAltColor = KhStudioTheme.surfaceAlt(this);
+        int borderColor = KhStudioTheme.border(this);
+        int textColor = KhStudioTheme.textPrimary(this);
+        int secondaryColor = KhStudioTheme.textSecondary(this);
+        int mutedColor = KhStudioTheme.textMuted(this);
+        int accentColor = KhStudioTheme.accent(this);
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(COLOR_BG);
+        root.setBackgroundColor(bgColor);
 
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
@@ -139,59 +130,61 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
         LinearLayout toolbar = new LinearLayout(this);
         toolbar.setOrientation(LinearLayout.HORIZONTAL);
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
-        toolbar.setBackgroundColor(COLOR_SURFACE);
+        toolbar.setBackgroundColor(surfaceColor);
         toolbar.setPadding(dp(8), dp(8), dp(12), dp(8));
 
         TextView btnBack = new TextView(this);
         btnBack.setText("←");
-        btnBack.setTextColor(COLOR_TEXT);
-        btnBack.setTextSize(20f);
-        btnBack.setPadding(dp(10), dp(4), dp(10), dp(4));
+        btnBack.setTextColor(textColor);
+        btnBack.setTextSize(19f);
+        btnBack.setGravity(Gravity.CENTER);
+        btnBack.setBackground(KhStudioTheme.rippleRect(this, Color.TRANSPARENT, 0, 0, dp(18)));
         btnBack.setOnClickListener(v -> finish());
-        toolbar.addView(btnBack);
+        toolbar.addView(btnBack, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
         LinearLayout titleWrap = new LinearLayout(this);
         titleWrap.setOrientation(LinearLayout.VERTICAL);
+        titleWrap.setPadding(dp(6), 0, dp(8), 0);
+
         TextView titleView = new TextView(this);
         titleView.setText("C/C++ Studio Editor");
-        titleView.setTextColor(COLOR_TEXT);
-        titleView.setTextSize(14.5f);
+        titleView.setTextColor(textColor);
+        titleView.setTextSize(15f);
         titleView.setTypeface(Typeface.DEFAULT_BOLD);
 
         subtitleView = new TextView(this);
-        subtitleView.setText("Project " + scId);
-        subtitleView.setTextColor(COLOR_MUTED);
-        subtitleView.setTextSize(10.5f);
+        subtitleView.setText("Project #" + scId);
+        subtitleView.setTextColor(secondaryColor);
+        subtitleView.setTextSize(11f);
         titleWrap.addView(titleView);
         titleWrap.addView(subtitleView);
         toolbar.addView(titleWrap, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        Button btnNew = makePillButton("+ File", "#1E293B", "#CBD5E1", "#334155");
-        LinearLayout.LayoutParams lpNew = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(32));
+        Button btnNew = makePillButton("+ File", surfaceAltColor, textColor, borderColor);
+        LinearLayout.LayoutParams lpNew = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34));
         lpNew.setMarginEnd(dp(6));
         toolbar.addView(btnNew, lpNew);
 
-        Button btnSave = makePillButton("Save", "#2563EB", "#FFFFFF", "#2563EB");
-        toolbar.addView(btnSave, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(32)));
+        Button btnSave = makePillButton("Save", accentColor, Color.WHITE, accentColor);
+        toolbar.addView(btnSave, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
 
         root.addView(toolbar);
-        root.addView(divider());
 
         // File Tabs Strip
         HorizontalScrollView tabsScroll = new HorizontalScrollView(this);
         tabsScroll.setHorizontalScrollBarEnabled(false);
-        tabsScroll.setBackgroundColor(Color.parseColor("#11161E"));
+        tabsScroll.setBackgroundColor(surfaceColor);
         tabsRow = new LinearLayout(this);
         tabsRow.setOrientation(LinearLayout.HORIZONTAL);
-        tabsRow.setPadding(dp(8), dp(6), dp(8), dp(6));
+        tabsRow.setPadding(dp(10), dp(4), dp(10), dp(8));
         tabsScroll.addView(tabsRow);
         root.addView(tabsScroll);
-        root.addView(divider());
+        root.addView(KhStudioTheme.divider(this));
 
-        // Code Editor Area (Vertical Scroll -> Line Numbers + Horizontal Scroll EditText)
+        // Code Editor Area
         ScrollView vScroll = new ScrollView(this);
         vScroll.setFillViewport(true);
-        vScroll.setBackgroundColor(COLOR_BG);
+        vScroll.setBackgroundColor(bgColor);
 
         LinearLayout editorRow = new LinearLayout(this);
         editorRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -200,17 +193,17 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
         lineNumbersView = new TextView(this);
         lineNumbersView.setTypeface(Typeface.MONOSPACE);
         lineNumbersView.setTextSize(13f);
-        lineNumbersView.setTextColor(Color.parseColor("#545D68"));
-        lineNumbersView.setBackgroundColor(Color.parseColor("#0F141C"));
+        lineNumbersView.setTextColor(mutedColor);
+        lineNumbersView.setBackgroundColor(KhStudioTheme.consoleBg(this));
         lineNumbersView.setGravity(Gravity.END | Gravity.TOP);
         lineNumbersView.setPadding(dp(10), dp(12), dp(8), dp(24));
-        lineNumbersView.setMinWidth(dp(42));
+        lineNumbersView.setMinWidth(dp(40));
         lineNumbersView.setLineSpacing(dp(4), 1f);
         lineNumbersView.setText("1");
         editorRow.addView(lineNumbersView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         View gutterBorder = new View(this);
-        gutterBorder.setBackgroundColor(COLOR_BORDER);
+        gutterBorder.setBackgroundColor(borderColor);
         editorRow.addView(gutterBorder, new LinearLayout.LayoutParams(dp(1), ViewGroup.LayoutParams.MATCH_PARENT));
 
         HorizontalScrollView hScroll = new HorizontalScrollView(this);
@@ -220,9 +213,9 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
         codeEditor = new EditText(this);
         codeEditor.setTypeface(Typeface.MONOSPACE);
         codeEditor.setTextSize(13f);
-        codeEditor.setTextColor(COLOR_TEXT);
+        codeEditor.setTextColor(textColor);
         codeEditor.setHint("Write C/C++ or CMake code here...");
-        codeEditor.setHintTextColor(Color.parseColor("#484F58"));
+        codeEditor.setHintTextColor(mutedColor);
         codeEditor.setBackground(null);
         codeEditor.setGravity(Gravity.TOP | Gravity.START);
         codeEditor.setPadding(dp(12), dp(12), dp(24), dp(24));
@@ -238,31 +231,31 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
         // Autocomplete Strip
         suggestScroll = new HorizontalScrollView(this);
         suggestScroll.setHorizontalScrollBarEnabled(false);
-        suggestScroll.setBackgroundColor(Color.parseColor("#161B22"));
+        suggestScroll.setBackgroundColor(surfaceColor);
         suggestScroll.setVisibility(View.GONE);
         suggestRow = new LinearLayout(this);
         suggestRow.setOrientation(LinearLayout.HORIZONTAL);
-        suggestRow.setPadding(dp(8), dp(5), dp(8), dp(5));
+        suggestRow.setPadding(dp(8), dp(6), dp(8), dp(2));
         suggestScroll.addView(suggestRow);
         root.addView(suggestScroll);
 
-        root.addView(divider());
+        root.addView(KhStudioTheme.divider(this));
 
         // Quick Symbols Bar
         HorizontalScrollView symScroll = new HorizontalScrollView(this);
         symScroll.setHorizontalScrollBarEnabled(false);
-        symScroll.setBackgroundColor(COLOR_SURFACE_ALT);
+        symScroll.setBackgroundColor(surfaceColor);
         LinearLayout symRow = new LinearLayout(this);
         symRow.setOrientation(LinearLayout.HORIZONTAL);
-        symRow.setPadding(dp(8), dp(5), dp(8), dp(5));
+        symRow.setPadding(dp(8), dp(6), dp(8), dp(6));
         for (String sym : QUICK_SYMBOLS) {
             TextView key = new TextView(this);
             key.setText(sym);
             key.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            key.setTextSize(13f);
-            key.setTextColor(Color.parseColor("#CBD5E1"));
-            key.setBackground(roundRect(Color.parseColor("#252E3D"), COLOR_BORDER, dp(1), dp(6)));
-            key.setPadding(dp(11), dp(4), dp(11), dp(4));
+            key.setTextSize(12.5f);
+            key.setTextColor(textColor);
+            key.setBackground(KhStudioTheme.rippleRect(this, surfaceAltColor, borderColor, dp(1), dp(7)));
+            key.setPadding(dp(11), dp(5), dp(11), dp(5));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMarginEnd(dp(6));
             key.setOnClickListener(v -> insertAtCursor(sym));
@@ -275,18 +268,19 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
         LinearLayout statusBar = new LinearLayout(this);
         statusBar.setOrientation(LinearLayout.HORIZONTAL);
         statusBar.setGravity(Gravity.CENTER_VERTICAL);
-        statusBar.setBackgroundColor(Color.parseColor("#0B0F14"));
-        statusBar.setPadding(dp(12), dp(5), dp(12), dp(5));
+        statusBar.setBackgroundColor(surfaceColor);
+        statusBar.setPadding(dp(12), dp(2), dp(12), dp(6));
 
         cursorStatusView = new TextView(this);
         cursorStatusView.setText("Ln 1, Col 1  •  1 lines");
-        cursorStatusView.setTextColor(COLOR_MUTED);
-        cursorStatusView.setTextSize(10.5f);
+        cursorStatusView.setTextColor(secondaryColor);
+        cursorStatusView.setTextSize(11f);
         cursorStatusView.setTypeface(Typeface.MONOSPACE);
         statusBar.addView(cursorStatusView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         root.addView(statusBar);
 
         setContentView(root);
+        KhStudioTheme.applySystemBars(getWindow(), this);
 
         // Listeners
         btnSave.setOnClickListener(v -> saveCurrentFile());
@@ -346,16 +340,18 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
             boolean active = f.getAbsolutePath().equals(toOpen.getAbsolutePath());
             TextView tab = new TextView(this);
             tab.setText(f.getName());
-            tab.setTextSize(11.5f);
+            tab.setTextSize(12f);
             tab.setTypeface(Typeface.MONOSPACE, active ? Typeface.BOLD : Typeface.NORMAL);
-            tab.setTextColor(active ? COLOR_TEXT : COLOR_MUTED);
+            tab.setTextColor(active ? KhStudioTheme.blueText(this) : KhStudioTheme.textSecondary(this));
             tab.setPadding(dp(12), dp(6), dp(12), dp(6));
-            tab.setBackground(roundRect(
-                    active ? Color.parseColor("#1F2937") : Color.TRANSPARENT,
-                    active ? COLOR_ACCENT : COLOR_BORDER,
-                    dp(1), dp(8)));
+            tab.setBackground(KhStudioTheme.rippleRect(
+                    this,
+                    active ? KhStudioTheme.blueBg(this) : KhStudioTheme.surfaceAlt(this),
+                    active ? KhStudioTheme.blueBorder(this) : KhStudioTheme.border(this),
+                    dp(1),
+                    dp(16)));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMarginEnd(dp(6));
+            lp.setMarginEnd(dp(8));
             tab.setOnClickListener(v -> {
                 if (isDirty && currentFile != null) {
                     saveCurrentFile();
@@ -398,12 +394,18 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
     }
 
     private void showNewFileDialog() {
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setPadding(dp(20), dp(8), dp(20), dp(4));
+
         EditText input = new EditText(this);
         input.setHint("contoh: helper.cpp atau helper.h");
         input.setSingleLine(true);
+        wrap.addView(input);
+
         new AlertDialog.Builder(this)
                 .setTitle("Buat File C/C++ Baru")
-                .setView(input)
+                .setView(wrap)
                 .setPositiveButton("Buat", (d, w) -> {
                     String name = input.getText().toString().trim();
                     if (TextUtils.isEmpty(name)) return;
@@ -427,13 +429,12 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
 
     private void updateSubtitle() {
         String name = currentFile == null ? "-" : currentFile.getName();
-        subtitleView.setText("Project " + scId + "  •  " + name + (isDirty ? " •" : ""));
+        subtitleView.setText("Project #" + scId + "  •  " + name + (isDirty ? " •" : ""));
     }
 
     private void updateLineNumbersAndStatus() {
         Editable text = codeEditor.getText();
         int lines = Math.max(1, codeEditor.getLineCount());
-        // Accurate newline count
         int nl = 1;
         for (int i = 0; i < text.length(); i++) {
             if (text.charAt(i) == '\n') nl++;
@@ -482,15 +483,15 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
         boolean isHashLang = currentFile != null &&
                 (currentFile.getName().endsWith(".txt") || currentFile.getName().endsWith(".yml") || currentFile.getName().endsWith(".yaml"));
 
-        applyPattern(text, src, PATTERN_NUMBER, SYN_NUMBER);
-        applyPattern(text, src, PATTERN_FUNC, SYN_FUNC, 1);
-        applyPattern(text, src, PATTERN_KEYWORDS, SYN_KEYWORD);
-        applyPattern(text, src, PATTERN_TYPES, SYN_TYPE);
+        applyPattern(text, src, PATTERN_NUMBER, KhStudioTheme.synNumber(this));
+        applyPattern(text, src, PATTERN_FUNC, KhStudioTheme.synFunc(this), 1);
+        applyPattern(text, src, PATTERN_KEYWORDS, KhStudioTheme.synKeyword(this));
+        applyPattern(text, src, PATTERN_TYPES, KhStudioTheme.synBuiltin(this));
         if (!isHashLang) {
-            applyPattern(text, src, PATTERN_PREPROC, SYN_PREPROC);
+            applyPattern(text, src, PATTERN_PREPROC, KhStudioTheme.synDecorator(this));
         }
-        applyPattern(text, src, PATTERN_STRING, SYN_STRING);
-        applyPattern(text, src, isHashLang ? PATTERN_HASH_COMMENT : PATTERN_CPP_COMMENT, SYN_COMMENT);
+        applyPattern(text, src, PATTERN_STRING, KhStudioTheme.synString(this));
+        applyPattern(text, src, isHashLang ? PATTERN_HASH_COMMENT : PATTERN_CPP_COMMENT, KhStudioTheme.synComment(this));
 
         suppressWatcher = false;
     }
@@ -553,8 +554,13 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
             chip.setText(suggestion);
             chip.setTypeface(Typeface.MONOSPACE);
             chip.setTextSize(11.5f);
-            chip.setTextColor(Color.parseColor("#93C5FD"));
-            chip.setBackground(roundRect(Color.parseColor("#1E293B"), COLOR_ACCENT, dp(1), dp(8)));
+            chip.setTextColor(KhStudioTheme.blueText(this));
+            chip.setBackground(KhStudioTheme.rippleRect(
+                    this,
+                    KhStudioTheme.blueBg(this),
+                    KhStudioTheme.blueBorder(this),
+                    dp(1),
+                    dp(8)));
             chip.setPadding(dp(10), dp(4), dp(10), dp(4));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMarginEnd(dp(6));
@@ -588,32 +594,18 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
     }
 
     private int dp(int v) {
-        return Math.round(v * getResources().getDisplayMetrics().density);
+        return KhStudioTheme.dp(this, v);
     }
 
-    private View divider() {
-        View v = new View(this);
-        v.setBackgroundColor(COLOR_BORDER);
-        v.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
-        return v;
-    }
-
-    private GradientDrawable roundRect(int fill, int stroke, int strokeW, int radius) {
-        GradientDrawable gd = new GradientDrawable();
-        gd.setColor(fill);
-        gd.setStroke(strokeW, stroke);
-        gd.setCornerRadius(radius);
-        return gd;
-    }
-
-    private Button makePillButton(String label, String bg, String fg, String stroke) {
+    private Button makePillButton(String label, int bg, int fg, int stroke) {
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextSize(11.5f);
+        b.setTextSize(12f);
         b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setTextColor(Color.parseColor(fg));
-        b.setBackground(roundRect(Color.parseColor(bg), Color.parseColor(stroke), dp(1), dp(8)));
+        b.setTextColor(fg);
+        b.setStateListAnimator(null);
+        b.setBackground(KhStudioTheme.rippleRect(this, bg, stroke, dp(1), dp(8)));
         b.setPadding(dp(12), 0, dp(12), 0);
         b.setMinWidth(0);
         b.setMinimumWidth(0);
@@ -622,7 +614,9 @@ public class KhStudioCppEditorActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        handler.removeCallbacks(highlightTask);
+        if (highlightTask != null) {
+            handler.removeCallbacks(highlightTask);
+        }
         super.onDestroy();
     }
 }
