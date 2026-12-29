@@ -53,6 +53,102 @@ import pro.sketchware.utility.SketchwareUtil;
 
 public class BackupFactory {
     public static final String EXTENSION = "khs";
+    private static final byte[] KHS_MAGIC = new byte[]{'K', 'H', 'S', '1', 0x0D, 0x0A, 0x1A, 0x0A};
+    private static final byte[] KHS_XOR_KEY = new byte[]{0x5A, 0x3C, (byte) 0x91, 0x2F, 0x7E, 0x11, (byte) 0xC4, 0x6B};
+
+    private static boolean isLockedKhs(File file) {
+        if (file == null || !file.isFile() || file.length() < KHS_MAGIC.length) return false;
+        try (java.io.FileInputStream fis = new java.io.FileInputStream(file)) {
+            byte[] head = new byte[KHS_MAGIC.length];
+            int n = fis.read(head);
+            if (n != KHS_MAGIC.length) return false;
+            for (int i = 0; i < KHS_MAGIC.length; i++) {
+                if (head[i] != KHS_MAGIC[i]) return false;
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static void lockKhsFile(File target) throws Exception {
+        if (target == null || !target.isFile() || isLockedKhs(target)) return;
+        File tmp = new File(target.getParentFile(), target.getName() + ".khslock");
+        try (java.io.FileInputStream fis = new java.io.FileInputStream(target);
+             java.io.FileOutputStream fos = new java.io.FileOutputStream(tmp)) {
+            fos.write(KHS_MAGIC);
+            byte[] buf = new byte[8192];
+            long offset = 0;
+            int n;
+            while ((n = fis.read(buf)) > 0) {
+                for (int i = 0; i < n; i++) {
+                    buf[i] = (byte) (buf[i] ^ KHS_XOR_KEY[(int) ((offset + i) % KHS_XOR_KEY.length)]);
+                }
+                fos.write(buf, 0, n);
+                offset += n;
+            }
+        }
+        if (target.delete() && tmp.renameTo(target)) {
+            return;
+        }
+        throw new Exception("Failed to finalize locked .khs archive");
+    }
+
+    private static File decodeKhsToTemp(File input) throws Exception {
+        if (!isLockedKhs(input)) return input;
+        File tmp = File.createTempFile("khs_dec_", ".zip", input.getParentFile());
+        try (java.io.FileInputStream fis = new java.io.FileInputStream(input);
+             java.io.FileOutputStream fos = new java.io.FileOutputStream(tmp)) {
+            long skipped = fis.skip(KHS_MAGIC.length);
+            if (skipped != KHS_MAGIC.length) {
+                throw new Exception("Invalid .khs header");
+            }
+            byte[] buf = new byte[8192];
+            long offset = 0;
+            int n;
+            while ((n = fis.read(buf)) > 0) {
+                for (int i = 0; i < n; i++) {
+                    buf[i] = (byte) (buf[i] ^ KHS_XOR_KEY[(int) ((offset + i) % KHS_XOR_KEY.length)]);
+                }
+                fos.write(buf, 0, n);
+                offset += n;
+            }
+        }
+        return tmp;
+    }
+
+    private static java.io.InputStream openReadableBackupStream(File input) throws Exception {
+        java.io.FileInputStream fis = new java.io.FileInputStream(input);
+        if (!isLockedKhs(input)) {
+            return fis;
+        }
+        long skipped = fis.skip(KHS_MAGIC.length);
+        if (skipped != KHS_MAGIC.length) {
+            fis.close();
+            throw new Exception("Invalid .khs header");
+        }
+        return new java.io.FilterInputStream(fis) {
+            private long offset = 0;
+            @Override
+            public int read() throws java.io.IOException {
+                int b = super.read();
+                if (b == -1) return -1;
+                int out = (b ^ (KHS_XOR_KEY[(int) (offset % KHS_XOR_KEY.length)] & 0xFF)) & 0xFF;
+                offset++;
+                return out;
+            }
+            @Override
+            public int read(byte[] b, int off, int len) throws java.io.IOException {
+                int n = super.read(b, off, len);
+                if (n <= 0) return n;
+                for (int i = 0; i < n; i++) {
+                    b[off + i] = (byte) (b[off + i] ^ KHS_XOR_KEY[(int) ((offset + i) % KHS_XOR_KEY.length)]);
+                }
+                offset += n;
+                return n;
+            }
+        };
+    }
     public static final String DEF_PATH = ".khstudio/backups/";
 
     private static final String[] resSubfolders = {
@@ -290,7 +386,7 @@ public class BackupFactory {
 
     public static boolean zipContainsFile(String zipPath, String fileName) {
 
-        try (ZipInputStream zp = new ZipInputStream(new FileInputStream(zipPath))) {
+        try (ZipInputStream zp = new ZipInputStream(openReadableBackupStream(new File(zipPath)))) {
             ZipEntry en;
 
             while ((en = zp.getNextEntry()) != null) {
