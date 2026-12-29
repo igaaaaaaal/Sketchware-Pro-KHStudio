@@ -242,7 +242,15 @@ public class BackupFactory {
 
     public static boolean unzip(File zipFile, File destinationDir) {
         int DEFAULT_BUFFER = 2048;
-        try (ZipFile zip = new ZipFile(zipFile)) {
+        File readableZip = zipFile;
+        boolean tempDecoded = false;
+        try {
+            readableZip = decodeKhsToTemp(zipFile);
+            tempDecoded = (readableZip != zipFile);
+        } catch (Exception e) {
+            return false;
+        }
+        try (ZipFile zip = new ZipFile(readableZip)) {
             destinationDir.mkdirs();
             Enumeration<? extends ZipEntry> zipFileEntries = zip.entries();
             while (zipFileEntries.hasMoreElements()) {
@@ -282,6 +290,10 @@ public class BackupFactory {
             }
         } catch (IOException e) {
             return false;
+        } finally {
+            if (tempDecoded && readableZip != null) {
+                readableZip.delete();
+            }
         }
         return true;
     }
@@ -292,6 +304,9 @@ public class BackupFactory {
                 addFolderToZip(srcFolder, srcFolder, zip);
                 zip.flush();
             }
+        }
+        if (destZipFile.getName().toLowerCase(java.util.Locale.ROOT).endsWith("." + EXTENSION)) {
+            lockKhsFile(destZipFile);
         }
     }
 
