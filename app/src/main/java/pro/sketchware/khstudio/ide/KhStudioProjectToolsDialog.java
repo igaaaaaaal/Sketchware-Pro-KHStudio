@@ -112,9 +112,12 @@ public class KhStudioProjectToolsDialog {
         btnPython.setBackgroundColor(Color.parseColor("#1E293B"));
         btnPython.setOnClickListener(v -> KhStudioPythonDialog.show(activity, id));
         LinearLayout.LayoutParams lpPy = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpPy.topMargin = 16;
-        if (btnNdk.getParent() instanceof LinearLayout) {
-            ((LinearLayout) btnNdk.getParent()).addView(btnPython, lpPy);
+        lpPy.topMargin = 12;
+        if (btnNdk.getParent() instanceof View && btnNdk.getParent().getParent() instanceof LinearLayout) {
+            View row = (View) btnNdk.getParent();
+            LinearLayout container = (LinearLayout) row.getParent();
+            int idx = container.indexOfChild(row);
+            container.addView(btnPython, idx + 1, lpPy);
         }
         root.addView(actionCard);
         root.addView(divider(activity, "#2E394D"));
