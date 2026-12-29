@@ -87,8 +87,10 @@ public class KhStudioPythonDialog {
             KhStudioPythonEditorActivity.start(activity, id, "main.py");
         });
 
-        btnCloud.setOnClickListener(v ->
-                Toast.makeText(activity, "Cloud Gradle + Chaquopy menyusul di Tahap 2!", Toast.LENGTH_SHORT).show());
+        btnCloud.setOnClickListener(v -> {
+            dialog.dismiss();
+            KhStudioCloudGradleBuilder.showDialog(activity, id);
+        });
 
         dialog.show();
     }
