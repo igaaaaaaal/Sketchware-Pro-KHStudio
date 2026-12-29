@@ -614,7 +614,7 @@ ACTION_VIEW
     <string name="design_drawer_menu_customblocks_subtitle">Show used custom blocks</string>
     <string name="design_drawer_menu_title_logcat_reader">Logcat Reader Manager</string>
     <string name="design_drawer_menu_subtitle_logcat_reader">Read logs from enabled projects</string>
-    <string name="myprojects_list_menu_title_restore_projects">Restore Projects</string>
+    <string name="myprojects_list_menu_title_restore_projects">Import Workspace</string>
     <string name="code_shrinker_use_r8">Use R8</string>
     <string name="code_shrinker_obfuscate_def">Activating R8/ProGuard will minimize and obfuscate your project by renaming existing classes and methods on compilation time.</string>
     <string name="code_shrinker_warning">Using R8/ProGuard might be risky to some extent. Make sure to provide a proper rules configuration file in order not to break your project.</string>
@@ -863,7 +863,7 @@ ACTION_VIEW
     <string name="msg_initializer_e_g_new_file">Initializer, e.g. new File() (optional)</string>
     <string name="msg_while_you_wait">While you wait...</string>
     <string name="msg_search_for_libraries">Search for libraries</string>
-    <string name="msg_search_for_projects">Search for projects...</string>
+    <string name="msg_search_for_projects">Filter workspaces...</string>
     <string name="msg_export_sign">Export/Sign</string>
     <string name="msg_change_project_settings">Change project settings</string>
     <string name="msg_enter_a_name">Enter a name</string>
@@ -920,7 +920,7 @@ ACTION_VIEW
     <string name="msg_sort_by_id">Sort by ID</string>
     <string name="msg_ascending_a_z">Ascending (A-Z)</string>
     <string name="msg_descending_z_a">Descending (Z-A)</string>
-    <string name="msg_get_your_projects_in_a">Get your projects in a couple of clicks</string>
+    <string name="msg_get_your_projects_in_a">Recover local or backup builds</string>
     <string name="msg_activating_stringfog_will_encrypt_th">Activating StringFog will encrypt the strings in compilation time, which will make your app more difficult to reverse-engineer.</string>
     <string name="msg_last_compile_log">Last Compile Log</string>
     <string name="msg_awesome_no_bugs_to_fix">Awesome, no bugs to fix!</string>
