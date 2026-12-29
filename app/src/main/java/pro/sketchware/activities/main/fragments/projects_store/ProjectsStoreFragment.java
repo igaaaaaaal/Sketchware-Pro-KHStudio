@@ -66,7 +66,6 @@ public class ProjectsStoreFragment extends Fragment {
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(scroll, (v, insets) -> {
             androidx.core.graphics.Insets sysBars = insets.getInsets(
                     androidx.core.view.WindowInsetsCompat.Type.systemBars());
-            float d = ctx.getResources().getDisplayMetrics().density;
             v.setPadding(
                     sysBars.left,
                     sysBars.top + (int) (8 * d),
