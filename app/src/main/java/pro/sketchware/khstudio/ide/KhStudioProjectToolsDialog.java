@@ -5,7 +5,6 @@ import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
@@ -22,6 +21,10 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -40,129 +43,246 @@ public class KhStudioProjectToolsDialog {
     public static void show(Activity activity, String scId) {
         if (activity == null || activity.isFinishing()) return;
 
-        String id = TextUtils.isEmpty(scId) ? "000" : scId;
-        File projectDir = new File(Environment.getExternalStorageDirectory(), ".khstudio/mysc/" + id);
-        File tempDir = new File(Environment.getExternalStorageDirectory(), ".khstudio/temp");
-        Handler mainHandler = new Handler(Looper.getMainLooper());
+        final String id = TextUtils.isEmpty(scId) ? "000" : scId;
+        final File ext = Environment.getExternalStorageDirectory();
+        final File dataDir = new File(ext, ".khstudio/data/" + id);
+        final File myscDir = new File(ext, ".khstudio/mysc/" + id);
+        final File cppDir = new File(dataDir, "files/cpp");
+        final File pyDir = new File(dataDir, "files/python");
+        final File tempDir = new File(ext, ".khstudio/temp");
+        final Handler mainHandler = new Handler(Looper.getMainLooper());
+        final boolean dark = KhStudioTheme.isDark(activity);
 
-        Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar);
+        int themeRes = dark
+                ? android.R.style.Theme_DeviceDefault_NoActionBar
+                : android.R.style.Theme_DeviceDefault_Light_NoActionBar;
+        Dialog dialog = new Dialog(activity, themeRes);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#0D1117"));
+        root.setBackgroundColor(KhStudioTheme.bg(activity));
 
-        // Top Toolbar
+        // ===== Top App Bar =====
         LinearLayout toolbar = new LinearLayout(activity);
         toolbar.setOrientation(LinearLayout.HORIZONTAL);
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
-        toolbar.setBackgroundColor(Color.parseColor("#181D27"));
-        toolbar.setPadding(dp(activity, 10), dp(activity, 10), dp(activity, 12), dp(activity, 10));
+        toolbar.setBackgroundColor(KhStudioTheme.surface(activity));
+        toolbar.setPadding(dp(activity, 10), dp(activity, 10), dp(activity, 14), dp(activity, 10));
 
         TextView btnBack = new TextView(activity);
         btnBack.setText("←");
-        btnBack.setTextColor(Color.parseColor("#E2E8F0"));
-        btnBack.setTextSize(20f);
-        btnBack.setPadding(dp(activity, 8), dp(activity, 4), dp(activity, 12), dp(activity, 4));
+        btnBack.setTextColor(KhStudioTheme.textPrimary(activity));
+        btnBack.setTextSize(19f);
+        btnBack.setGravity(Gravity.CENTER);
+        btnBack.setBackground(KhStudioTheme.rippleRect(activity, Color.TRANSPARENT, 0, 0, dp(activity, 18)));
         btnBack.setOnClickListener(v -> dialog.dismiss());
-        toolbar.addView(btnBack);
+        toolbar.addView(btnBack, new LinearLayout.LayoutParams(dp(activity, 36), dp(activity, 36)));
 
         LinearLayout titleBox = new LinearLayout(activity);
         titleBox.setOrientation(LinearLayout.VERTICAL);
+        titleBox.setPadding(dp(activity, 6), 0, dp(activity, 8), 0);
+
         TextView title = new TextView(activity);
-        title.setText("KHStudio Project Tools");
-        title.setTextColor(Color.parseColor("#F3F6FA"));
-        title.setTextSize(14.5f);
+        title.setText("Project Tools");
+        title.setTextColor(KhStudioTheme.textPrimary(activity));
+        title.setTextSize(16f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
 
         TextView subtitle = new TextView(activity);
-        subtitle.setText("Project ID: " + id + "  •  Search • Backup • Cache");
-        subtitle.setTextColor(Color.parseColor("#94A3B8"));
-        subtitle.setTextSize(10.5f);
+        subtitle.setText("Project #" + id + "  •  KHStudio Utilities");
+        subtitle.setTextColor(KhStudioTheme.textSecondary(activity));
+        subtitle.setTextSize(11.5f);
         titleBox.addView(title);
         titleBox.addView(subtitle);
         toolbar.addView(titleBox, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        TextView modeBadge = new TextView(activity);
+        modeBadge.setText(dark ? "DARK" : "LIGHT");
+        modeBadge.setTextColor(KhStudioTheme.textSecondary(activity));
+        modeBadge.setTextSize(10f);
+        modeBadge.setTypeface(Typeface.DEFAULT_BOLD);
+        modeBadge.setPadding(dp(activity, 9), dp(activity, 4), dp(activity, 9), dp(activity, 4));
+        modeBadge.setBackground(KhStudioTheme.roundRect(
+                KhStudioTheme.surfaceAlt(activity),
+                KhStudioTheme.border(activity),
+                dp(activity, 1),
+                dp(activity, 12)));
+        toolbar.addView(modeBadge);
+
         root.addView(toolbar);
-        root.addView(divider(activity, "#2E394D"));
+        root.addView(KhStudioTheme.divider(activity));
 
-        // Quick Actions Card
-        LinearLayout actionCard = new LinearLayout(activity);
-        actionCard.setOrientation(LinearLayout.HORIZONTAL);
-        actionCard.setBackgroundColor(Color.parseColor("#12161F"));
-        actionCard.setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10));
+        // ===== Body Container =====
+        LinearLayout body = new LinearLayout(activity);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(activity, 14), dp(activity, 12), dp(activity, 14), dp(activity, 12));
 
-        Button btnBackup = makeBtn(activity, "Snapshot", "#2563EB", "#FFFFFF", "#2563EB");
-        Button btnNdk = makeBtn(activity, "C/C++ NDK", "#1E3A5F", "#93C5FD", "#2563EB");
-        Button btnClean = makeBtn(activity, "Clean Cache", "#232C3D", "#FCA5A5", "#334155");
+        // Stats Strip (3 cards)
+        LinearLayout statsRow = new LinearLayout(activity);
+        statsRow.setOrientation(LinearLayout.HORIZONTAL);
 
-        LinearLayout.LayoutParams lpA = new LinearLayout.LayoutParams(0, dp(activity, 36), 1f);
-        lpA.setMarginEnd(dp(activity, 6));
-        LinearLayout.LayoutParams lpN = new LinearLayout.LayoutParams(0, dp(activity, 36), 1f);
-        lpN.setMarginEnd(dp(activity, 6));
-        LinearLayout.LayoutParams lpB = new LinearLayout.LayoutParams(0, dp(activity, 36), 1f);
-        actionCard.addView(btnBackup, lpA);
-        actionCard.addView(btnNdk, lpN);
-        actionCard.addView(btnClean, lpB);
-        btnNdk.setOnClickListener(v -> KhStudioNdkDialog.show(activity, id));
-        Button btnPython = new Button(activity);
-        btnPython.setText("Python (Chaquopy)");
-        btnPython.setAllCaps(false);
-        btnPython.setTextColor(Color.parseColor("#E2E8F0"));
-        btnPython.setBackgroundColor(Color.parseColor("#1E293B"));
-        btnPython.setOnClickListener(v -> KhStudioPythonDialog.show(activity, id));
-        LinearLayout.LayoutParams lpPy = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpPy.topMargin = 12;
-        if (btnNdk.getParent() instanceof View && btnNdk.getParent().getParent() instanceof LinearLayout) {
-            View row = (View) btnNdk.getParent();
-            LinearLayout container = (LinearLayout) row.getParent();
-            int idx = container.indexOfChild(row);
-            container.addView(btnPython, idx + 1, lpPy);
-        }
-        root.addView(actionCard);
-        root.addView(divider(activity, "#2E394D"));
+        TextView statProjectVal = new TextView(activity);
+        TextView statCacheVal = new TextView(activity);
+        TextView statModulesVal = new TextView(activity);
 
-        // Search Row
-        LinearLayout searchRow = new LinearLayout(activity);
-        searchRow.setOrientation(LinearLayout.HORIZONTAL);
-        searchRow.setGravity(Gravity.CENTER_VERTICAL);
-        searchRow.setBackgroundColor(Color.parseColor("#181D27"));
-        searchRow.setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10));
+        statsRow.addView(makeStatCard(activity, "PROJECT", statProjectVal, "..."), weightedLp(activity, 6));
+        statsRow.addView(makeStatCard(activity, "TEMP CACHE", statCacheVal, "..."), weightedLp(activity, 6));
+        statsRow.addView(makeStatCard(activity, "MODULES", statModulesVal, "..."), weightedLp(activity, 0));
+        body.addView(statsRow);
+
+        // Section Label: Workspace & Runtimes
+        TextView secActions = makeSectionLabel(activity, "WORKSPACE & RUNTIMES");
+        LinearLayout.LayoutParams secLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        secLp.topMargin = dp(activity, 14);
+        secLp.bottomMargin = dp(activity, 8);
+        body.addView(secActions, secLp);
+
+        // 2x2 Action Grid
+        TextView ndkSub = new TextView(activity);
+        TextView pySub = new TextView(activity);
+
+        LinearLayout row1 = new LinearLayout(activity);
+        row1.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout cardBackup = makeActionCard(
+                activity, "Snapshot", "Backup ZIP lokal", null,
+                KhStudioTheme.blueBg(activity), KhStudioTheme.blueBorder(activity), KhStudioTheme.blueText(activity));
+        LinearLayout cardClean = makeActionCard(
+                activity, "Clean Cache", "Bersihkan temp", null,
+                KhStudioTheme.redBg(activity), KhStudioTheme.redBorder(activity), KhStudioTheme.redText(activity));
+        row1.addView(cardBackup, weightedLp(activity, 8));
+        row1.addView(cardClean, weightedLp(activity, 0));
+        body.addView(row1);
+
+        LinearLayout row2 = new LinearLayout(activity);
+        row2.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams row2Lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        row2Lp.topMargin = dp(activity, 8);
+        LinearLayout cardNdk = makeActionCard(
+                activity, "C/C++ NDK", "Memuat...", ndkSub,
+                KhStudioTheme.cyanBg(activity), KhStudioTheme.cyanBorder(activity), KhStudioTheme.cyanText(activity));
+        LinearLayout cardPython = makeActionCard(
+                activity, "Python", "Memuat...", pySub,
+                KhStudioTheme.greenBg(activity), KhStudioTheme.greenBorder(activity), KhStudioTheme.greenText(activity));
+        row2.addView(cardNdk, weightedLp(activity, 8));
+        row2.addView(cardPython, weightedLp(activity, 0));
+        body.addView(row2, row2Lp);
+
+        // Section Label: Code Search
+        TextView secSearch = makeSectionLabel(activity, "CODE SEARCH");
+        LinearLayout.LayoutParams secSearchLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        secSearchLp.topMargin = dp(activity, 14);
+        secSearchLp.bottomMargin = dp(activity, 8);
+        body.addView(secSearch, secSearchLp);
+
+        // Search Bar Card
+        LinearLayout searchCard = new LinearLayout(activity);
+        searchCard.setOrientation(LinearLayout.HORIZONTAL);
+        searchCard.setGravity(Gravity.CENTER_VERTICAL);
+        searchCard.setBackground(KhStudioTheme.roundRect(
+                KhStudioTheme.surface(activity),
+                KhStudioTheme.border(activity),
+                dp(activity, 1),
+                dp(activity, 12)));
+        searchCard.setPadding(dp(activity, 12), dp(activity, 6), dp(activity, 6), dp(activity, 6));
 
         EditText searchInput = new EditText(activity);
-        searchInput.setHint("Search in Java & XML...");
-        searchInput.setHintTextColor(Color.parseColor("#64748B"));
-        searchInput.setTextColor(Color.parseColor("#F3F6FA"));
-        searchInput.setTextSize(12.5f);
+        searchInput.setHint("Cari di Java, XML, C++, Python...");
+        searchInput.setHintTextColor(KhStudioTheme.textMuted(activity));
+        searchInput.setTextColor(KhStudioTheme.textPrimary(activity));
+        searchInput.setTextSize(13f);
         searchInput.setSingleLine(true);
+        searchInput.setBackground(null);
         searchInput.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        searchInput.setBackground(roundRect(Color.parseColor("#0D1117"), Color.parseColor("#2E394D"), dp(activity, 1), dp(activity, 8)));
-        searchInput.setPadding(dp(activity, 12), dp(activity, 8), dp(activity, 12), dp(activity, 8));
+        searchInput.setPadding(dp(activity, 2), dp(activity, 6), dp(activity, 8), dp(activity, 6));
+        searchCard.addView(searchInput, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, dp(activity, 38), 1f);
-        sLp.setMarginEnd(dp(activity, 8));
-        Button btnSearch = makeBtn(activity, "Find", "#232C3D", "#60A5FA", "#334155");
+        Button btnSearch = new Button(activity);
+        btnSearch.setText("Find");
+        btnSearch.setAllCaps(false);
+        btnSearch.setTextSize(12.5f);
+        btnSearch.setTypeface(Typeface.DEFAULT_BOLD);
+        btnSearch.setTextColor(Color.WHITE);
+        btnSearch.setStateListAnimator(null);
+        btnSearch.setBackground(KhStudioTheme.rippleRect(
+                activity, KhStudioTheme.accent(activity), KhStudioTheme.accent(activity), 0, dp(activity, 9)));
+        searchCard.addView(btnSearch, new LinearLayout.LayoutParams(dp(activity, 68), dp(activity, 36)));
+        body.addView(searchCard);
 
-        searchRow.addView(searchInput, sLp);
-        searchRow.addView(btnSearch, new LinearLayout.LayoutParams(dp(activity, 68), dp(activity, 38)));
-        root.addView(searchRow);
-        root.addView(divider(activity, "#2E394D"));
+        // Output Console Card
+        LinearLayout consoleCard = new LinearLayout(activity);
+        consoleCard.setOrientation(LinearLayout.VERTICAL);
+        consoleCard.setBackground(KhStudioTheme.roundRect(
+                KhStudioTheme.surface(activity),
+                KhStudioTheme.border(activity),
+                dp(activity, 1),
+                dp(activity, 12)));
+        LinearLayout.LayoutParams consoleLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        consoleLp.topMargin = dp(activity, 12);
 
-        // Output Console
+        LinearLayout consoleHeader = new LinearLayout(activity);
+        consoleHeader.setOrientation(LinearLayout.HORIZONTAL);
+        consoleHeader.setGravity(Gravity.CENTER_VERTICAL);
+        consoleHeader.setPadding(dp(activity, 12), dp(activity, 8), dp(activity, 10), dp(activity, 8));
+
+        TextView consoleLabel = makeSectionLabel(activity, "OUTPUT LOG");
+        consoleHeader.addView(consoleLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView btnClearLog = new TextView(activity);
+        btnClearLog.setText("Clear");
+        btnClearLog.setTextColor(KhStudioTheme.accent(activity));
+        btnClearLog.setTextSize(11.5f);
+        btnClearLog.setTypeface(Typeface.DEFAULT_BOLD);
+        btnClearLog.setPadding(dp(activity, 8), dp(activity, 2), dp(activity, 8), dp(activity, 2));
+        btnClearLog.setBackground(KhStudioTheme.rippleRect(activity, Color.TRANSPARENT, 0, 0, dp(activity, 6)));
+        consoleHeader.addView(btnClearLog);
+
+        consoleCard.addView(consoleHeader);
+        consoleCard.addView(KhStudioTheme.divider(activity));
+
         ScrollView scroll = new ScrollView(activity);
         scroll.setFillViewport(true);
+        scroll.setBackgroundColor(KhStudioTheme.consoleBg(activity));
+
         TextView output = new TextView(activity);
         output.setTypeface(Typeface.MONOSPACE);
         output.setTextSize(11.5f);
-        output.setTextColor(Color.parseColor("#CBD5E1"));
+        output.setLineSpacing(dp(activity, 2), 1f);
+        output.setTextColor(KhStudioTheme.textPrimary(activity));
         output.setTextIsSelectable(true);
-        int outPad = dp(activity, 14);
+        int outPad = dp(activity, 12);
         output.setPadding(outPad, outPad, outPad, outPad);
-        output.setText("Ready.\n• Project size: " + formatSize(getFolderSize(projectDir))
-                + "\n• Temp cache size: " + formatSize(getFolderSize(tempDir)) + "\n\n"
-                + "Type a keyword above to search across all .java and .xml files.");
+        output.setText("Siap. Ketik kata kunci di atas untuk mencari kode, atau pilih aksi cepat di grid Workspace & Runtimes.");
         scroll.addView(output);
-        root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        consoleCard.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        body.addView(consoleCard, consoleLp);
+        root.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // Async Stats Loader
+        Runnable refreshStats = () -> new Thread(() -> {
+            long projBytes = getFolderSize(myscDir) + getFolderSize(dataDir);
+            long cacheBytes = getFolderSize(tempDir);
+            int cppCount = countFiles(cppDir);
+            int pyCount = countFiles(pyDir);
+            mainHandler.post(() -> {
+                statProjectVal.setText(formatSize(projBytes));
+                statCacheVal.setText(formatSize(cacheBytes));
+                statModulesVal.setText("C++ " + cppCount + " • Py " + pyCount);
+                ndkSub.setText(cppCount + " file • Cloud .so");
+                pySub.setText(pyCount + " file • Chaquopy");
+            });
+        }).start();
+
+        // Click Handlers
+        btnClearLog.setOnClickListener(v -> output.setText("Console dibersihkan.\n"));
+
+        cardNdk.setOnClickListener(v -> KhStudioNdkDialog.show(activity, id));
+        cardPython.setOnClickListener(v -> KhStudioPythonDialog.show(activity, id));
 
         Runnable doSearch = () -> {
             String query = searchInput.getText() != null ? searchInput.getText().toString().trim() : "";
@@ -170,14 +290,16 @@ public class KhStudioProjectToolsDialog {
                 Toast.makeText(activity, "Masukkan kata kunci pencarian", Toast.LENGTH_SHORT).show();
                 return;
             }
-            output.setText("Searching for \"" + query + "\"...\n");
+            output.setText("Mencari \"" + query + "\"...\n");
             new Thread(() -> {
                 StringBuilder res = new StringBuilder();
                 int[] hits = new int[]{0};
-                searchFiles(projectDir, projectDir.getAbsolutePath(), query.toLowerCase(Locale.ROOT), res, hits);
+                String q = query.toLowerCase(Locale.ROOT);
+                searchFiles(myscDir, myscDir.getAbsolutePath(), q, res, hits);
+                searchFiles(new File(dataDir, "files"), dataDir.getAbsolutePath(), q, res, hits);
                 String finalText = hits[0] == 0
-                        ? "No matches found for \"" + query + "\"."
-                        : "Found " + hits[0] + " match(es):\n\n" + res;
+                        ? "Tidak ditemukan hasil untuk \"" + query + "\"."
+                        : "Ditemukan " + hits[0] + " hasil:\n\n" + res;
                 mainHandler.post(() -> output.setText(finalText));
             }).start();
         };
@@ -191,49 +313,130 @@ public class KhStudioProjectToolsDialog {
             return false;
         });
 
-        btnBackup.setOnClickListener(v -> {
-            if (!projectDir.exists()) {
-                Toast.makeText(activity, "Folder proyek belum ada (build/save dulu)", Toast.LENGTH_SHORT).show();
+        cardBackup.setOnClickListener(v -> {
+            File targetDir = myscDir.exists() ? myscDir : dataDir;
+            if (!targetDir.exists()) {
+                Toast.makeText(activity, "Folder proyek belum ada (save/build dulu)", Toast.LENGTH_SHORT).show();
                 return;
             }
-            output.setText("Creating snapshot backup...\n");
+            output.setText("Membuat snapshot dari " + targetDir.getName() + "...\n");
             new Thread(() -> {
                 String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
-                File outDir = new File(Environment.getExternalStorageDirectory(), ".khstudio/khstudio_backups/" + id);
+                File outDir = new File(ext, ".khstudio/khstudio_backups/" + id);
                 if (!outDir.exists()) outDir.mkdirs();
                 File zipFile = new File(outDir, "backup_" + id + "_" + stamp + ".zip");
-                boolean ok = zipFolder(projectDir, zipFile);
+                boolean ok = zipFolder(targetDir, zipFile);
                 mainHandler.post(() -> {
                     if (ok) {
-                        output.setText("Snapshot saved:\n" + zipFile.getAbsolutePath()
-                                + "\nSize: " + formatSize(zipFile.length()));
-                        Toast.makeText(activity, "Backup berhasil!", Toast.LENGTH_SHORT).show();
+                        output.setText("Snapshot tersimpan:\n" + zipFile.getAbsolutePath()
+                                + "\nSumber: " + targetDir.getAbsolutePath()
+                                + "\nUkuran: " + formatSize(zipFile.length()));
+                        Toast.makeText(activity, "Snapshot berhasil!", Toast.LENGTH_SHORT).show();
                     } else {
-                        output.setText("Failed to create snapshot backup.");
+                        output.setText("Gagal membuat snapshot backup.");
                         Toast.makeText(activity, "Backup gagal", Toast.LENGTH_SHORT).show();
                     }
                 });
             }).start();
         });
 
-        btnClean.setOnClickListener(v -> {
+        cardClean.setOnClickListener(v -> {
             long before = getFolderSize(tempDir);
-            output.setText("Cleaning temp cache...\n");
+            output.setText("Membersihkan temp cache...\n");
             new Thread(() -> {
                 deleteChildren(tempDir);
                 long after = getFolderSize(tempDir);
                 long freed = Math.max(0, before - after);
                 mainHandler.post(() -> {
-                    output.setText("Cache cleaned!\n• Freed: " + formatSize(freed)
-                            + "\n• Current temp cache: " + formatSize(after));
+                    output.setText("Cache bersih!\n• Ruang dibebaskan: " + formatSize(freed)
+                            + "\n• Sisa temp cache: " + formatSize(after));
                     Toast.makeText(activity, "Freed " + formatSize(freed), Toast.LENGTH_SHORT).show();
+                    refreshStats.run();
                 });
             }).start();
         });
 
+        // Window Insets (Edge-to-Edge & Keyboard safe)
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
+            return insets;
+        });
+
         dialog.setContentView(root);
-        applyFullScreen(dialog);
+        applyFullScreen(dialog, activity);
         dialog.show();
+        refreshStats.run();
+    }
+
+    private static LinearLayout makeStatCard(Activity a, String label, TextView valueOut, String initialVal) {
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(KhStudioTheme.roundRect(
+                KhStudioTheme.surface(a),
+                KhStudioTheme.border(a),
+                dp(a, 1),
+                dp(a, 11)));
+        card.setPadding(dp(a, 10), dp(a, 8), dp(a, 10), dp(a, 8));
+
+        TextView lbl = new TextView(a);
+        lbl.setText(label);
+        lbl.setTextColor(KhStudioTheme.textMuted(a));
+        lbl.setTextSize(9.5f);
+        lbl.setTypeface(Typeface.DEFAULT_BOLD);
+        card.addView(lbl);
+
+        valueOut.setText(initialVal);
+        valueOut.setTextColor(KhStudioTheme.textPrimary(a));
+        valueOut.setTextSize(12.5f);
+        valueOut.setTypeface(Typeface.DEFAULT_BOLD);
+        valueOut.setSingleLine(true);
+        valueOut.setPadding(0, dp(a, 2), 0, 0);
+        card.addView(valueOut);
+        return card;
+    }
+
+    private static LinearLayout makeActionCard(
+            Activity a, String titleText, String subText, TextView subOut,
+            int bg, int stroke, int accentText) {
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setBackground(KhStudioTheme.rippleRect(a, bg, stroke, dp(a, 1), dp(a, 12)));
+        card.setPadding(dp(a, 12), dp(a, 11), dp(a, 12), dp(a, 11));
+
+        TextView title = new TextView(a);
+        title.setText(titleText);
+        title.setTextColor(accentText);
+        title.setTextSize(13.5f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        card.addView(title);
+
+        TextView sub = subOut != null ? subOut : new TextView(a);
+        sub.setText(subText);
+        sub.setTextColor(KhStudioTheme.textSecondary(a));
+        sub.setTextSize(11f);
+        sub.setSingleLine(true);
+        sub.setPadding(0, dp(a, 3), 0, 0);
+        card.addView(sub);
+        return card;
+    }
+
+    private static TextView makeSectionLabel(Activity a, String text) {
+        TextView tv = new TextView(a);
+        tv.setText(text);
+        tv.setTextColor(KhStudioTheme.textMuted(a));
+        tv.setTextSize(10.5f);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setLetterSpacing(0.06f);
+        return tv;
+    }
+
+    private static LinearLayout.LayoutParams weightedLp(Activity a, int endMarginDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        if (endMarginDp > 0) lp.setMarginEnd(dp(a, endMarginDp));
+        return lp;
     }
 
     private static void searchFiles(File dir, String rootPath, String queryLower, StringBuilder out, int[] hits) {
@@ -246,7 +449,9 @@ public class KhStudioProjectToolsDialog {
                 searchFiles(f, rootPath, queryLower, out, hits);
             } else {
                 String name = f.getName().toLowerCase(Locale.ROOT);
-                if (!name.endsWith(".java") && !name.endsWith(".xml") && !name.endsWith(".gradle")) continue;
+                if (!name.endsWith(".java") && !name.endsWith(".xml") && !name.endsWith(".gradle")
+                        && !name.endsWith(".cpp") && !name.endsWith(".h") && !name.endsWith(".py")
+                        && !name.endsWith(".txt") && !name.endsWith(".yml")) continue;
                 try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {
                     String line;
                     int ln = 0;
@@ -294,6 +499,12 @@ public class KhStudioProjectToolsDialog {
         }
     }
 
+    private static int countFiles(File dir) {
+        if (dir == null || !dir.isDirectory()) return 0;
+        File[] files = dir.listFiles(File::isFile);
+        return files == null ? 0 : files.length;
+    }
+
     private static long getFolderSize(File dir) {
         if (dir == null || !dir.exists()) return 0;
         if (dir.isFile()) return dir.length();
@@ -321,42 +532,16 @@ public class KhStudioProjectToolsDialog {
         return String.format(Locale.US, "%.2f MB", bytes / (1024.0 * 1024.0));
     }
 
-    private static Button makeBtn(Activity a, String text, String bg, String fg, String stroke) {
-        Button b = new Button(a);
-        b.setText(text);
-        b.setAllCaps(false);
-        b.setTextSize(12f);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setTextColor(Color.parseColor(fg));
-        b.setBackground(roundRect(Color.parseColor(bg), Color.parseColor(stroke), dp(a, 1), dp(a, 8)));
-        b.setStateListAnimator(null);
-        return b;
-    }
-
-    private static GradientDrawable roundRect(int fill, int stroke, int strokeW, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(fill);
-        if (strokeW > 0) d.setStroke(strokeW, stroke);
-        d.setCornerRadius(radius);
-        return d;
-    }
-
-    private static View divider(Activity a, String color) {
-        View v = new View(a);
-        v.setBackgroundColor(Color.parseColor(color));
-        v.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 1)));
-        return v;
-    }
-
-    private static void applyFullScreen(Dialog dialog) {
+    private static void applyFullScreen(Dialog dialog, Activity activity) {
         Window w = dialog.getWindow();
         if (w == null) return;
-        w.setBackgroundDrawable(new ColorDrawable(Color.parseColor("#0D1117")));
+        w.setBackgroundDrawable(new ColorDrawable(KhStudioTheme.bg(activity)));
         w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
         w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        KhStudioTheme.applySystemBars(w, activity);
     }
 
     private static int dp(Activity activity, int value) {
-        return Math.round(value * activity.getResources().getDisplayMetrics().density);
+        return KhStudioTheme.dp(activity, value);
     }
 }

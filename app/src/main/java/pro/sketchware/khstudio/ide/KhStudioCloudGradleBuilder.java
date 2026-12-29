@@ -99,34 +99,34 @@ public class KhStudioCloudGradleBuilder {
     private static void startBuildLogDialog(Activity activity, String scId, String repo, String branch, String token) {
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#0D1117"));
+        root.setBackground(KhStudioTheme.roundRect(KhStudioTheme.surface(activity), KhStudioTheme.border(activity), dp(activity, 1), dp(activity, 14)));
         root.setPadding(dp(activity, 16), dp(activity, 14), dp(activity, 16), dp(activity, 14));
 
         TextView title = new TextView(activity);
         title.setText("Cloud Gradle Build (Python + NDK)");
-        title.setTextColor(Color.parseColor("#F3F6FA"));
+        title.setTextColor(KhStudioTheme.textPrimary(activity));
         title.setTextSize(15f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         root.addView(title);
 
         TextView sub = new TextView(activity);
         sub.setText(repo + " (" + branch + ") • Project " + scId);
-        sub.setTextColor(Color.parseColor("#8B949E"));
+        sub.setTextColor(KhStudioTheme.textSecondary(activity));
         sub.setTextSize(11f);
         sub.setPadding(0, dp(activity, 2), 0, dp(activity, 10));
         root.addView(sub);
 
         ScrollView scroll = new ScrollView(activity);
         GradientDrawable boxBg = new GradientDrawable();
-        boxBg.setColor(Color.parseColor("#161B22"));
-        boxBg.setStroke(dp(activity, 1), Color.parseColor("#30363D"));
+        boxBg.setColor(KhStudioTheme.consoleBg(activity));
+        boxBg.setStroke(dp(activity, 1), KhStudioTheme.border(activity));
         boxBg.setCornerRadius(dp(activity, 8));
         scroll.setBackground(boxBg);
 
         TextView logView = new TextView(activity);
         logView.setTypeface(Typeface.MONOSPACE);
         logView.setTextSize(11f);
-        logView.setTextColor(Color.parseColor("#E6EDF3"));
+        logView.setTextColor(KhStudioTheme.textPrimary(activity));
         logView.setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10));
         scroll.addView(logView);
 
@@ -139,7 +139,7 @@ public class KhStudioCloudGradleBuilder {
         btnClose.setAllCaps(false);
         btnClose.setTextColor(Color.WHITE);
         GradientDrawable btnBg = new GradientDrawable();
-        btnBg.setColor(Color.parseColor("#2563EB"));
+        btnBg.setColor(KhStudioTheme.accent(activity));
         btnBg.setCornerRadius(dp(activity, 8));
         btnClose.setBackground(btnBg);
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
@@ -152,6 +152,7 @@ public class KhStudioCloudGradleBuilder {
                 .setCancelable(false)
                 .create();
         btnClose.setOnClickListener(v -> dialog.dismiss());
+        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         dialog.show();
 
         Handler ui = new Handler(Looper.getMainLooper());

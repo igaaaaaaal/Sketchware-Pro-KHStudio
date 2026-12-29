@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
@@ -47,22 +46,6 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
 
     public static final String EXTRA_SC_ID = "sc_id";
     public static final String EXTRA_FILE_NAME = "file_name";
-
-    private static final int COLOR_BG = Color.parseColor("#0D1117");
-    private static final int COLOR_SURFACE = Color.parseColor("#161B22");
-    private static final int COLOR_SURFACE_ALT = Color.parseColor("#1C222D");
-    private static final int COLOR_BORDER = Color.parseColor("#2A3342");
-    private static final int COLOR_TEXT = Color.parseColor("#E6EDF3");
-    private static final int COLOR_MUTED = Color.parseColor("#8B949E");
-    private static final int COLOR_ACCENT = Color.parseColor("#3B82F6");
-
-    private static final int SYN_KEYWORD = Color.parseColor("#FF7B72");
-    private static final int SYN_BUILTIN = Color.parseColor("#79C0FF");
-    private static final int SYN_DECORATOR = Color.parseColor("#D2A8FF");
-    private static final int SYN_STRING = Color.parseColor("#A5D6FF");
-    private static final int SYN_NUMBER = Color.parseColor("#79C0FF");
-    private static final int SYN_COMMENT = Color.parseColor("#6E7681");
-    private static final int SYN_FUNC = Color.parseColor("#D2A8FF");
 
     private static final Pattern PATTERN_COMMENT = Pattern.compile("#.*");
     private static final Pattern PATTERN_STRING = Pattern.compile("\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?'''|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'");
@@ -115,6 +98,7 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
 
         LinearLayout root = buildUi();
         setContentView(root);
+        KhStudioTheme.applySystemBars(getWindow(), this);
 
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
@@ -136,46 +120,56 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
     }
 
     private LinearLayout buildUi() {
+        int bgColor = KhStudioTheme.bg(this);
+        int surfaceColor = KhStudioTheme.surface(this);
+        int surfaceAltColor = KhStudioTheme.surfaceAlt(this);
+        int borderColor = KhStudioTheme.border(this);
+        int textColor = KhStudioTheme.textPrimary(this);
+        int mutedColor = KhStudioTheme.textSecondary(this);
+        int accentColor = KhStudioTheme.accent(this);
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(COLOR_BG);
+        root.setBackgroundColor(bgColor);
 
         // Top Header
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setBackgroundColor(COLOR_SURFACE);
-        header.setPadding(dp(8), dp(8), dp(10), dp(8));
+        header.setBackgroundColor(surfaceColor);
+        header.setPadding(dp(8), dp(8), dp(12), dp(8));
 
         TextView btnBack = new TextView(this);
         btnBack.setText("←");
-        btnBack.setTextColor(COLOR_TEXT);
-        btnBack.setTextSize(20f);
-        btnBack.setPadding(dp(8), dp(4), dp(12), dp(4));
+        btnBack.setTextColor(textColor);
+        btnBack.setTextSize(19f);
+        btnBack.setGravity(Gravity.CENTER);
+        btnBack.setBackground(KhStudioTheme.rippleRect(this, Color.TRANSPARENT, 0, 0, dp(18)));
         btnBack.setOnClickListener(v -> finish());
-        header.addView(btnBack);
+        header.addView(btnBack, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
         LinearLayout titleBox = new LinearLayout(this);
         titleBox.setOrientation(LinearLayout.VERTICAL);
+        titleBox.setPadding(dp(6), 0, dp(8), 0);
         TextView title = new TextView(this);
         title.setText("Python Studio Editor");
-        title.setTextColor(COLOR_TEXT);
+        title.setTextColor(textColor);
         title.setTextSize(15f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         titleBox.addView(title);
 
         subtitleView = new TextView(this);
-        subtitleView.setText("Project " + scId);
-        subtitleView.setTextColor(COLOR_MUTED);
+        subtitleView.setText("Project #" + scId);
+        subtitleView.setTextColor(mutedColor);
         subtitleView.setTextSize(11f);
         titleBox.addView(subtitleView);
         header.addView(titleBox, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        Button btnNew = makeTopBtn("+ File", COLOR_SURFACE_ALT, COLOR_TEXT, COLOR_BORDER);
+        Button btnNew = makeTopBtn("+ File", surfaceAltColor, textColor, borderColor);
         btnNew.setOnClickListener(v -> showNewFileDialog());
         header.addView(btnNew);
 
-        Button btnSave = makeTopBtn("Save", COLOR_ACCENT, Color.WHITE, COLOR_ACCENT);
+        Button btnSave = makeTopBtn("Save", accentColor, Color.WHITE, accentColor);
         LinearLayout.LayoutParams lpSave = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34));
         lpSave.leftMargin = dp(6);
         btnSave.setOnClickListener(v -> saveCurrentFile(true));
@@ -186,23 +180,19 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
         // Tabs Bar
         HorizontalScrollView tabsScroll = new HorizontalScrollView(this);
         tabsScroll.setHorizontalScrollBarEnabled(false);
-        tabsScroll.setBackgroundColor(COLOR_SURFACE);
-        tabsScroll.setPadding(dp(8), dp(4), dp(8), dp(8));
+        tabsScroll.setBackgroundColor(surfaceColor);
+        tabsScroll.setPadding(dp(10), dp(4), dp(10), dp(8));
 
         tabsContainer = new LinearLayout(this);
         tabsContainer.setOrientation(LinearLayout.HORIZONTAL);
         tabsScroll.addView(tabsContainer);
         root.addView(tabsScroll);
-
-        // Divider
-        View div = new View(this);
-        div.setBackgroundColor(COLOR_BORDER);
-        root.addView(div, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+        root.addView(KhStudioTheme.divider(this));
 
         // Editor Area
         ScrollView vScroll = new ScrollView(this);
         vScroll.setFillViewport(true);
-        vScroll.setBackgroundColor(COLOR_BG);
+        vScroll.setBackgroundColor(bgColor);
 
         LinearLayout editorRow = new LinearLayout(this);
         editorRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -210,22 +200,22 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
         lineNumbersView = new TextView(this);
         lineNumbersView.setTypeface(Typeface.MONOSPACE);
         lineNumbersView.setTextSize(13f);
-        lineNumbersView.setTextColor(COLOR_MUTED);
+        lineNumbersView.setTextColor(KhStudioTheme.textMuted(this));
         lineNumbersView.setGravity(Gravity.END);
         lineNumbersView.setPadding(dp(8), dp(12), dp(8), dp(12));
-        lineNumbersView.setMinWidth(dp(36));
-        lineNumbersView.setBackgroundColor(COLOR_BG);
+        lineNumbersView.setMinWidth(dp(38));
+        lineNumbersView.setBackgroundColor(KhStudioTheme.consoleBg(this));
         editorRow.addView(lineNumbersView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         View gutterLine = new View(this);
-        gutterLine.setBackgroundColor(COLOR_BORDER);
+        gutterLine.setBackgroundColor(borderColor);
         editorRow.addView(gutterLine, new LinearLayout.LayoutParams(dp(1), ViewGroup.LayoutParams.MATCH_PARENT));
 
         HorizontalScrollView hScroll = new HorizontalScrollView(this);
         hScroll.setFillViewport(true);
         codeEditor = new EditText(this);
-        codeEditor.setBackgroundColor(COLOR_BG);
-        codeEditor.setTextColor(COLOR_TEXT);
+        codeEditor.setBackgroundColor(bgColor);
+        codeEditor.setTextColor(textColor);
         codeEditor.setTextSize(13f);
         codeEditor.setTypeface(Typeface.MONOSPACE);
         codeEditor.setGravity(Gravity.TOP | Gravity.START);
@@ -239,26 +229,24 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
         vScroll.addView(editorRow);
         root.addView(vScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
+        root.addView(KhStudioTheme.divider(this));
+
         // Shortcut Toolbar
         HorizontalScrollView barScroll = new HorizontalScrollView(this);
         barScroll.setHorizontalScrollBarEnabled(false);
-        barScroll.setBackgroundColor(COLOR_SURFACE);
-        barScroll.setPadding(dp(6), dp(5), dp(6), dp(5));
+        barScroll.setBackgroundColor(surfaceColor);
+        barScroll.setPadding(dp(8), dp(6), dp(8), dp(6));
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         for (String sym : SHORTCUTS) {
             TextView chip = new TextView(this);
             chip.setText(sym.equals("    ") ? "TAB" : sym.trim());
-            chip.setTextColor(COLOR_TEXT);
+            chip.setTextColor(textColor);
             chip.setTextSize(12f);
             chip.setTypeface(Typeface.MONOSPACE);
-            chip.setPadding(dp(10), dp(5), dp(10), dp(5));
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(COLOR_SURFACE_ALT);
-            bg.setStroke(dp(1), COLOR_BORDER);
-            bg.setCornerRadius(dp(6));
-            chip.setBackground(bg);
+            chip.setPadding(dp(11), dp(5), dp(11), dp(5));
+            chip.setBackground(KhStudioTheme.rippleRect(this, surfaceAltColor, borderColor, dp(1), dp(7)));
             chip.setOnClickListener(v -> insertText(sym));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.rightMargin = dp(6);
@@ -269,10 +257,10 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
 
         // Status Bar
         statusBarView = new TextView(this);
-        statusBarView.setBackgroundColor(COLOR_SURFACE);
-        statusBarView.setTextColor(COLOR_MUTED);
+        statusBarView.setBackgroundColor(surfaceColor);
+        statusBarView.setTextColor(mutedColor);
         statusBarView.setTextSize(11f);
-        statusBarView.setPadding(dp(12), dp(4), dp(12), dp(6));
+        statusBarView.setPadding(dp(12), dp(2), dp(12), dp(6));
         statusBarView.setText("Ln 1, Col 1  •  0 lines  •  Python");
         root.addView(statusBarView);
 
@@ -306,9 +294,7 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
         tabsContainer.removeAllViews();
         File[] raw = pythonDir.listFiles(File::isFile);
         List<File> files = new ArrayList<>();
-        if (raw != null) {
-            files.addAll(Arrays.asList(raw));
-        }
+        if (raw != null) files.addAll(Arrays.asList(raw));
         Collections.sort(files, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
 
         for (File f : files) {
@@ -316,15 +302,16 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
             TextView tab = new TextView(this);
             tab.setText(f.getName());
             tab.setTextSize(12f);
-            tab.setTextColor(active ? Color.WHITE : COLOR_MUTED);
+            tab.setTextColor(active ? KhStudioTheme.blueText(this) : KhStudioTheme.textSecondary(this));
             tab.setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             tab.setPadding(dp(12), dp(6), dp(12), dp(6));
 
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(active ? COLOR_SURFACE_ALT : COLOR_SURFACE);
-            bg.setStroke(dp(1), active ? COLOR_ACCENT : COLOR_BORDER);
-            bg.setCornerRadius(dp(16));
-            tab.setBackground(bg);
+            tab.setBackground(KhStudioTheme.rippleRect(
+                    this,
+                    active ? KhStudioTheme.blueBg(this) : KhStudioTheme.surfaceAlt(this),
+                    active ? KhStudioTheme.blueBorder(this) : KhStudioTheme.border(this),
+                    dp(1),
+                    dp(16)));
 
             tab.setOnClickListener(v -> {
                 if (currentFile != null && !f.equals(currentFile)) {
@@ -341,7 +328,7 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
 
     private void openFile(File file) {
         currentFile = file;
-        subtitleView.setText("Project " + scId + "  •  " + file.getName());
+        subtitleView.setText("Project #" + scId + "  •  " + file.getName());
         String content = readText(file);
         isUpdatingText = true;
         codeEditor.setText(content);
@@ -433,13 +420,13 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
         ForegroundColorSpan[] old = s.getSpans(0, s.length(), ForegroundColorSpan.class);
         for (ForegroundColorSpan sp : old) s.removeSpan(sp);
 
-        colorize(s, PATTERN_NUMBER, SYN_NUMBER);
-        colorize(s, PATTERN_FUNC, SYN_FUNC);
-        colorize(s, PATTERN_BUILTINS, SYN_BUILTIN);
-        colorize(s, PATTERN_KEYWORDS, SYN_KEYWORD);
-        colorize(s, PATTERN_DECORATOR, SYN_DECORATOR);
-        colorize(s, PATTERN_STRING, SYN_STRING);
-        colorize(s, PATTERN_COMMENT, SYN_COMMENT);
+        colorize(s, PATTERN_NUMBER, KhStudioTheme.synNumber(this));
+        colorize(s, PATTERN_FUNC, KhStudioTheme.synFunc(this));
+        colorize(s, PATTERN_BUILTINS, KhStudioTheme.synBuiltin(this));
+        colorize(s, PATTERN_KEYWORDS, KhStudioTheme.synKeyword(this));
+        colorize(s, PATTERN_DECORATOR, KhStudioTheme.synDecorator(this));
+        colorize(s, PATTERN_STRING, KhStudioTheme.synString(this));
+        colorize(s, PATTERN_COMMENT, KhStudioTheme.synComment(this));
         isUpdatingText = false;
     }
 
@@ -457,13 +444,11 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
         b.setText(label);
         b.setAllCaps(false);
         b.setTextSize(12f);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setTextColor(textColor);
+        b.setStateListAnimator(null);
         b.setPadding(dp(12), 0, dp(12), 0);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(bgColor);
-        bg.setStroke(dp(1), borderColor);
-        bg.setCornerRadius(dp(8));
-        b.setBackground(bg);
+        b.setBackground(KhStudioTheme.rippleRect(this, bgColor, borderColor, dp(1), dp(8)));
         b.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
         return b;
     }
@@ -486,7 +471,7 @@ public class KhStudioPythonEditorActivity extends AppCompatActivity {
     }
 
     private int dp(int v) {
-        return Math.round(v * getResources().getDisplayMetrics().density);
+        return KhStudioTheme.dp(this, v);
     }
 
     @Override
