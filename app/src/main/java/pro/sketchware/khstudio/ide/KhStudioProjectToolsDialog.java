@@ -105,6 +105,17 @@ public class KhStudioProjectToolsDialog {
         actionCard.addView(btnNdk, lpN);
         actionCard.addView(btnClean, lpB);
         btnNdk.setOnClickListener(v -> KhStudioNdkDialog.show(activity, id));
+        Button btnPython = new Button(activity);
+        btnPython.setText("Python (Chaquopy)");
+        btnPython.setAllCaps(false);
+        btnPython.setTextColor(Color.parseColor("#E2E8F0"));
+        btnPython.setBackgroundColor(Color.parseColor("#1E293B"));
+        btnPython.setOnClickListener(v -> KhStudioPythonDialog.show(activity, id));
+        LinearLayout.LayoutParams lpPy = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpPy.topMargin = 16;
+        if (btnNdk.getParent() instanceof LinearLayout) {
+            ((LinearLayout) btnNdk.getParent()).addView(btnPython, lpPy);
+        }
         root.addView(actionCard);
         root.addView(divider(activity, "#2E394D"));
 
