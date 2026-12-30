@@ -317,7 +317,7 @@ public class KhStudioCloudGradleBuilder {
     public static String getRootBuildGradle() {
         return "plugins {\n"
                 + "    id 'com.android.application' version '8.4.2' apply false\n"
-                + "    id 'org.jetbrains.kotlin.android' version '1.9.24' apply false\n"
+                + "    id 'org.jetbrains.kotlin.android' version '2.3.21' apply false\n"
                 + "    id 'com.chaquo.python' version '15.0.1' apply false\n"
                 + "}\n";
     }
@@ -359,6 +359,11 @@ public class KhStudioCloudGradleBuilder {
                 + "        targetCompatibility JavaVersion.VERSION_17\n"
                 + "    }\n\n"
                 + cmakeBlock
+                + "}\n\n"
+                + "kotlin {\n"
+                + "    compilerOptions {\n"
+                + "        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17\n"
+                + "    }\n"
                 + "}\n\n"
                 + "chaquopy {\n"
                 + "    defaultConfig {\n"
