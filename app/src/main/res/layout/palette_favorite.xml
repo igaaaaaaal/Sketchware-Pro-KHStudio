@@ -1,6 +1,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/khs_surface"
     android:orientation="vertical">
 
     <com.besome.sketch.lib.ui.CustomScrollView
@@ -12,6 +13,7 @@
             android:id="@+id/widget"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="vertical"
+            android:paddingTop="6dp" />
     </com.besome.sketch.lib.ui.CustomScrollView>
 </LinearLayout>

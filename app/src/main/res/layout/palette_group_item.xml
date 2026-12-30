@@ -1,17 +1,19 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/group_item"
     android:layout_width="match_parent"
-    android:layout_height="24dp"
-    android:background="@drawable/selector_palette_tab_round"
-    android:gravity="center_vertical"
+    android:layout_height="36dp"
+    android:background="@drawable/khs_palette_tab_bg"
+    android:gravity="center"
     android:orientation="horizontal"
-    android:padding="4dp">
+    android:padding="6dp">
 
     <ImageView
         android:id="@+id/img_group"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:scaleType="centerInside"
-        tools:src="@drawable/selector_palette_tab_ic_bookmark" />
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:scaleType="fitCenter"
+        app:tint="@color/khs_palette_icon_tint"
+        tools:src="@drawable/khs_ic_widgets_grid" />
 </LinearLayout>

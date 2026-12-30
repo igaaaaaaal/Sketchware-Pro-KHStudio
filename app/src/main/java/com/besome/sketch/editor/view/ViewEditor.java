@@ -561,7 +561,8 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                 khScId = tmpId;
             }
         }
-        pro.sketchware.khstudio.ide.KhStudioNewProjectHelper.applyCanvasFrame(shape, aa, context, khScId, dip);
+        aa.setBackground(null);
+        aa.setElevation(0f);
 
         bgStatus = new LinearLayout(context);
         bgStatus.setBackgroundColor(0xff0084c2);
@@ -572,6 +573,7 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
         fileName = new TextView(context);
         fileName.setTextColor(Color.WHITE);
         fileName.setSingleLine(true);
+        fileName.setTextSize(11f);
         fileName.setEllipsize(TextUtils.TruncateAt.END);
         fileName.setLayoutParams(new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -594,7 +596,7 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
 
         statusTime = new TextView(context);
         statusTime.setTextColor(Color.WHITE);
-        statusTime.setTextSize(14f);
+        statusTime.setTextSize(11f);
         LinearLayout.LayoutParams timeParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         timeParams.setMargins(statusIconGap, 0, 0, 0);
@@ -616,7 +618,7 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         tvToolbar.setPadding((int) (dip * 16f), 0, 0, 0);
         tvToolbar.setGravity(Gravity.CENTER_VERTICAL);
-        tvToolbar.setTextSize(15f);
+        tvToolbar.setTextSize(14f);
         tvToolbar.setText("Toolbar");
         tvToolbar.setTypeface(null, Typeface.BOLD);
         toolbar.addView(tvToolbar);
@@ -626,6 +628,8 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
         viewPane.setLayoutParams(new FrameLayout.LayoutParams(displayWidth, displayHeight));
         viewPane.setOnTouchListener(this);
         shape.addView(viewPane);
+        pro.sketchware.khstudio.ide.KhStudioViewEditorFrame.attach(
+                shape, aa, bgStatus, toolbar, viewPane, displayWidth, displayHeight, khScId, dip);
 
         vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
         useVibrate = new DB(context, "P12").a("P12I0", true);
@@ -1009,6 +1013,10 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
         var11 = var5;
         viewPane.setX(var10);
         viewPane.setY(var8 - (int) ((var11 - var3 * var11) / 2.0F));
+        if (aa.getParent() instanceof FrameLayout) {
+            pro.sketchware.khstudio.ide.KhStudioViewEditorFrame.sync(
+                    (FrameLayout) aa.getParent(), aa, bgStatus, toolbar, viewPane, displayWidth, displayHeight, statusBarHeight, toolBarHeight);
+        }
         isLayoutChanged = false;
     }
 
@@ -1230,8 +1238,8 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
 
         public void setPaletteGroup(PaletteGroup group) {
             imgGroup.setImageResource(group == PaletteGroup.BASIC ?
-                    R.drawable.selector_palette_tab_ic_sketchware :
-                    R.drawable.selector_palette_tab_ic_bookmark);
+                    R.drawable.khs_ic_widgets_grid :
+                    R.drawable.khs_ic_bookmark);
             setOnClickListener(this);
         }
     }

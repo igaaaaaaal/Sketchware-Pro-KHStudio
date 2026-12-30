@@ -2,36 +2,49 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/khs_bg">
 
     <LinearLayout
         android:id="@+id/layout_palette"
         android:layout_width="136dp"
         android:layout_height="match_parent"
-        android:background="?attr/colorSurface"
-        android:orientation="vertical">
+        android:background="@color/khs_surface"
+        android:orientation="horizontal">
 
         <LinearLayout
-            android:id="@+id/palette_group"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent">
-
-            <com.besome.sketch.editor.view.palette.PaletteWidget
-                android:id="@+id/palette_widget"
+            <LinearLayout
+                android:id="@+id/palette_group"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
 
-            <com.besome.sketch.editor.view.palette.PaletteFavorite
-                android:id="@+id/palette_favorite"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone" />
-        </FrameLayout>
+                android:layout_height="match_parent">
+
+                <com.besome.sketch.editor.view.palette.PaletteWidget
+                    android:id="@+id/palette_widget"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <com.besome.sketch.editor.view.palette.PaletteFavorite
+                    android:id="@+id/palette_favorite"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/khs_border" />
     </LinearLayout>
 
     <FrameLayout
@@ -39,16 +52,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_toEndOf="@+id/layout_palette"
-        android:background="?attr/colorSurfaceContainer"
+        android:background="@color/khs_bg"
         android:forceDarkAllowed="false"
         tools:ignore="UnusedAttribute" />
-
 
     <com.besome.sketch.editor.view.ViewDummy
         android:id="@+id/dummy"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
-
 
     <com.besome.sketch.editor.view.ViewProperties
         android:id="@+id/properties"
@@ -71,26 +82,27 @@
         android:gravity="center"
         android:orientation="horizontal"
         android:translationY="106dp"
-        app:cardBackgroundColor="?colorSurfaceContainerHighest"
+        app:cardBackgroundColor="@color/khs_surface"
         app:cardCornerRadius="18dp"
+        app:strokeColor="@color/khs_border"
         app:strokeWidth="1dp"
         tools:translationY="-20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="20dp"
-            android:gravity="center">
+            android:gravity="center"
+            android:paddingHorizontal="20dp">
 
             <ImageView
                 android:id="@+id/icon_delete"
-                android:layout_width="30dp"
-                android:layout_height="50dp"
+                android:layout_width="28dp"
+                android:layout_height="48dp"
                 android:contentDescription="@null"
                 android:padding="2dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_mtrl_delete"
-                app:tint="?colorOnSurfaceVariant" />
+                app:tint="@color/khs_text_secondary" />
 
             <TextView
                 android:id="@+id/text_delete"
@@ -98,10 +110,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:text="@string/msg_drag_here_to_delete"
-                android:textColor="?colorOnSurfaceVariant" />
-
+                android:textColor="@color/khs_text_secondary" />
         </LinearLayout>
-
     </com.google.android.material.card.MaterialCardView>
-
 </RelativeLayout>

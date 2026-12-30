@@ -3,12 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/khs_bg">
 
     <RelativeLayout
         android:id="@+id/container"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@color/khs_bg">
 
         <LinearLayout
             android:id="@+id/layout_main"
@@ -19,14 +21,21 @@
             <com.google.android.material.appbar.AppBarLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fitsSystemWindows="true">
+                android:background="@color/khs_surface"
+                android:fitsSystemWindows="true"
+                app:elevation="0dp"
+                app:liftOnScroll="false"
+                app:liftOnScrollColor="@android:color/transparent">
 
-                <androidx.appcompat.widget.Toolbar
+                <com.google.android.material.appbar.MaterialToolbar
                     android:id="@+id/toolbar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@color/khs_surface"
                     app:navigationIcon="?attr/homeAsUpIndicator"
-                    app:subtitleTextColor="?attr/colorSecondary"
+                    app:navigationIconTint="@color/khs_text_primary"
+                    app:subtitleTextColor="@color/khs_text_secondary"
+                    app:titleTextColor="@color/khs_text_primary"
                     tools:menu="@menu/design_menu"
                     tools:subtitle="605"
                     tools:title="InternalDemo" />
@@ -35,19 +44,25 @@
                     android:id="@+id/tab_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@android:color/transparent" />
+                    android:background="@color/khs_surface"
+                    app:tabIndicator="@drawable/khs_tab_underline"
+                    app:tabIndicatorColor="@color/khs_accent"
+                    app:tabIndicatorFullWidth="false"
+                    app:tabIndicatorGravity="bottom"
+                    app:tabTextColor="@color/khs_tab_tint" />
 
                 <com.google.android.material.divider.MaterialDivider
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:dividerColor="?attr/colorSurfaceContainerHighest" />
+                    android:layout_height="1dp"
+                    app:dividerColor="@color/khs_border" />
             </com.google.android.material.appbar.AppBarLayout>
 
             <androidx.coordinatorlayout.widget.CoordinatorLayout
                 android:id="@+id/layout_coordinator"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+                android:background="@color/khs_bg">
 
                 <com.besome.sketch.lib.ui.CustomViewPager
                     android:id="@+id/viewpager"
@@ -57,14 +72,14 @@
 
             <com.google.android.material.divider.MaterialDivider
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:dividerColor="?attr/colorSurfaceContainerHighest" />
+                android:layout_height="1dp"
+                app:dividerColor="@color/khs_border" />
 
             <LinearLayout
                 android:id="@+id/progress_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/colorSurfaceContainer"
+                android:background="@color/khs_surface"
                 android:orientation="vertical"
                 android:visibility="gone"
                 tools:visibility="visible">
@@ -78,6 +93,7 @@
                     android:paddingBottom="8dp"
                     android:singleLine="true"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="@color/khs_text_primary"
                     tools:text="Building your awesome app..." />
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -85,9 +101,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="16dp"
-                    android:layout_marginBottom="2dp"
+                    android:layout_marginBottom="4dp"
                     android:indeterminate="false"
                     android:progress="0"
+                    app:indicatorColor="@color/khs_accent"
+                    app:trackColor="@color/khs_surface_alt"
                     app:trackStopIndicatorSize="0dp" />
             </LinearLayout>
 
@@ -95,10 +113,10 @@
                 android:id="@+id/bottom_bar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/colorSurfaceContainer"
+                android:background="@color/khs_surface"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingVertical="4dp">
+                android:paddingVertical="8dp">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/file_name_container"
@@ -108,8 +126,13 @@
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
-                    app:contentPadding="8dp">
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/khs_surface_alt"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp"
+                    app:contentPadding="8dp"
+                    app:strokeColor="@color/khs_border"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -119,37 +142,39 @@
 
                         <ImageView
                             android:id="@+id/img_orientation"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
                             android:layout_marginStart="4dp"
                             android:layout_marginEnd="8dp"
                             android:src="@drawable/ic_mtrl_screen"
-                            app:tint="?attr/colorControlNormal" />
+                            app:tint="@color/khs_accent" />
 
                         <TextView
                             android:id="@+id/file_name"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginHorizontal="8dp"
+                            android:layout_marginHorizontal="6dp"
                             android:layout_weight="1"
+                            android:fontFamily="monospace"
                             android:singleLine="true"
                             android:text="@string/common_word_main"
-                            android:textAppearance="?attr/textAppearanceBodyMedium" />
+                            android:textColor="@color/khs_text_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
 
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
-                            android:layout_marginEnd="4dp"
+                            android:layout_marginEnd="2dp"
                             android:src="@drawable/ic_arrow_drop_down_24px"
-                            app:tint="?attr/colorControlNormal" />
-
+                            app:tint="@color/khs_text_secondary" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.button.MaterialSplitButton
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="12dp"
                     android:paddingTop="0dp"
                     android:paddingBottom="0dp">
 
@@ -159,16 +184,20 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/common_word_run"
-                        app:icon="@drawable/ic_mtrl_run" />
+                        android:textColor="#FFFFFF"
+                        app:backgroundTint="@color/khs_accent"
+                        app:icon="@drawable/ic_mtrl_run"
+                        app:iconTint="#FFFFFF" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_options"
                         style="?attr/materialSplitButtonIconFilledStyle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        app:backgroundTint="@color/khs_accent"
                         app:icon="@drawable/m3_split_button_chevron_avd"
-                        app:iconSize="24dp" />
-
+                        app:iconSize="22dp"
+                        app:iconTint="#FFFFFF" />
                 </com.google.android.material.button.MaterialSplitButton>
             </LinearLayout>
         </LinearLayout>
