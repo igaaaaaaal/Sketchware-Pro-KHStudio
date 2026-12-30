@@ -25,7 +25,6 @@ import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
-import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -49,7 +48,6 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -117,8 +115,7 @@ public class KhStudioNdkCloudBuilder {
         File cppDir = new File(filesDir, "cpp");
         File nativeLibsDir = new File(filesDir, "native_libs");
 
-        File[] cppFiles = cppDir.listFiles(File::isFile);
-        if (!cppDir.exists() || cppFiles == null || cppFiles.length == 0) {
+        if (!cppDir.exists() || !KhStudioGitTreeUploader.hasAnyFile(cppDir)) {
             Toast.makeText(activity, "Folder cpp/ kosong. Tap 'Generate NDK' dulu.", Toast.LENGTH_LONG).show();
             return;
         }
@@ -750,28 +747,31 @@ public class KhStudioNdkCloudBuilder {
             boolean success = false;
             String finalMessage = "";
             try {
-                updateStep.update(0, "Mengunggah file cpp/ ke " + repo + "...", 15);
-                log.append("[1/4] Upload file cpp/ ke " + repo + "...");
-                File[] files = cppDir.listFiles(File::isFile);
-                if (files != null) {
-                    for (File f : files) {
-                        String name = f.getName();
-                        byte[] data = readBytes(f);
-                        if (name.equals(WORKFLOW_FILE)) {
-                            uploadContent(repo, branch, token, WORKFLOW_PATH, data, "chore(ndk): update workflow");
-                            log.append("  ✓ " + WORKFLOW_PATH);
-                        } else {
-                            uploadContent(repo, branch, token, "cpp/" + name, data, "chore(ndk): update " + name);
-                            log.append("  ✓ cpp/" + name);
-                        }
-                    }
-                }
-
-                // Pastikan workflow sudah ada di repo
+                // Pastikan workflow sudah ada sebelum membuat commit
                 File wfLocal = new File(cppDir, WORKFLOW_FILE);
                 if (!wfLocal.exists()) {
                     throw new Exception("ndk-build.yml tidak ditemukan. Tap 'Generate NDK' dulu.");
                 }
+
+                updateStep.update(0, "Menyiapkan tree cpp/ untuk " + repo + "...", 10);
+                log.append("[1/4] Sync rekursif cpp/ ke " + repo + " (" + branch + ") dalam 1 commit...");
+
+                KhStudioGitTreeUploader.Batch batch = new KhStudioGitTreeUploader.Batch();
+                int cppAdded = batch.addDirectory(cppDir, "cpp", relPath ->
+                        relPath.equals(WORKFLOW_FILE) ? WORKFLOW_PATH : ("cpp/" + relPath));
+                if (cppAdded == 0) {
+                    throw new Exception("Folder cpp/ kosong. Tap 'Generate NDK' dulu.");
+                }
+                log.append("  • cpp/: " + cppAdded + " file (rekursif)");
+
+                updateStep.update(0, "Mengunggah blob & membuat commit atomik...", 20);
+                KhStudioGitTreeUploader.Result pushRes = KhStudioGitTreeUploader.commit(
+                        repo, branch, token, batch,
+                        "chore(ndk): sync cpp/ project " + scId + " (" + cppAdded + " files)",
+                        log::append);
+                log.append(pushRes.changed
+                        ? "  ✓ Commit " + pushRes.shortSha() + " (" + pushRes.uploadedCount + " uploaded, " + pushRes.skippedCount + " unchanged)"
+                        : "  • Semua file sudah sinkron (" + pushRes.skippedCount + " unchanged, skip commit)");
 
                 updateStep.update(1, "Memicu workflow " + WORKFLOW_FILE + "...", 35);
                 long prevRunId = getLatestRunId(repo, token);
@@ -1118,26 +1118,6 @@ public class KhStudioNdkCloudBuilder {
 
     // ==================== GITHUB REST API ====================
 
-    private static void uploadContent(String repo, String branch, String token, String path, byte[] data, String message) throws Exception {
-        String apiUrl = "https://api.github.com/repos/" + repo + "/contents/" + path;
-        String sha = null;
-        try {
-            String existing = httpGet(apiUrl + "?ref=" + branch, token);
-            sha = new JSONObject(existing).optString("sha", null);
-        } catch (Exception ignored) {
-            // File baru, belum ada sha
-        }
-
-        JSONObject payload = new JSONObject();
-        payload.put("message", message);
-        payload.put("branch", branch);
-        payload.put("content", Base64.encodeToString(data, Base64.NO_WRAP));
-        if (sha != null && !sha.isEmpty()) {
-            payload.put("sha", sha);
-        }
-
-        httpRequest("PUT", apiUrl, token, payload.toString());
-    }
 
     private static void triggerWorkflow(String repo, String branch, String token) throws Exception {
         String apiUrl = "https://api.github.com/repos/" + repo + "/actions/workflows/" + WORKFLOW_FILE + "/dispatches";
@@ -1253,11 +1233,6 @@ public class KhStudioNdkCloudBuilder {
         }
     }
 
-    private static byte[] readBytes(File f) throws Exception {
-        try (FileInputStream fis = new FileInputStream(f)) {
-            return readStream(fis);
-        }
-    }
 
     private static byte[] readStream(InputStream is) throws Exception {
         if (is == null) return new byte[0];

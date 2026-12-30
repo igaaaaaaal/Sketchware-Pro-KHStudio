@@ -25,7 +25,6 @@ import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
-import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -50,7 +49,6 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -111,8 +109,7 @@ public class KhStudioCloudGradleBuilder {
         File filesDir = new File(Environment.getExternalStorageDirectory(), ".khstudio/data/" + id + "/files");
         File pythonDir = new File(filesDir, "python");
         File cppDir = new File(filesDir, "cpp");
-        File[] pyFiles = pythonDir.isDirectory() ? pythonDir.listFiles(File::isFile) : null;
-        int pyCount = pyFiles == null ? 0 : pyFiles.length;
+        int pyCount = KhStudioGitTreeUploader.countFiles(pythonDir);
         boolean hasCpp = new File(cppDir, "CMakeLists.txt").isFile();
 
         int dp1 = dp(activity, 1);
@@ -765,58 +762,40 @@ public class KhStudioCloudGradleBuilder {
                 File cppDir = new File(filesDir, "cpp");
                 boolean hasCpp = new File(cppDir, "CMakeLists.txt").isFile();
 
-                // 1) Upload workflow & Gradle/Chaquopy template + python/ (+ cpp/ jika ada)
-                updateStep.update(0, "Mengunggah template Gradle & source ke " + repo + "...", 12);
-                log.log("[1/4] Upload Gradle + Chaquopy & source ke " + repo + "...");
+                // 1) Upload workflow & Gradle/Chaquopy template + python/ (+ cpp/ jika ada) dalam 1 commit atomik
+                updateStep.update(0, "Menyiapkan tree Gradle, Python & NDK...", 12);
+                log.log("[1/4] Sync rekursif ke " + repo + " (" + branch + ") dalam 1 commit...");
 
-                putFile(repo, branch, token, ".github/workflows/" + WORKFLOW_FILE,
-                        getMultiLangWorkflowYaml(), "chore(ci): update multi-lang Chaquopy workflow");
-                log.log("  ✓ .github/workflows/" + WORKFLOW_FILE);
+                KhStudioGitTreeUploader.Batch batch = new KhStudioGitTreeUploader.Batch();
+                batch.addFile(".github/workflows/" + WORKFLOW_FILE, getMultiLangWorkflowYaml());
+                batch.addFile("settings.gradle", getSettingsGradle());
+                batch.addFile("build.gradle", getRootBuildGradle());
+                batch.addFile("app/build.gradle", getAppBuildGradle(hasCpp));
+                batch.addFile("app/src/main/AndroidManifest.xml", getDefaultManifest());
 
-                putFile(repo, branch, token, "settings.gradle",
-                        getSettingsGradle(), "chore(gradle): update settings.gradle");
-                log.log("  ✓ settings.gradle");
-
-                putFile(repo, branch, token, "build.gradle",
-                        getRootBuildGradle(), "chore(gradle): update root build.gradle");
-                log.log("  ✓ build.gradle");
-
-                putFile(repo, branch, token, "app/build.gradle",
-                        getAppBuildGradle(hasCpp), "chore(gradle): update app/build.gradle (Chaquopy)");
-                log.log("  ✓ app/build.gradle (hasCpp=" + hasCpp + ")");
-
-                putFile(repo, branch, token, "app/src/main/AndroidManifest.xml",
-                        getDefaultManifest(), "chore(app): ensure AndroidManifest.xml");
-                log.log("  ✓ app/src/main/AndroidManifest.xml");
-                updateStep.update(0, "Menyinkronkan source Python & NDK...", 22);
-
-                if (pythonDir.isDirectory()) {
-                    File[] pyFiles = pythonDir.listFiles(File::isFile);
-                    if (pyFiles != null) {
-                        for (File f : pyFiles) {
-                            String remotePath = "python/" + f.getName();
-                            putFile(repo, branch, token, remotePath, readBytes(f), "chore(python): sync " + f.getName());
-                            log.log("  ✓ " + remotePath);
-                        }
-                    }
+                int pyAdded = batch.addDirectory(pythonDir, "python", null);
+                if (pyAdded == 0) {
+                    log.log("  ! Folder files/python/ belum ada/kosong, memakai main.py default.");
+                    batch.addFile("python/main.py",
+                            "def hello(name=\"KHStudio\"):\n    return f\"Hello from Python, {name}!\"\n");
                 } else {
-                    log.log("  ! Folder files/python/ belum ada, memakai main.py default.");
-                    putFile(repo, branch, token, "python/main.py",
-                            "def hello(name=\"KHStudio\"):\n    return f\"Hello from Python, {name}!\"\n",
-                            "chore(python): add default main.py");
+                    log.log("  • python/: " + pyAdded + " file (rekursif)");
                 }
 
                 if (hasCpp) {
-                    File[] cppFiles = cppDir.listFiles(File::isFile);
-                    if (cppFiles != null) {
-                        for (File f : cppFiles) {
-                            if (f.getName().endsWith(".yml")) continue;
-                            String remotePath = "cpp/" + f.getName();
-                            putFile(repo, branch, token, remotePath, readBytes(f), "chore(cpp): sync " + f.getName());
-                            log.log("  ✓ " + remotePath);
-                        }
-                    }
+                    int cppAdded = batch.addDirectory(cppDir, "cpp", relPath ->
+                            relPath.toLowerCase(Locale.ROOT).endsWith(".yml") ? null : ("cpp/" + relPath));
+                    log.log("  • cpp/: " + cppAdded + " file (rekursif, hasCpp=true)");
                 }
+
+                updateStep.update(0, "Mengunggah blob & membuat commit atomik...", 22);
+                KhStudioGitTreeUploader.Result pushRes = KhStudioGitTreeUploader.commit(
+                        repo, branch, token, batch,
+                        "chore(cloud-gradle): sync project " + scId + " (Chaquopy" + (hasCpp ? " + NDK" : "") + ")",
+                        log::log);
+                log.log(pushRes.changed
+                        ? "  ✓ Commit " + pushRes.shortSha() + " (" + pushRes.uploadedCount + " uploaded, " + pushRes.skippedCount + " unchanged)"
+                        : "  • Semua file sudah sinkron (" + pushRes.skippedCount + " unchanged, skip commit)");
 
                 // 2) Trigger workflow_dispatch
                 updateStep.update(1, "Memicu workflow " + WORKFLOW_FILE + "...", 34);
@@ -1278,50 +1257,6 @@ public class KhStudioCloudGradleBuilder {
 
     // ==================== GITHUB REST API ====================
 
-    private static void putFile(String repo, String branch, String token, String path, String content, String msg) throws Exception {
-        putFile(repo, branch, token, path, content.getBytes(StandardCharsets.UTF_8), msg);
-    }
-
-    private static void putFile(String repo, String branch, String token, String path, byte[] content, String msg) throws Exception {
-        String apiUrl = "https://api.github.com/repos/" + repo + "/contents/" + path;
-        String sha = getFileSha(apiUrl + "?ref=" + branch, token);
-
-        JSONObject body = new JSONObject();
-        body.put("message", msg);
-        body.put("content", Base64.encodeToString(content, Base64.NO_WRAP));
-        body.put("branch", branch);
-        if (sha != null && !sha.isEmpty()) body.put("sha", sha);
-
-        HttpURLConnection conn = openConn(apiUrl, "PUT", token);
-        try {
-            conn.setDoOutput(true);
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(body.toString().getBytes(StandardCharsets.UTF_8));
-            }
-            int code = conn.getResponseCode();
-            if (code < 200 || code >= 300) {
-                throw new Exception("PUT HTTP " + code + " (" + path + "): " + readStream(conn.getErrorStream()));
-            }
-        } finally {
-            conn.disconnect();
-        }
-    }
-
-    private static String getFileSha(String url, String token) {
-        HttpURLConnection conn = null;
-        try {
-            conn = openConn(url, "GET", token);
-            if (conn.getResponseCode() == 200) {
-                JSONObject obj = new JSONObject(readStream(conn.getInputStream()));
-                return obj.optString("sha", null);
-            }
-        } catch (Exception ignored) {
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
-        return null;
-    }
-
     private static void triggerWorkflow(String repo, String branch, String token, String workflowFile) throws Exception {
         String apiUrl = "https://api.github.com/repos/" + repo + "/actions/workflows/" + workflowFile + "/dispatches";
         JSONObject body = new JSONObject();
@@ -1482,16 +1417,6 @@ public class KhStudioCloudGradleBuilder {
         }
         conn.setRequestProperty("User-Agent", "KHStudio-Code");
         return conn;
-    }
-
-    private static byte[] readBytes(File f) throws Exception {
-        try (FileInputStream fis = new FileInputStream(f);
-             ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
-            byte[] buf = new byte[4096];
-            int n;
-            while ((n = fis.read(buf)) > 0) bos.write(buf, 0, n);
-            return bos.toByteArray();
-        }
     }
 
     private static String readStream(InputStream is) {
