@@ -3,6 +3,7 @@ package pro.sketchware.dialogs;
 import pro.sketchware.khstudio.ide.KhStudioBuildDoctor;
 import pro.sketchware.khstudio.ide.KhStudioBuildProfileManager;
 import pro.sketchware.khstudio.ide.KhStudioBuildProfileDialog;
+import pro.sketchware.khstudio.ide.KhStudioTheme;
 import java.util.List;
 
 import static mod.hey.studios.build.BuildSettings.SETTING_ANDROID_JAR_PATH;
@@ -19,25 +20,45 @@ import static mod.hey.studios.build.BuildSettings.SETTING_JAVA_VERSION_1_9;
 import static mod.hey.studios.build.BuildSettings.SETTING_NO_HTTP_LEGACY;
 import static mod.hey.studios.build.BuildSettings.SETTING_NO_WARNINGS;
 
+import android.app.Dialog;
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
+import android.view.Window;
 import android.widget.CheckBox;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.widget.CompoundButtonCompat;
+import androidx.core.widget.ImageViewCompat;
 
 import com.besome.sketch.tools.NewKeyStoreActivity;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.File;
 
@@ -50,6 +71,7 @@ import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
 
 public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
+
     public static final String TAG = BuildSettingsBottomSheet.class.getSimpleName();
     private static int totalViews = 0;
 
@@ -64,6 +86,11 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
 
     private ProjectConfigLayoutBinding binding;
     private BuildSettings projectSettings;
+
+    private GradientDrawable sheetBackground;
+    private float maxTopRadiusPx = 0f;
+    private final float[] currentTopRadius = new float[]{0f};
+    private final int[] statusInsetTop = new int[]{0};
 
     public static BuildSettingsBottomSheet newInstance(String sc_id) {
         BuildSettingsBottomSheet sheet = new BuildSettingsBottomSheet();
@@ -89,6 +116,7 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
 
         Bundle arguments = getArguments();
         projectSettings = new BuildSettings(arguments.getString("sc_id"));
+
         views = new View[totalViews];
     }
 
@@ -102,7 +130,14 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        Context ctx = requireContext();
+        float d = getResources().getDisplayMetrics().density;
+        maxTopRadiusPx = 24f * d;
+        currentTopRadius[0] = maxTopRadiusPx;
+
         initializeViews();
+        applySheetTheme(ctx, d);
+        setupInsets(d);
 
         binding.noWarnings.setOnClickListener(v -> binding.cbNoWarnings.performClick());
         binding.noHttpLegacy.setOnClickListener(v -> binding.cbNoHttpLegacy.performClick());
@@ -111,252 +146,16 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
         binding.tilAndroidJar.getEditText().setText(projectSettings.getValue(SETTING_ANDROID_JAR_PATH, ""));
         binding.tilClasspath.getEditText().setText(projectSettings.getValue(SETTING_CLASSPATH, ""));
 
-        setRadioGroupOptions(binding.rgDexer, new String[]{"Dx", "D8"}, SETTING_DEXER, "D8");
-        setRadioGroupOptions(binding.rgJavaVersion, getAvailableJavaVersions(), SETTING_JAVA_VERSION, "11");
+        setRadioGroupOptions(binding.rgDexer, new String[]{"Dx", "D8"}, SETTING_DEXER, "D8", false);
+        setRadioGroupOptions(binding.rgJavaVersion, getAvailableJavaVersions(), SETTING_JAVA_VERSION, "11", true);
 
         setCheckboxValue(binding.cbNoWarnings, SETTING_NO_WARNINGS, true);
         setCheckboxValue(binding.cbNoHttpLegacy, SETTING_NO_HTTP_LEGACY, false);
         setCheckboxValue(binding.cbEnableLogcat, SETTING_ENABLE_LOGCAT, true);
 
         binding.btnCancel.setOnClickListener(v -> dismiss());
-        if (binding.btnSave.getParent() instanceof ViewGroup) {
-            ViewGroup btnParent = (ViewGroup) binding.btnSave.getParent();
-            ViewGroup container = btnParent.getParent() instanceof ViewGroup ? (ViewGroup) btnParent.getParent() : btnParent;
 
-            float d = getResources().getDisplayMetrics().density;
-            int pad = Math.round(14 * d);
-            int sm = Math.round(8 * d);
-
-            File releaseKeyFile = new File(FileUtil.getExternalStorageDir(), wq.D);
-            File releaseP12File = new File(releaseKeyFile.getParentFile(), "release_key.p12");
-
-            // Card container serasi dengan card Toolchain / Classpath / Diagnostics
-            LinearLayout card = new LinearLayout(requireContext());
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setBackground(roundRect(0xFF131A26, 16 * d, 0xFF263144, 1 * d));
-            card.setPadding(pad, pad, pad, Math.round(10 * d));
-
-            TextView sectionHeader = new TextView(requireContext());
-            sectionHeader.setText("SIGNING & ADVANCED PROFILE");
-            sectionHeader.setTextColor(0xFF60A5FA);
-            sectionHeader.setTextSize(11f);
-            sectionHeader.setTypeface(Typeface.DEFAULT_BOLD);
-            sectionHeader.setLetterSpacing(0.08f);
-            sectionHeader.setPadding(0, 0, 0, sm);
-            card.addView(sectionHeader);
-
-            // Row 1: Build Mode (DEBUG / RELEASE)
-            LinearLayout modeRow = new LinearLayout(requireContext());
-            modeRow.setOrientation(LinearLayout.HORIZONTAL);
-            modeRow.setGravity(Gravity.CENTER_VERTICAL);
-            modeRow.setPadding(0, sm, 0, sm);
-            modeRow.setClickable(true);
-            modeRow.setFocusable(true);
-
-            LinearLayout modeTextCol = new LinearLayout(requireContext());
-            modeTextCol.setOrientation(LinearLayout.VERTICAL);
-
-            TextView modeTitle = new TextView(requireContext());
-            modeTitle.setText("Build Mode");
-            modeTitle.setTextColor(0xFFF1F5F9);
-            modeTitle.setTextSize(14f);
-            modeTitle.setTypeface(Typeface.DEFAULT_BOLD);
-            modeTextCol.addView(modeTitle);
-
-            TextView modeSub = new TextView(requireContext());
-            modeSub.setTextColor(0xFF8FA0B5);
-            modeSub.setTextSize(11.5f);
-            modeSub.setPadding(0, Math.round(2 * d), 0, 0);
-            modeTextCol.addView(modeSub);
-
-            modeRow.addView(modeTextCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-            TextView modeBadge = new TextView(requireContext());
-            modeBadge.setTextSize(11f);
-            modeBadge.setTypeface(Typeface.DEFAULT_BOLD);
-            modeBadge.setPadding(Math.round(10 * d), Math.round(4 * d), Math.round(10 * d), Math.round(4 * d));
-            LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            badgeLp.setMarginStart(sm);
-            modeRow.addView(modeBadge, badgeLp);
-
-            Runnable refreshModeLabel = () -> {
-                String mode = projectSettings.getValue(
-                        BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
-                java.util.List<File> keystores = pro.sketchware.utility.KeystoreSelector.listKeystores();
-                if (BuildSettings.SETTING_BUILD_MODE_RELEASE.equals(mode)) {
-                    if (!keystores.isEmpty()) {
-                        String activePath = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
-                        String activeName = new File(activePath).getName();
-                        modeBadge.setText("RELEASE");
-                        modeBadge.setTextColor(0xFF6EE7B7);
-                        modeBadge.setBackground(roundRect(0xFF0D2B22, 16 * d, 0xFF1F5C49, 1 * d));
-                        modeSub.setText("Keystore: " + activeName + " siap");
-                    } else {
-                        modeBadge.setText("NO KEY");
-                        modeBadge.setTextColor(0xFFFCD34D);
-                        modeBadge.setBackground(roundRect(0xFF2E2411, 16 * d, 0xFF6B4F1D, 1 * d));
-                        modeSub.setText("Belum ada keystore (.p12 / .pfx / .bks / .jks)");
-                    }
-                } else {
-                    modeBadge.setText("DEBUG");
-                    modeBadge.setTextColor(0xFF93C5FD);
-                    modeBadge.setBackground(roundRect(0xFF14243D, 16 * d, 0xFF254878, 1 * d));
-                    modeSub.setText("Testkey bawaan (otomatis)");
-                }
-            };
-            refreshModeLabel.run();
-
-            modeRow.setOnClickListener(v -> {
-                String mode = projectSettings.getValue(
-                        BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
-                java.util.List<File> keystores = pro.sketchware.utility.KeystoreSelector.listKeystores();
-                if (BuildSettings.SETTING_BUILD_MODE_DEBUG.equals(mode)) {
-                    if (keystores.isEmpty()) {
-                        new MaterialAlertDialogBuilder(requireContext())
-                                .setTitle("Release Key Belum Ada")
-                                .setMessage("Belum ada file keystore di sketchware/keystore/. Buat keystore rilis dulu?")
-                                .setNegativeButton("Batal", null)
-                                .setPositiveButton("Buat Keystore", (dlg, w) -> {
-                                    dismiss();
-                                    startActivity(new Intent(requireContext(), NewKeyStoreActivity.class));
-                                })
-                                .show();
-                    } else if (keystores.size() == 1) {
-                        pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
-                                keystores.get(0).getAbsolutePath());
-                        projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_RELEASE);
-                        refreshModeLabel.run();
-                    } else {
-                        String[] names = new String[keystores.size()];
-                        String current = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
-                        int checked = 0;
-                        for (int i = 0; i < keystores.size(); i++) {
-                            names[i] = keystores.get(i).getName();
-                            if (keystores.get(i).getAbsolutePath().equals(current)) {
-                                checked = i;
-                            }
-                        }
-                        final int[] selected = new int[]{checked};
-                        new MaterialAlertDialogBuilder(requireContext())
-                                .setTitle("Pilih Keystore Release")
-                                .setSingleChoiceItems(names, checked, (dlg, which) -> selected[0] = which)
-                                .setNegativeButton("Batal", null)
-                                .setPositiveButton("Pakai Keystore", (dlg, w) -> {
-                                    pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
-                                            keystores.get(selected[0]).getAbsolutePath());
-                                    projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_RELEASE);
-                                    refreshModeLabel.run();
-                                })
-                                .show();
-                    }
-                } else {
-                    String activePath = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
-                    String activeName = new File(activePath).getName();
-                    new MaterialAlertDialogBuilder(requireContext())
-                            .setTitle("Mode Release")
-                            .setMessage("Keystore aktif: " + activeName)
-                            .setNegativeButton("Batal", null)
-                            .setNeutralButton("Ke Debug", (dlg, w) -> {
-                                projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
-                                refreshModeLabel.run();
-                            })
-                            .setPositiveButton("Ganti Keystore", (dlg, w) -> {
-                                if (keystores.size() <= 1) {
-                                    new MaterialAlertDialogBuilder(requireContext())
-                                            .setTitle("Hanya 1 Keystore")
-                                            .setMessage("Baru ada " + activeName + ". Mau buat keystore baru?")
-                                            .setNegativeButton("Batal", null)
-                                            .setPositiveButton("Buat Keystore", (d2, w2) -> {
-                                                dismiss();
-                                                startActivity(new Intent(requireContext(), NewKeyStoreActivity.class));
-                                            })
-                                            .show();
-                                    return;
-                                }
-                                String[] names = new String[keystores.size()];
-                                int checked = 0;
-                                for (int i = 0; i < keystores.size(); i++) {
-                                    names[i] = keystores.get(i).getName();
-                                    if (keystores.get(i).getAbsolutePath().equals(activePath)) {
-                                        checked = i;
-                                    }
-                                }
-                                final int[] selected = new int[]{checked};
-                                new MaterialAlertDialogBuilder(requireContext())
-                                        .setTitle("Pilih Keystore Release")
-                                        .setSingleChoiceItems(names, checked, (d2, which) -> selected[0] = which)
-                                        .setNegativeButton("Batal", null)
-                                        .setPositiveButton("Pakai Keystore", (d2, w2) -> {
-                                            pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
-                                                    keystores.get(selected[0]).getAbsolutePath());
-                                            refreshModeLabel.run();
-                                        })
-                                        .show();
-                            })
-                            .show();
-                }
-            });
-            card.addView(modeRow);
-
-            // Divider
-            View divider = new View(requireContext());
-            divider.setBackgroundColor(0xFF222D40);
-            LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(d)));
-            divLp.topMargin = Math.round(4 * d);
-            divLp.bottomMargin = Math.round(4 * d);
-            card.addView(divider, divLp);
-
-            // Row 2: SDK & Health Check
-            LinearLayout sdkRow = new LinearLayout(requireContext());
-            sdkRow.setOrientation(LinearLayout.HORIZONTAL);
-            sdkRow.setGravity(Gravity.CENTER_VERTICAL);
-            sdkRow.setPadding(0, sm, 0, Math.round(4 * d));
-            sdkRow.setClickable(true);
-            sdkRow.setFocusable(true);
-
-            LinearLayout sdkTextCol = new LinearLayout(requireContext());
-            sdkTextCol.setOrientation(LinearLayout.VERTICAL);
-
-            TextView sdkTitle = new TextView(requireContext());
-            sdkTitle.setText("SDK & Health Check");
-            sdkTitle.setTextColor(0xFFF1F5F9);
-            sdkTitle.setTextSize(14f);
-            sdkTitle.setTypeface(Typeface.DEFAULT_BOLD);
-            sdkTextCol.addView(sdkTitle);
-
-            TextView sdkSub = new TextView(requireContext());
-            sdkSub.setText("API 34-37, Desugaring & Build Doctor");
-            sdkSub.setTextColor(0xFF8FA0B5);
-            sdkSub.setTextSize(11.5f);
-            sdkSub.setPadding(0, Math.round(2 * d), 0, 0);
-            sdkTextCol.addView(sdkSub);
-
-            sdkRow.addView(sdkTextCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-            TextView chevron = new TextView(requireContext());
-            chevron.setText("›");
-            chevron.setTextColor(0xFF64748B);
-            chevron.setTextSize(22f);
-            chevron.setPadding(sm, 0, Math.round(2 * d), 0);
-            sdkRow.addView(chevron);
-
-            sdkRow.setOnClickListener(v -> {
-                String scId = getArguments() != null ? getArguments().getString("sc_id") : "";
-                if (getActivity() != null) {
-                    dismiss();
-                    KhStudioBuildProfileDialog.show(getActivity(), scId);
-                }
-            });
-            card.addView(sdkRow);
-
-            ViewGroup.MarginLayoutParams cardLp = new ViewGroup.MarginLayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            int sideMargin = Math.round(12 * d);
-            cardLp.setMargins(sideMargin, 0, sideMargin, sideMargin);
-            container.addView(card, Math.max(0, container.indexOfChild(btnParent)), cardLp);
-        }
+        buildSigningAdvancedCard(ctx, d);
 
         binding.btnSave.setOnClickListener(v -> {
             String scId = getArguments() != null ? getArguments().getString("sc_id") : "";
@@ -392,9 +191,491 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    public void onStart() {
+        super.onStart();
+        Dialog dialog = getDialog();
+        if (!(dialog instanceof BottomSheetDialog) || binding == null) return;
+
+        Context ctx = requireContext();
+        BottomSheetDialog bsDialog = (BottomSheetDialog) dialog;
+        Window window = bsDialog.getWindow();
+        if (window != null) {
+            boolean dark = KhStudioTheme.isDark(ctx);
+            WindowCompat.setDecorFitsSystemWindows(window, false);
+            WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(window, window.getDecorView());
+            controller.setAppearanceLightStatusBars(!dark);
+            controller.setAppearanceLightNavigationBars(!dark);
+            if (Build.VERSION.SDK_INT < 35) {
+                window.setStatusBarColor(Color.TRANSPARENT);
+                window.setNavigationBarColor(KhStudioTheme.surface(ctx));
+            }
+        }
+
+        FrameLayout sheet = bsDialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        if (sheet == null) return;
+
+        sheet.setBackgroundColor(Color.TRANSPARENT);
+        ViewCompat.setBackgroundTintList(sheet, ColorStateList.valueOf(Color.TRANSPARENT));
+        sheet.setPadding(0, 0, 0, 0);
+
+        ViewGroup.LayoutParams sheetLp = sheet.getLayoutParams();
+        if (sheetLp != null) {
+            sheetLp.height = ViewGroup.LayoutParams.MATCH_PARENT;
+            sheet.setLayoutParams(sheetLp);
+        }
+
+        BottomSheetBehavior<FrameLayout> behavior = BottomSheetBehavior.from(sheet);
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        behavior.setFitToContents(true);
+        behavior.setSkipCollapsed(false);
+        behavior.setPeekHeight(Math.round(screenH * 0.68f));
+        behavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+
+        float d = getResources().getDisplayMetrics().density;
+        behavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+            @Override
+            public void onStateChanged(@NonNull View bottomSheet, int newState) {
+                updateCornerMorph(bottomSheet, newState == BottomSheetBehavior.STATE_EXPANDED ? 1f : -2f, d);
+            }
+
+            @Override
+            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+                updateCornerMorph(bottomSheet, slideOffset, d);
+            }
+        });
+
+        sheet.post(() -> {
+            if (binding != null) {
+                updateCornerMorph(sheet, behavior.getState() == BottomSheetBehavior.STATE_EXPANDED ? 1f : 0f, d);
+            }
+        });
+    }
+
+    private void updateCornerMorph(View bottomSheet, float slideOffset, float d) {
+        if (binding == null || sheetBackground == null) return;
+
+        float morphZone = 80f * d;
+        float topGap;
+        if (slideOffset == 1f && bottomSheet.getTop() <= statusInsetTop[0] + Math.round(4f * d)) {
+            topGap = 0f;
+        } else if (slideOffset < 0f && slideOffset != -2f) {
+            topGap = morphZone;
+        } else {
+            topGap = Math.max(0f, bottomSheet.getTop() - statusInsetTop[0]);
+        }
+
+        float frac = Math.min(1f, topGap / morphZone);
+        float radius = maxTopRadiusPx * frac;
+        currentTopRadius[0] = radius;
+
+        sheetBackground.setCornerRadii(new float[]{radius, radius, radius, radius, 0f, 0f, 0f, 0f});
+        binding.sheetRoot.invalidateOutline();
+
+        int dynTopPad = Math.round(statusInsetTop[0] * (1f - frac));
+        if (binding.sheetRoot.getPaddingTop() != dynTopPad) {
+            binding.sheetRoot.setPadding(0, dynTopPad, 0, 0);
+        }
+    }
+
+    private void applySheetTheme(Context ctx, float d) {
+        int bg = KhStudioTheme.bg(ctx);
+        int surface = KhStudioTheme.surface(ctx);
+        int surfaceAlt = KhStudioTheme.surfaceAlt(ctx);
+        int border = KhStudioTheme.border(ctx);
+        int textPrimary = KhStudioTheme.textPrimary(ctx);
+        int textSecondary = KhStudioTheme.textSecondary(ctx);
+        int textMuted = KhStudioTheme.textMuted(ctx);
+        int accent = KhStudioTheme.accent(ctx);
+        int greenText = KhStudioTheme.greenText(ctx);
+
+        // Background rounded atas dinamis + clipping outline
+        sheetBackground = new GradientDrawable();
+        sheetBackground.setColor(bg);
+        sheetBackground.setCornerRadii(new float[]{
+                maxTopRadiusPx, maxTopRadiusPx, maxTopRadiusPx, maxTopRadiusPx, 0f, 0f, 0f, 0f
+        });
+        binding.sheetRoot.setBackground(sheetBackground);
+        binding.sheetRoot.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                int r = Math.round(currentTopRadius[0]);
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight() + r, r);
+            }
+        });
+        binding.sheetRoot.setClipToOutline(true);
+
+        ImageViewCompat.setImageTintList(binding.dragHandle, ColorStateList.valueOf(KhStudioTheme.borderStrong(ctx)));
+        binding.title.setTextColor(textPrimary);
+        binding.subtitle.setTextColor(textSecondary);
+
+        // Section cards
+        GradientDrawable card1 = KhStudioTheme.roundRect(surface, border, Math.max(1, Math.round(d)), Math.round(16 * d));
+        GradientDrawable card2 = KhStudioTheme.roundRect(surface, border, Math.max(1, Math.round(d)), Math.round(16 * d));
+        GradientDrawable card3 = KhStudioTheme.roundRect(surface, border, Math.max(1, Math.round(d)), Math.round(16 * d));
+        binding.cardToolchain.setBackground(card1);
+        binding.cardClasspath.setBackground(card2);
+        binding.cardDiagnostics.setBackground(card3);
+
+        // Headers & labels
+        binding.hdrToolchain.setTextColor(accent);
+        binding.hdrClasspath.setTextColor(accent);
+        binding.hdrDiagnostics.setTextColor(accent);
+
+        binding.titleDexer.setTextColor(textPrimary);
+        binding.titleJavaVersion.setTextColor(textPrimary);
+        binding.badgeDexer.setTextColor(greenText);
+        binding.badgeJava.setTextColor(greenText);
+
+        binding.labelNoWarnings.setTextColor(textPrimary);
+        binding.labelNoHttpLegacy.setTextColor(textPrimary);
+        binding.labelEnableLogcat.setTextColor(textPrimary);
+
+        // Dividers
+        binding.divToolchain.setBackgroundColor(border);
+        binding.divDiag1.setBackgroundColor(border);
+        binding.divDiag2.setBackgroundColor(border);
+        binding.divFooter.setBackgroundColor(border);
+
+        // CheckBoxes
+        ColorStateList toggleTint = new ColorStateList(
+                new int[][]{
+                        new int[]{android.R.attr.state_checked},
+                        new int[]{}
+                },
+                new int[]{accent, textSecondary}
+        );
+        CompoundButtonCompat.setButtonTintList(binding.cbNoWarnings, toggleTint);
+        CompoundButtonCompat.setButtonTintList(binding.cbNoHttpLegacy, toggleTint);
+        CompoundButtonCompat.setButtonTintList(binding.cbEnableLogcat, toggleTint);
+
+        // Input fields
+        styleTextInput(binding.tilAndroidJar, surfaceAlt, border, accent, textPrimary, textSecondary, textMuted, d);
+        styleTextInput(binding.tilClasspath, surfaceAlt, border, accent, textPrimary, textSecondary, textMuted, d);
+
+        // Sticky footer bar & buttons
+        binding.bottomActionBar.setBackgroundColor(surface);
+        if (binding.btnCancel instanceof MaterialButton) {
+            MaterialButton cancelBtn = (MaterialButton) binding.btnCancel;
+            cancelBtn.setBackgroundTintList(ColorStateList.valueOf(surfaceAlt));
+            cancelBtn.setStrokeColor(ColorStateList.valueOf(border));
+            cancelBtn.setStrokeWidth(Math.max(1, Math.round(d)));
+            cancelBtn.setTextColor(textPrimary);
+        } else {
+            ViewCompat.setBackgroundTintList(binding.btnCancel, ColorStateList.valueOf(surfaceAlt));
+            binding.btnCancel.setTextColor(textPrimary);
+        }
+
+        if (binding.btnSave instanceof MaterialButton) {
+            MaterialButton saveBtn = (MaterialButton) binding.btnSave;
+            saveBtn.setBackgroundTintList(ColorStateList.valueOf(accent));
+            saveBtn.setTextColor(Color.WHITE);
+        } else {
+            ViewCompat.setBackgroundTintList(binding.btnSave, ColorStateList.valueOf(accent));
+            binding.btnSave.setTextColor(Color.WHITE);
+        }
+    }
+
+    private void styleTextInput(
+            TextInputLayout til,
+            int boxBg,
+            int border,
+            int accent,
+            int textPrimary,
+            int textSecondary,
+            int textMuted,
+            float d
+    ) {
+        if (til == null) return;
+        float r = 12f * d;
+        til.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_OUTLINE);
+        til.setBoxBackgroundColor(boxBg);
+        til.setBoxCornerRadii(r, r, r, r);
+        ColorStateList strokeStates = new ColorStateList(
+                new int[][]{
+                        new int[]{android.R.attr.state_focused},
+                        new int[]{}
+                },
+                new int[]{accent, border}
+        );
+        til.setBoxStrokeColorStateList(strokeStates);
+        til.setDefaultHintTextColor(ColorStateList.valueOf(textSecondary));
+        til.setHintTextColor(ColorStateList.valueOf(accent));
+        if (til.getEditText() != null) {
+            til.getEditText().setTextColor(textPrimary);
+            til.getEditText().setHintTextColor(textMuted);
+        }
+    }
+
+    private void setupInsets(float d) {
+        int basePadH = Math.round(16 * d);
+        int basePadV = Math.round(12 * d);
+        ViewCompat.setOnApplyWindowInsetsListener(binding.sheetRoot, (v, insets) -> {
+            Insets status = insets.getInsets(WindowInsetsCompat.Type.statusBars());
+            Insets nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+
+            statusInsetTop[0] = status.top;
+            int bottomInset = Math.max(nav.bottom, ime.bottom);
+            if (binding != null) {
+                binding.bottomActionBar.setPadding(basePadH, basePadV, basePadH, basePadV + bottomInset);
+                View parentSheet = v.getParent() instanceof View ? (View) v.getParent() : null;
+                if (parentSheet != null) {
+                    updateCornerMorph(parentSheet, -2f, d);
+                }
+            }
+            return insets;
+        });
+    }
+
+    private void buildSigningAdvancedCard(Context ctx, float d) {
+        binding.signingCardSlot.removeAllViews();
+
+        int pad = Math.round(16 * d);
+        int sm = Math.round(8 * d);
+        boolean dark = KhStudioTheme.isDark(ctx);
+
+        int surface = KhStudioTheme.surface(ctx);
+        int border = KhStudioTheme.border(ctx);
+        int textPrimary = KhStudioTheme.textPrimary(ctx);
+        int textSecondary = KhStudioTheme.textSecondary(ctx);
+        int textMuted = KhStudioTheme.textMuted(ctx);
+        int accent = KhStudioTheme.accent(ctx);
+
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(roundRect(surface, 16 * d, border, Math.max(1, d)));
+        card.setPadding(pad, pad, pad, Math.round(10 * d));
+
+        TextView sectionHeader = new TextView(ctx);
+        sectionHeader.setText("SIGNING & ADVANCED PROFILE");
+        sectionHeader.setTextColor(accent);
+        sectionHeader.setTextSize(11f);
+        sectionHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        sectionHeader.setLetterSpacing(0.06f);
+        sectionHeader.setPadding(0, 0, 0, sm);
+        card.addView(sectionHeader);
+
+        // Row 1: Build Mode (DEBUG / RELEASE)
+        LinearLayout modeRow = new LinearLayout(ctx);
+        modeRow.setOrientation(LinearLayout.HORIZONTAL);
+        modeRow.setGravity(Gravity.CENTER_VERTICAL);
+        modeRow.setPadding(0, sm, 0, sm);
+        modeRow.setBackground(KhStudioTheme.rippleRect(ctx, Color.TRANSPARENT, 0, 0, Math.round(10 * d)));
+        modeRow.setClickable(true);
+        modeRow.setFocusable(true);
+
+        LinearLayout modeTextCol = new LinearLayout(ctx);
+        modeTextCol.setOrientation(LinearLayout.VERTICAL);
+
+        TextView modeTitle = new TextView(ctx);
+        modeTitle.setText("Build Mode");
+        modeTitle.setTextColor(textPrimary);
+        modeTitle.setTextSize(14f);
+        modeTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        modeTextCol.addView(modeTitle);
+
+        TextView modeSub = new TextView(ctx);
+        modeSub.setTextColor(textSecondary);
+        modeSub.setTextSize(11.5f);
+        modeSub.setPadding(0, Math.round(2 * d), 0, 0);
+        modeTextCol.addView(modeSub);
+
+        modeRow.addView(modeTextCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView modeBadge = new TextView(ctx);
+        modeBadge.setTextSize(11f);
+        modeBadge.setTypeface(Typeface.DEFAULT_BOLD);
+        modeBadge.setPadding(Math.round(10 * d), Math.round(4 * d), Math.round(10 * d), Math.round(4 * d));
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        badgeLp.setMarginStart(sm);
+        modeRow.addView(modeBadge, badgeLp);
+
+        Runnable refreshModeLabel = () -> {
+            String mode = projectSettings.getValue(
+                    BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
+            java.util.List<File> keystores = pro.sketchware.utility.KeystoreSelector.listKeystores();
+            if (BuildSettings.SETTING_BUILD_MODE_RELEASE.equals(mode)) {
+                if (!keystores.isEmpty()) {
+                    String activePath = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
+                    String activeName = new File(activePath).getName();
+                    modeBadge.setText("RELEASE");
+                    modeBadge.setTextColor(KhStudioTheme.greenText(ctx));
+                    modeBadge.setBackground(roundRect(
+                            KhStudioTheme.greenBg(ctx), 16 * d, KhStudioTheme.greenBorder(ctx), Math.max(1, d)));
+                    modeSub.setText("Keystore: " + activeName + " siap");
+                } else {
+                    modeBadge.setText("NO KEY");
+                    modeBadge.setTextColor(dark ? 0xFFFCD34D : 0xFFB45309);
+                    modeBadge.setBackground(roundRect(
+                            dark ? 0xFF2E2411 : 0xFFFEF3C7, 16 * d,
+                            dark ? 0xFF6B4F1D : 0xFFFCD34D, Math.max(1, d)));
+                    modeSub.setText("Belum ada keystore (.p12 / .pfx / .bks / .jks)");
+                }
+            } else {
+                modeBadge.setText("DEBUG");
+                modeBadge.setTextColor(KhStudioTheme.blueText(ctx));
+                modeBadge.setBackground(roundRect(
+                        KhStudioTheme.blueBg(ctx), 16 * d, KhStudioTheme.blueBorder(ctx), Math.max(1, d)));
+                modeSub.setText("Testkey bawaan (otomatis)");
+            }
+        };
+        refreshModeLabel.run();
+
+        modeRow.setOnClickListener(v -> {
+            String mode = projectSettings.getValue(
+                    BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
+            java.util.List<File> keystores = pro.sketchware.utility.KeystoreSelector.listKeystores();
+            if (BuildSettings.SETTING_BUILD_MODE_DEBUG.equals(mode)) {
+                if (keystores.isEmpty()) {
+                    new MaterialAlertDialogBuilder(requireContext())
+                            .setTitle("Release Key Belum Ada")
+                            .setMessage("Belum ada file keystore di sketchware/keystore/. Buat keystore rilis dulu?")
+                            .setNegativeButton("Batal", null)
+                            .setPositiveButton("Buat Keystore", (dlg, w) -> {
+                                dismiss();
+                                startActivity(new Intent(requireContext(), NewKeyStoreActivity.class));
+                            })
+                            .show();
+                } else if (keystores.size() == 1) {
+                    pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
+                            keystores.get(0).getAbsolutePath());
+                    projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_RELEASE);
+                    refreshModeLabel.run();
+                } else {
+                    String[] names = new String[keystores.size()];
+                    String current = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
+                    int checked = 0;
+                    for (int i = 0; i < keystores.size(); i++) {
+                        names[i] = keystores.get(i).getName();
+                        if (keystores.get(i).getAbsolutePath().equals(current)) {
+                            checked = i;
+                        }
+                    }
+                    final int[] selected = new int[]{checked};
+                    new MaterialAlertDialogBuilder(requireContext())
+                            .setTitle("Pilih Keystore Release")
+                            .setSingleChoiceItems(names, checked, (dlg, which) -> selected[0] = which)
+                            .setNegativeButton("Batal", null)
+                            .setPositiveButton("Pakai Keystore", (dlg, w) -> {
+                                pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
+                                        keystores.get(selected[0]).getAbsolutePath());
+                                projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_RELEASE);
+                                refreshModeLabel.run();
+                            })
+                            .show();
+                }
+            } else {
+                String activePath = pro.sketchware.utility.KeystoreSelector.resolveActiveKeystorePath();
+                String activeName = new File(activePath).getName();
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("Mode Release")
+                        .setMessage("Keystore aktif: " + activeName)
+                        .setNegativeButton("Batal", null)
+                        .setNeutralButton("Ke Debug", (dlg, w) -> {
+                            projectSettings.setValue(BuildSettings.SETTING_BUILD_MODE, BuildSettings.SETTING_BUILD_MODE_DEBUG);
+                            refreshModeLabel.run();
+                        })
+                        .setPositiveButton("Ganti Keystore", (dlg, w) -> {
+                            if (keystores.size() <= 1) {
+                                new MaterialAlertDialogBuilder(requireContext())
+                                        .setTitle("Hanya 1 Keystore")
+                                        .setMessage("Baru ada " + activeName + ". Mau buat keystore baru?")
+                                        .setNegativeButton("Batal", null)
+                                        .setPositiveButton("Buat Keystore", (d2, w2) -> {
+                                            dismiss();
+                                            startActivity(new Intent(requireContext(), NewKeyStoreActivity.class));
+                                        })
+                                        .show();
+                                return;
+                            }
+                            String[] names = new String[keystores.size()];
+                            int checked = 0;
+                            for (int i = 0; i < keystores.size(); i++) {
+                                names[i] = keystores.get(i).getName();
+                                if (keystores.get(i).getAbsolutePath().equals(activePath)) {
+                                    checked = i;
+                                }
+                            }
+                            final int[] selected = new int[]{checked};
+                            new MaterialAlertDialogBuilder(requireContext())
+                                    .setTitle("Pilih Keystore Release")
+                                    .setSingleChoiceItems(names, checked, (d2, which) -> selected[0] = which)
+                                    .setNegativeButton("Batal", null)
+                                    .setPositiveButton("Pakai Keystore", (d2, w2) -> {
+                                        pro.sketchware.utility.KeystoreSelector.setSelectedKeystorePath(
+                                                keystores.get(selected[0]).getAbsolutePath());
+                                        refreshModeLabel.run();
+                                    })
+                                    .show();
+                        })
+                        .show();
+            }
+        });
+        card.addView(modeRow);
+
+        View divider = new View(ctx);
+        divider.setBackgroundColor(border);
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(d)));
+        divLp.topMargin = Math.round(4 * d);
+        divLp.bottomMargin = Math.round(4 * d);
+        card.addView(divider, divLp);
+
+        // Row 2: SDK & Health Check
+        LinearLayout sdkRow = new LinearLayout(ctx);
+        sdkRow.setOrientation(LinearLayout.HORIZONTAL);
+        sdkRow.setGravity(Gravity.CENTER_VERTICAL);
+        sdkRow.setPadding(0, sm, 0, Math.round(4 * d));
+        sdkRow.setBackground(KhStudioTheme.rippleRect(ctx, Color.TRANSPARENT, 0, 0, Math.round(10 * d)));
+        sdkRow.setClickable(true);
+        sdkRow.setFocusable(true);
+
+        LinearLayout sdkTextCol = new LinearLayout(ctx);
+        sdkTextCol.setOrientation(LinearLayout.VERTICAL);
+
+        TextView sdkTitle = new TextView(ctx);
+        sdkTitle.setText("SDK & Health Check");
+        sdkTitle.setTextColor(textPrimary);
+        sdkTitle.setTextSize(14f);
+        sdkTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        sdkTextCol.addView(sdkTitle);
+
+        TextView sdkSub = new TextView(ctx);
+        sdkSub.setText("API 34-37, Desugaring & Build Doctor");
+        sdkSub.setTextColor(textSecondary);
+        sdkSub.setTextSize(11.5f);
+        sdkSub.setPadding(0, Math.round(2 * d), 0, 0);
+        sdkTextCol.addView(sdkSub);
+
+        sdkRow.addView(sdkTextCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView chevron = new TextView(ctx);
+        chevron.setText("›");
+        chevron.setTextColor(textMuted);
+        chevron.setTextSize(22f);
+        chevron.setPadding(sm, 0, Math.round(2 * d), 0);
+        sdkRow.addView(chevron);
+
+        sdkRow.setOnClickListener(v -> {
+            String scId = getArguments() != null ? getArguments().getString("sc_id") : "";
+            if (getActivity() != null) {
+                dismiss();
+                KhStudioBuildProfileDialog.show(getActivity(), scId);
+            }
+        });
+        card.addView(sdkRow);
+
+        binding.signingCardSlot.addView(card, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+        sheetBackground = null;
     }
 
     private void initializeViews() {
@@ -415,14 +696,36 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
         views[VIEW_NO_WARNINGS] = binding.cbNoWarnings;
     }
 
-    private void setRadioGroupOptions(RadioGroup radioGroup, String[] options, String key, String defaultValue) {
+    private void setRadioGroupOptions(RadioGroup radioGroup, String[] options, String key, String defaultValue, boolean compact) {
         radioGroup.removeAllViews();
+        Context ctx = radioGroup.getContext();
+        float d = getResources().getDisplayMetrics().density;
+        int textPrimary = KhStudioTheme.textPrimary(ctx);
+        int textSecondary = KhStudioTheme.textSecondary(ctx);
+        int accent = KhStudioTheme.accent(ctx);
+
+        ColorStateList radioTint = new ColorStateList(
+                new int[][]{
+                        new int[]{android.R.attr.state_checked},
+                        new int[]{}
+                },
+                new int[]{accent, textSecondary}
+        );
+
         String value = projectSettings.getValue(key, defaultValue);
         for (String option : options) {
-            RadioButton radioButton = new RadioButton(radioGroup.getContext());
+            RadioButton radioButton = new RadioButton(ctx);
             radioButton.setText(option);
+            radioButton.setTextColor(textPrimary);
+            radioButton.setTextSize(compact ? 11.5f : 13.5f);
+            radioButton.setSingleLine(true);
+            radioButton.setGravity(Gravity.CENTER_VERTICAL);
+            radioButton.setMinWidth(0);
+            radioButton.setMinimumWidth(0);
+            radioButton.setPadding(Math.round(1 * d), Math.round(6 * d), Math.round(2 * d), Math.round(6 * d));
+            CompoundButtonCompat.setButtonTintList(radioButton, radioTint);
             radioButton.setId(View.generateViewId());
-            radioButton.setLayoutParams(new RadioGroup.LayoutParams(0, -2, 1f));
+            radioButton.setLayoutParams(new RadioGroup.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             if (value.equals(option)) {
                 radioButton.setChecked(true);
             }
