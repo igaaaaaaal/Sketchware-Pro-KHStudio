@@ -4,16 +4,21 @@ import static android.text.TextUtils.isEmpty;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
@@ -25,24 +30,27 @@ import com.besome.sketch.editor.manage.library.firebase.ManageFirebaseActivity;
 import com.besome.sketch.editor.manage.library.googlemap.ManageGoogleMapActivity;
 import com.besome.sketch.editor.manage.library.material3.Material3LibraryActivity;
 import com.besome.sketch.editor.manage.library.material3.Material3LibraryItemView;
+import com.besome.sketch.editor.manage.library.material3.Material3LibraryManager;
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import a.a.a.MA;
 import a.a.a.jC;
 import a.a.a.UiUtils;
+import dev.aldi.sayuti.editor.manage.LocalLibrariesUtil;
 import dev.aldi.sayuti.editor.manage.ManageLocalLibraryActivity;
 import mod.hey.studios.activity.managers.nativelib.ManageNativelibsActivity;
 import mod.jbk.editor.manage.library.ExcludeBuiltInLibrariesActivity;
 import mod.jbk.editor.manage.library.ExcludeBuiltInLibrariesLibraryItemView;
 import pro.sketchware.R;
 import pro.sketchware.databinding.ManageLibraryBinding;
+import pro.sketchware.khstudio.ide.KhStudioTheme;
 import pro.sketchware.utility.AnalyticsHelper;
-import pro.sketchware.utility.UI;
 
 public class ManageLibraryActivity extends BaseAppCompatActivity implements View.OnClickListener {
 
@@ -54,7 +62,11 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
     private final int REQUEST_CODE_CUSTOM_ITEM_LIBRARY_ACTIVITY = 243;
 
     private String sc_id;
+    private ManageLibraryBinding binding;
     private LinearLayout libraryItemLayout;
+    private TextView summarySubtitle;
+    private TextView summaryBadge;
+    private LibraryItemView localLibItemView;
 
     private ProjectLibraryBean firebaseLibraryBean;
     private ProjectLibraryBean compatLibraryBean;
@@ -136,6 +148,142 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
                 }
             });
 
+    private void buildSummaryCard() {
+        int strokeW = Math.max(1, KhStudioTheme.dp(this, 1));
+        int hPad = KhStudioTheme.dp(this, 16);
+        int vPad = KhStudioTheme.dp(this, 14);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(hPad, vPad, hPad, vPad);
+        card.setBackground(KhStudioTheme.roundRect(
+                KhStudioTheme.surface(this),
+                KhStudioTheme.border(this),
+                strokeW,
+                KhStudioTheme.dp(this, 16)));
+
+        LinearLayout textCol = new LinearLayout(this);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+
+        TextView cardTitle = new TextView(this);
+        cardTitle.setText("Library Overview");
+        cardTitle.setTextColor(KhStudioTheme.textPrimary(this));
+        cardTitle.setTextSize(14.5f);
+        cardTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        textCol.addView(cardTitle);
+
+        summarySubtitle = new TextView(this);
+        summarySubtitle.setTextColor(KhStudioTheme.textSecondary(this));
+        summarySubtitle.setTextSize(12f);
+        summarySubtitle.setPadding(0, KhStudioTheme.dp(this, 2), 0, 0);
+        textCol.addView(summarySubtitle);
+
+        card.addView(textCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        summaryBadge = new TextView(this);
+        summaryBadge.setTextSize(11f);
+        summaryBadge.setTypeface(Typeface.DEFAULT_BOLD);
+        summaryBadge.setPadding(
+                KhStudioTheme.dp(this, 10),
+                KhStudioTheme.dp(this, 5),
+                KhStudioTheme.dp(this, 10),
+                KhStudioTheme.dp(this, 5));
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        badgeLp.setMarginStart(KhStudioTheme.dp(this, 10));
+        card.addView(summaryBadge, badgeLp);
+
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cardLp.setMargins(
+                KhStudioTheme.dp(this, 16),
+                KhStudioTheme.dp(this, 4),
+                KhStudioTheme.dp(this, 16),
+                KhStudioTheme.dp(this, 4));
+        libraryItemLayout.addView(card, cardLp);
+    }
+
+    private void refreshSummaryAndExternalCounts() {
+        if (summaryBadge == null || summarySubtitle == null) return;
+
+        int activeCount = 0;
+        if (compatLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(compatLibraryBean.useYn)) {
+            activeCount++;
+        }
+        if (compatLibraryBean != null && new Material3LibraryManager(compatLibraryBean).isMaterial3Enabled()) {
+            activeCount++;
+        }
+        if (firebaseLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(firebaseLibraryBean.useYn)) {
+            activeCount++;
+        }
+        if (admobLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(admobLibraryBean.useYn)) {
+            activeCount++;
+        }
+        if (googleMapLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(googleMapLibraryBean.useYn)) {
+            activeCount++;
+        }
+
+        int localCount = countLocalLibraries();
+        int excludedCount = countExcludedLibraries();
+
+        summarySubtitle.setText(localCount + " local • " + excludedCount + " excluded");
+        summaryBadge.setText(activeCount + " / 5 ON");
+        int strokeW = Math.max(1, KhStudioTheme.dp(this, 1));
+        if (activeCount > 0) {
+            summaryBadge.setTextColor(KhStudioTheme.blueText(this));
+            summaryBadge.setBackground(KhStudioTheme.roundRect(
+                    KhStudioTheme.blueBg(this),
+                    KhStudioTheme.blueBorder(this),
+                    strokeW,
+                    KhStudioTheme.dp(this, 16)));
+        } else {
+            summaryBadge.setTextColor(KhStudioTheme.textMuted(this));
+            summaryBadge.setBackground(KhStudioTheme.roundRect(
+                    KhStudioTheme.surfaceAlt(this),
+                    KhStudioTheme.border(this),
+                    strokeW,
+                    KhStudioTheme.dp(this, 16)));
+        }
+
+        if (localLibItemView != null) {
+            if (localCount > 0) {
+                localLibItemView.description.setText(
+                        localCount == 1
+                                ? "1 local library configured"
+                                : localCount + " local libraries configured");
+                localLibItemView.setCounterBadge(String.valueOf(localCount));
+            } else {
+                localLibItemView.description.setText(
+                        ProjectLibraryBean.getLibraryResDesc(ProjectLibraryBean.PROJECT_LIB_TYPE_LOCAL_LIB));
+                localLibItemView.setCounterBadge(null);
+            }
+        }
+    }
+
+    private int countLocalLibraries() {
+        try {
+            Object res = LocalLibrariesUtil.getLocalLibraries(sc_id);
+            if (res instanceof Collection) {
+                return ((Collection<?>) res).size();
+            }
+        } catch (Throwable ignored) {
+        }
+        return 0;
+    }
+
+    private int countExcludedLibraries() {
+        try {
+            if (!ExcludeBuiltInLibrariesActivity.isExcludingEnabled(sc_id)) {
+                return 0;
+            }
+            List<?> list = ExcludeBuiltInLibrariesActivity.getExcludedLibraries(sc_id);
+            return list != null ? list.size() : 0;
+        } catch (Throwable ignored) {
+            return 0;
+        }
+    }
+
     private LibraryCategoryView addCategoryItem(String text) {
         LibraryCategoryView libraryCategoryView = new LibraryCategoryView(this);
         libraryCategoryView.setTitle(text);
@@ -148,15 +296,18 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
     }
 
     private void addLibraryItem(@Nullable ProjectLibraryBean libraryBean, LibraryCategoryView parent, boolean addDivider) {
-        LibraryItemView libraryItemView;
-        libraryItemView = new LibraryItemView(this);
+        LibraryItemView libraryItemView = new LibraryItemView(this);
         libraryItemView.setTag(libraryBean != null ? libraryBean.libType : null);
-        //noinspection ConstantConditions since the variant if it's nullable handles nulls correctly
         libraryItemView.setData(libraryBean);
         libraryItemView.setOnClickListener(this);
 
-        if (libraryBean.libType == ProjectLibraryBean.PROJECT_LIB_TYPE_LOCAL_LIB || libraryBean.libType == ProjectLibraryBean.PROJECT_LIB_TYPE_NATIVE_LIB) {
+        if (libraryBean != null
+                && (libraryBean.libType == ProjectLibraryBean.PROJECT_LIB_TYPE_LOCAL_LIB
+                || libraryBean.libType == ProjectLibraryBean.PROJECT_LIB_TYPE_NATIVE_LIB)) {
             libraryItemView.setHideEnabled();
+            if (libraryBean.libType == ProjectLibraryBean.PROJECT_LIB_TYPE_LOCAL_LIB) {
+                localLibItemView = libraryItemView;
+            }
         }
         parent.addLibraryItem(libraryItemView, addDivider);
         libraryItems.add(libraryItemView);
@@ -176,7 +327,6 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
             libraryItemView.setData(compatLibraryBean);
         }
         libraryItemView.setTag(type);
-        //noinspection ConstantConditions since the variant if it's nullable handles nulls correctly
         libraryItemView.setOnClickListener(this);
         parent.addLibraryItem(libraryItemView, addDivider);
         libraryItems.add(libraryItemView);
@@ -213,6 +363,7 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
                 itemView.setData(libraryBean);
             }
         }
+        refreshSummaryAndExternalCounts();
     }
 
     private void toAdmobActivity(ProjectLibraryBean libraryBean) {
@@ -338,13 +489,24 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
             sc_id = savedInstanceState.getString("sc_id");
         }
 
-        ManageLibraryBinding binding = ManageLibraryBinding.inflate(getLayoutInflater());
+        binding = ManageLibraryBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        int textPrimary = KhStudioTheme.textPrimary(this);
+        binding.rootLayout.setBackgroundColor(KhStudioTheme.bg(this));
+        binding.appBarLayout.setBackgroundColor(KhStudioTheme.surface(this));
+        binding.toolbarDivider.setBackgroundColor(KhStudioTheme.border(this));
+        binding.toolbar.setTitleTextColor(textPrimary);
+        binding.toolbar.setNavigationIconTint(textPrimary);
+        KhStudioTheme.applySystemBars(getWindow(), this);
+
         Toolbar toolbar = binding.toolbar;
         setSupportActionBar(toolbar);
-        getSupportActionBar().setTitle(R.string.design_actionbar_title_library);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        getSupportActionBar().setDisplayShowTitleEnabled(true);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(R.string.design_actionbar_title_library);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setDisplayShowTitleEnabled(true);
+        }
         toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -361,13 +523,14 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
         });
         libraryItemLayout = binding.contents;
 
-        ViewCompat.setOnApplyWindowInsetsListener(libraryItemLayout, (v, windowInsets) -> {
-            var insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-            v.setPadding(0, 0, 0, insets);
+        int baseTop = KhStudioTheme.dp(this, 12);
+        int baseBottom = KhStudioTheme.dp(this, 16);
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootLayout, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            binding.appBarLayout.setPadding(0, bars.top, 0, 0);
+            libraryItemLayout.setPadding(0, baseTop, 0, baseBottom + bars.bottom);
             return windowInsets;
         });
-
-        UI.addSystemWindowInsetToPadding(libraryItemLayout, false, false, false, true);
     }
 
     @Override
@@ -409,7 +572,9 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
             originalGoogleMapUseYn = savedInstanceState.getString("originalGoogleMapUseYn");
         }
 
-        LibraryCategoryView basicCategory = addCategoryItem(null);
+        buildSummaryCard();
+
+        LibraryCategoryView basicCategory = addCategoryItem("Core & built-in");
         addLibraryItem(compatLibraryBean, basicCategory);
         addCustomLibraryItem(ProjectLibraryBean.PROJECT_LIB_TYPE_MATERIAL3, basicCategory);
         addLibraryItem(firebaseLibraryBean, basicCategory);
@@ -422,6 +587,8 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
 
         LibraryCategoryView advancedCategory = addCategoryItem("Advanced");
         addCustomLibraryItem(ProjectLibraryBean.PROJECT_LIB_TYPE_EXCLUDE_BUILTIN_LIBRARIES, advancedCategory, false);
+
+        refreshSummaryAndExternalCounts();
     }
 
     @Override
@@ -431,6 +598,7 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
             finish();
             return;
         }
+        refreshSummaryAndExternalCounts();
     }
 
     @Override

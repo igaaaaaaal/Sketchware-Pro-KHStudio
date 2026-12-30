@@ -1,6 +1,7 @@
 package mod.jbk.editor.manage.library;
 
 import android.content.Context;
+import android.view.View;
 
 import androidx.annotation.Nullable;
 
@@ -32,5 +33,7 @@ public class ExcludeBuiltInLibrariesLibraryItemView extends LibraryItemView {
         );
         enabled.setText(excludingEnabled ? "ON" : "OFF");
         enabled.setSelected(excludingEnabled);
+        applyStateStyle(excludingEnabled, true);
+        chevron.setVisibility(View.VISIBLE);
     }
 }

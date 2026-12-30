@@ -11,21 +11,26 @@
         android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
+        android:layout_marginHorizontal="20dp"
         android:layout_marginTop="12dp"
-        android:layout_marginBottom="4dp"
-        android:textAppearance="?attr/textAppearanceBodyMediumEmphasized"
-        android:textColor="?attr/colorPrimary"
+        android:layout_marginBottom="6dp"
+        android:letterSpacing="0.06"
+        android:textAllCaps="true"
+        android:textColor="@color/khs_accent"
+        android:textSize="11sp"
+        android:textStyle="bold"
         tools:text="External libraries" />
 
     <com.google.android.material.card.MaterialCardView
-        style="?attr/materialCardViewFilledStyle"
+        android:id="@+id/card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="8dp"
-        app:cardBackgroundColor="?attr/colorSurfaceContainer"
-        app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Large">
+        app:cardBackgroundColor="@color/khs_surface"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/khs_border"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:id="@+id/container"
