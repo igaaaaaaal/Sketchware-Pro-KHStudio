@@ -575,6 +575,12 @@ public class MyProjectSettingActivity extends BaseAppCompatActivity implements V
                 ProjectSettings projectSettings = new ProjectSettings(activity.sc_id);
                 projectSettings.setValue(ProjectSettings.SETTING_NEW_XML_COMMAND, ProjectSettings.SETTING_GENERIC_VALUE_TRUE);
                 projectSettings.setValue(ProjectSettings.SETTING_ENABLE_VIEWBINDING, ProjectSettings.SETTING_GENERIC_VALUE_FALSE);
+                if (activity.khNewProjectHelper != null) {
+                    String khPkg = String.valueOf(data.get("my_sc_pkg_name"));
+                    String khApp = String.valueOf(data.get("my_app_name"));
+                    activity.khNewProjectHelper.saveTemplateFor(activity.sc_id);
+                    activity.khNewProjectHelper.scaffoldStarterFiles(activity.sc_id, khPkg, khApp);
+                }
             }
             try {
                 FileUtil.deleteFile(activity.getTempIconsFolderPath("mipmaps" + File.separator));

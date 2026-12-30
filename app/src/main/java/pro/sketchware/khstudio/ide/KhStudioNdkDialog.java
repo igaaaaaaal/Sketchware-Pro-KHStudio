@@ -432,7 +432,7 @@ public class KhStudioNdkDialog {
                     + "    return env->NewStringUTF(msg.c_str());\n"
                     + "}\n";
 
-    private static final String WORKFLOW_TEMPLATE =
+    static final String WORKFLOW_TEMPLATE =
             "name: NDK Build (.so)\n\n"
                     + "on:\n"
                     + "  workflow_dispatch:\n"

@@ -30,7 +30,17 @@ import java.util.Locale;
 public final class KhStudioNewProjectHelper {
 
     public static final String PREF_NAME = "khstudio_project_templates";
+
+    public static final String STACK_ANDROID = "Android";
+    public static final String STACK_CPP = "C++ NDK";
+    public static final String STACK_PYTHON = "Python";
+    public static final String STACK_WEB = "Web";
+    public static final String[] STACKS = {STACK_ANDROID, STACK_CPP, STACK_PYTHON, STACK_WEB};
+
     public static final String[] TEMPLATES = {"Empty", "Bottom Nav", "Login", "WebView", "Dashboard"};
+    public static final String[] CPP_TEMPLATES = {"JNI Lib", "Game Loop"};
+    public static final String[] PYTHON_TEMPLATES = {"CLI Script", "App Bridge"};
+    public static final String[] WEB_TEMPLATES = {"Web App", "JS Bridge"};
     public static final String[] DEVICE_FRAMES = {"Clean", "Punch-Hole", "Dynamic Island", "Bezel Dark"};
 
     private final MyProjectSettingActivity activity;
@@ -38,8 +48,12 @@ public final class KhStudioNewProjectHelper {
     private boolean userEditedPkg = false;
     private boolean userEditedProj = false;
     private boolean isAutoFilling = false;
-    private String selectedTemplate = TEMPLATES[0];
-    private String selectedFrame = DEVICE_FRAMES[0];
+
+    private volatile String selectedStack = STACK_ANDROID;
+    private volatile String selectedTemplate = TEMPLATES[0];
+    private volatile String selectedFrame = DEVICE_FRAMES[0];
+    private volatile String lastPrimaryHex = "#0084C2";
+    private volatile String lastAccentHex = "#0084C2";
     private String currentScId = "default";
 
     // Emulator Views
@@ -59,8 +73,12 @@ public final class KhStudioNewProjectHelper {
     private View toolbarView;
     private TextView toolbarTitleView;
     private final List<View> toolbarIcons = new ArrayList<>();
+    private FrameLayout bodyAreaView;
     private LinearLayout templateContainer;
+    private View navTopLine;
     private LinearLayout bottomNavBar;
+    private View bottomNavActivePill;
+    private FrameLayout gestureBarView;
     private View fabView;
     private View fabPlusH;
     private View fabPlusV;
@@ -79,7 +97,10 @@ public final class KhStudioNewProjectHelper {
     private final List<View> templateAccentViews = new ArrayList<>();
     private final List<View> templatePrimaryViews = new ArrayList<>();
 
+    private TextView[] stackChips;
     private TextView[] templateChips;
+    private LinearLayout templateGridContainer;
+    private TextView outputPreviewView;
     private TextView[] frameChips;
 
     public KhStudioNewProjectHelper(MyProjectSettingActivity activity) {
@@ -90,24 +111,28 @@ public final class KhStudioNewProjectHelper {
     public void attach(boolean isUpdatingExisting, String scId) {
         this.currentScId = (scId == null || scId.trim().isEmpty()) ? "default" : scId.trim();
         this.selectedFrame = getDeviceFrame(activity, this.currentScId);
+        if (isUpdatingExisting) {
+            this.selectedStack = getProjectStack(activity, this.currentScId);
+            this.selectedTemplate = getProjectTemplate(activity, this.currentScId);
+        }
 
         KhStudioTheme.applySystemBars(activity.getWindow(), activity);
 
         ViewGroup formRoot = findScrollableLinearRoot(activity.binding.getRoot());
         if (formRoot != null) {
             int insertIdx = Math.min(4, formRoot.getChildCount());
-            // 1. Live Emulator Preview tampil di New Project & Project Settings
             View previewCard = buildLivePreviewCard(activity);
             formRoot.addView(previewCard, insertIdx);
 
-            // 2. Device Frame Picker (2x2 Grid, tidak terpotong)
             View frameCard = buildDeviceFramePicker(activity);
             formRoot.addView(frameCard, insertIdx + 1);
 
-            // 3. Starter Template Picker hanya untuk New Project
             if (!isUpdatingExisting) {
-                View templateCard = buildTemplatePicker(activity);
-                formRoot.addView(templateCard, insertIdx + 2);
+                View stackCard = buildStackAndTemplatePicker(activity);
+                formRoot.addView(stackCard, insertIdx + 2);
+            } else {
+                View infoCard = buildExistingStackCard(activity);
+                formRoot.addView(infoCard, insertIdx + 2);
             }
         }
 
@@ -120,6 +145,27 @@ public final class KhStudioNewProjectHelper {
         rebuildTemplatePreview();
         applyPreviewFrameStyle();
         updatePreviewColors();
+    }
+
+    public static String[] getTemplatesForStack(String stack) {
+        if (STACK_CPP.equals(stack)) return CPP_TEMPLATES;
+        if (STACK_PYTHON.equals(stack)) return PYTHON_TEMPLATES;
+        if (STACK_WEB.equals(stack)) return WEB_TEMPLATES;
+        return TEMPLATES;
+    }
+
+    public static String getProjectStack(Context ctx, String scId) {
+        String key = (scId == null || scId.trim().isEmpty()) ? "default" : scId.trim();
+        SharedPreferences prefs = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return prefs.getString("stack:" + key, STACK_ANDROID);
+    }
+
+    public static String getProjectTemplate(Context ctx, String scId) {
+        String key = (scId == null || scId.trim().isEmpty()) ? "default" : scId.trim();
+        SharedPreferences prefs = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        String stack = getProjectStack(ctx, key);
+        String fallback = getTemplatesForStack(stack)[0];
+        return prefs.getString("template:" + key, fallback);
     }
 
     public static String getDeviceFrame(Context ctx, String scId) {
@@ -233,6 +279,9 @@ public final class KhStudioNewProjectHelper {
             int primary = extractColor(1, 0xFF0084C2);
             int primaryDark = extractColor(2, 0xFF006EA3);
 
+            lastPrimaryHex = String.format(Locale.ROOT, "#%06X", (0xFFFFFF & primary));
+            lastAccentHex = String.format(Locale.ROOT, "#%06X", (0xFFFFFF & accent));
+
             int onPrimaryDark = isColorDark(primaryDark) ? Color.WHITE : 0xFF0F172A;
             int onPrimary = isColorDark(primary) ? Color.WHITE : 0xFF0F172A;
             int onAccent = isColorDark(accent) ? Color.WHITE : 0xFF0F172A;
@@ -261,6 +310,9 @@ public final class KhStudioNewProjectHelper {
             if (fabView != null) fabView.setBackground(roundRect(accent, 9f * d, 0, 0));
             if (fabPlusH != null) fabPlusH.setBackground(roundRect(onAccent, 1f * d, 0, 0));
             if (fabPlusV != null) fabPlusV.setBackground(roundRect(onAccent, 1f * d, 0, 0));
+            if (bottomNavActivePill != null) {
+                bottomNavActivePill.setBackground(roundRect(accent, 5f * d, 0, 0));
+            }
 
             for (View v : templateAccentViews) {
                 Object tag = v.getTag();
@@ -289,6 +341,10 @@ public final class KhStudioNewProjectHelper {
         }
     }
 
+    public String getSelectedStack() {
+        return selectedStack;
+    }
+
     public String getSelectedTemplate() {
         return selectedTemplate;
     }
@@ -297,9 +353,26 @@ public final class KhStudioNewProjectHelper {
         if (scId == null || scId.trim().isEmpty()) return;
         SharedPreferences prefs = activity.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         prefs.edit()
+                .putString("stack:" + scId, selectedStack)
                 .putString("template:" + scId, selectedTemplate)
                 .putString("frame:" + scId, selectedFrame)
                 .apply();
+    }
+
+    public void scaffoldStarterFiles(String scId, String packageName, String appName) {
+        KhStudioProjectScaffolder.scaffold(
+                scId,
+                selectedStack,
+                selectedTemplate,
+                packageName,
+                appName,
+                lastPrimaryHex,
+                lastAccentHex
+        );
+    }
+
+    private boolean isDarkScreenTemplate() {
+        return STACK_CPP.equals(selectedStack) || STACK_PYTHON.equals(selectedStack);
     }
 
     private void applyPreviewFrameStyle() {
@@ -358,7 +431,6 @@ public final class KhStudioNewProjectHelper {
             notchView.setVisibility(View.VISIBLE);
             sideBtnColor = 0xFF3B4C66;
         } else {
-            // Clean
             phoneOuter.setPadding(dp(3), dp(3), dp(3), dp(3));
             int outerBg = darkTheme ? 0xFF1E293B : 0xFFE2E8F0;
             int outerStroke = darkTheme ? 0xFF475569 : 0xFF94A3B8;
@@ -369,15 +441,18 @@ public final class KhStudioNewProjectHelper {
             sideBtnColor = outerStroke;
         }
 
-        phoneFrame.setBackground(roundRect(0xFFF3F6FA, innerRadius, 0, 0));
+        int screenBg = isDarkScreenTemplate() ? 0xFF0B1220 : 0xFFF3F6FA;
+        phoneFrame.setBackground(roundRect(screenBg, innerRadius, 0, 0));
         setRoundedClip(phoneFrame, innerRadius);
+        if (bodyAreaView != null) bodyAreaView.setBackgroundColor(screenBg);
+        if (gestureBarView != null) gestureBarView.setBackgroundColor(screenBg);
 
         if (volBtnView != null) volBtnView.setBackground(roundRect(sideBtnColor, 2f * d, 0, 0));
         if (powerBtnView != null) powerBtnView.setBackground(roundRect(sideBtnColor, 2f * d, 0, 0));
 
         if (frameBadgeView != null) frameBadgeView.setText(selectedFrame);
         if (previewSubView != null) {
-            previewSubView.setText("Portrait Emulator  •  " + selectedTemplate);
+            previewSubView.setText(selectedStack + "  •  " + selectedTemplate);
         }
     }
 
@@ -387,14 +462,172 @@ public final class KhStudioNewProjectHelper {
         templateAccentViews.clear();
         templatePrimaryViews.clear();
 
-        if (bottomNavBar != null) {
-            bottomNavBar.setVisibility("Bottom Nav".equals(selectedTemplate) ? View.VISIBLE : View.GONE);
-        }
+        int screenBg = isDarkScreenTemplate() ? 0xFF0B1220 : 0xFFF3F6FA;
+        if (bodyAreaView != null) bodyAreaView.setBackgroundColor(screenBg);
+        if (gestureBarView != null) gestureBarView.setBackgroundColor(screenBg);
+        if (phoneFrame != null) applyPreviewFrameStyle();
+
+        boolean isAndroid = STACK_ANDROID.equals(selectedStack);
+        boolean showBottomNav = isAndroid && "Bottom Nav".equals(selectedTemplate);
+        if (bottomNavBar != null) bottomNavBar.setVisibility(showBottomNav ? View.VISIBLE : View.GONE);
+        if (navTopLine != null) navTopLine.setVisibility(showBottomNav ? View.VISIBLE : View.GONE);
+
         if (fabView != null) {
-            boolean showFab = !"Login".equals(selectedTemplate) && !"WebView".equals(selectedTemplate);
+            boolean showFab = isAndroid
+                    && !"Login".equals(selectedTemplate)
+                    && !"WebView".equals(selectedTemplate);
             fabView.setVisibility(showFab ? View.VISIBLE : View.GONE);
         }
 
+        if (STACK_CPP.equals(selectedStack)) {
+            buildCppPreview();
+        } else if (STACK_PYTHON.equals(selectedStack)) {
+            buildPythonPreview();
+        } else if (STACK_WEB.equals(selectedStack)) {
+            buildWebPreview("JS Bridge".equals(selectedTemplate));
+        } else {
+            buildAndroidPreview();
+        }
+
+        if (previewSubView != null) {
+            previewSubView.setText(selectedStack + "  •  " + selectedTemplate);
+        }
+        refreshOutputFilesSummary();
+    }
+
+    private void buildCppPreview() {
+        templateContainer.setGravity(Gravity.TOP);
+
+        LinearLayout chipRow = new LinearLayout(activity);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        chipRow.addView(makeMiniTag("CMake 3.22", 0xFF0E2A3A, 0xFF06B6D4, 0xFF67E8F9), chipMarginEnd(dp(4)));
+        chipRow.addView(makeMiniTag("arm64-v8a", 0xFF1E293B, 0xFF334155, 0xFF94A3B8));
+        templateContainer.addView(chipRow, fullLp(0, 0));
+
+        if ("Game Loop".equals(selectedTemplate)) {
+            FrameLayout arena = new FrameLayout(activity);
+            arena.setBackground(roundRect(0xFF020617, 8f * d, 0xFF334155, 1f));
+            LinearLayout.LayoutParams aLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(96));
+            aLp.topMargin = dp(8);
+
+            View hAxis = new View(activity);
+            hAxis.setBackgroundColor(0x33475569);
+            arena.addView(hAxis, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 1, Gravity.CENTER_VERTICAL));
+
+            View vAxis = new View(activity);
+            vAxis.setBackgroundColor(0x33475569);
+            arena.addView(vAxis, new FrameLayout.LayoutParams(
+                    1, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL));
+
+            TextView fpsTag = makeMiniTag("60 FPS  •  16.6ms", 0xCC0F172A, 0xFF334155, 0xFF67E8F9);
+            FrameLayout.LayoutParams fLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
+            fLp.leftMargin = dp(6);
+            fLp.topMargin = dp(6);
+            arena.addView(fpsTag, fLp);
+
+            View playerDot = new View(activity);
+            playerDot.setTag(9f * d);
+            templateAccentViews.add(playerDot);
+            arena.addView(playerDot, new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER));
+
+            templateContainer.addView(arena, aLp);
+
+            LinearLayout box = makeDarkBox();
+            box.addView(makeMonoLine("nativeInit(w, h)", 0xFF67E8F9));
+            box.addView(makeMonoLine("nativeStep(dt)", 0xFFCBD5E1));
+            box.addView(makeMonoLine("game_engine.cpp", 0xFF94A3B8));
+            templateContainer.addView(box, fullLp(8, 0));
+        } else {
+            LinearLayout box = makeDarkBox();
+            box.addView(makeMonoLine("native-lib.cpp", 0xFF67E8F9));
+            box.addView(makeMonoLine("extern \"C\" JNIEXPORT", 0xFFC084FC));
+            box.addView(makeMonoLine("stringFromJNI()", 0xFFCBD5E1));
+            box.addView(makeMonoLine("addNative(a, b)", 0xFFCBD5E1));
+            templateContainer.addView(box, fullLp(8, 0));
+
+            LinearLayout res = makeDarkBox();
+            res.addView(makeMonoLine("OUTPUT .so", 0xFF64748B));
+            res.addView(makeMonoLine("libnative-lib.so", 0xFF34D399));
+            templateContainer.addView(res, fullLp(7, 0));
+        }
+    }
+
+    private void buildPythonPreview() {
+        templateContainer.setGravity(Gravity.TOP);
+
+        LinearLayout chipRow = new LinearLayout(activity);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        chipRow.addView(makeMiniTag("CHAQUOPY", 0xFF052E16, 0xFF10B981, 0xFF6EE7B7), chipMarginEnd(dp(4)));
+        chipRow.addView(makeMiniTag("Py 3.11", 0xFF1E293B, 0xFF334155, 0xFF94A3B8));
+        templateContainer.addView(chipRow, fullLp(0, 0));
+
+        LinearLayout filesBox = makeDarkBox();
+        filesBox.addView(makeMonoLine("• main.py", 0xFF6EE7B7));
+        if ("App Bridge".equals(selectedTemplate)) {
+            filesBox.addView(makeMonoLine("• kh_bridge.py", 0xFF6EE7B7));
+        }
+        filesBox.addView(makeMonoLine("• requirements.txt", 0xFF94A3B8));
+        templateContainer.addView(filesBox, fullLp(8, 0));
+
+        LinearLayout console = makeDarkBox();
+        if ("App Bridge".equals(selectedTemplate)) {
+            console.addView(makeMonoLine("handle_command(\"ping\")", 0xFFCBD5E1));
+            console.addView(makeMonoLine("{\"ok\": true, \"msg\": \"pong\"}", 0xFFFDE047));
+        } else {
+            console.addView(makeMonoLine(">>> hello()", 0xFFCBD5E1));
+            console.addView(makeMonoLine("\"Hello from Python!\"", 0xFFFDE047));
+        }
+        templateContainer.addView(console, fullLp(7, 0));
+    }
+
+    private void buildWebPreview(boolean withBridge) {
+        templateContainer.setGravity(Gravity.TOP);
+        LinearLayout urlBar = new LinearLayout(activity);
+        urlBar.setOrientation(LinearLayout.HORIZONTAL);
+        urlBar.setGravity(Gravity.CENTER_VERTICAL);
+        urlBar.setPadding(dp(7), dp(5), dp(7), dp(5));
+        urlBar.setBackground(roundRect(Color.WHITE, 10f * d, 0xFFE2E8F0, 1f));
+        View lockDot = new View(activity);
+        lockDot.setTag(3f * d);
+        templatePrimaryViews.add(lockDot);
+        urlBar.addView(lockDot, new LinearLayout.LayoutParams(dp(6), dp(6)));
+
+        TextView urlTv = new TextView(activity);
+        urlTv.setText("asset/www/index.html");
+        urlTv.setTextColor(0xFF64748B);
+        urlTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 6.8f);
+        urlTv.setTypeface(Typeface.MONOSPACE);
+        LinearLayout.LayoutParams uLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        uLp.leftMargin = dp(5);
+        urlBar.addView(urlTv, uLp);
+        templateContainer.addView(urlBar, fullLp(0, 0));
+
+        View progress = new View(activity);
+        progress.setTag(1f * d);
+        templateAccentViews.add(progress);
+        templateContainer.addView(progress, new LinearLayout.LayoutParams(dp(112), dp(2)));
+
+        templateContainer.addView(makeHeroCard(), fullLp(8, 0));
+
+        if (withBridge) {
+            LinearLayout br = new LinearLayout(activity);
+            br.setOrientation(LinearLayout.VERTICAL);
+            br.setPadding(dp(8), dp(6), dp(8), dp(6));
+            br.setBackground(roundRect(0xFF0F172A, 8f * d, 0xFF334155, 1f));
+            br.addView(makeMonoLine("window.KHBridge", 0xFF67E8F9));
+            br.addView(makeMonoLine("-> AndroidBridge.post", 0xFFCBD5E1));
+            templateContainer.addView(br, fullLp(7, 0));
+        } else {
+            templateContainer.addView(makeListRowCard(false), fullLp(8, 0));
+            templateContainer.addView(makeListRowCard(false), fullLp(6, 0));
+        }
+    }
+
+    private void buildAndroidPreview() {
         if ("Login".equals(selectedTemplate)) {
             templateContainer.setGravity(Gravity.CENTER_HORIZONTAL);
             View logo = new View(activity);
@@ -440,47 +673,45 @@ public final class KhStudioNewProjectHelper {
             templateContainer.addView(makeListRowCard(true), fullLp(7, 0));
             templateContainer.addView(makeListRowCard(false), fullLp(6, 0));
         } else if ("WebView".equals(selectedTemplate)) {
-            templateContainer.setGravity(Gravity.TOP);
-            LinearLayout urlBar = new LinearLayout(activity);
-            urlBar.setOrientation(LinearLayout.HORIZONTAL);
-            urlBar.setGravity(Gravity.CENTER_VERTICAL);
-            urlBar.setPadding(dp(7), dp(5), dp(7), dp(5));
-            urlBar.setBackground(roundRect(Color.WHITE, 10f * d, 0xFFE2E8F0, 1f));
-            View lockDot = new View(activity);
-            lockDot.setTag(3f * d);
-            templatePrimaryViews.add(lockDot);
-            urlBar.addView(lockDot, new LinearLayout.LayoutParams(dp(6), dp(6)));
-            View urlLine = makeBar(0xFFCBD5E1, 78, 5);
-            LinearLayout.LayoutParams uLp = new LinearLayout.LayoutParams(dp(78), dp(5));
-            uLp.leftMargin = dp(5);
-            urlBar.addView(urlLine, uLp);
-            templateContainer.addView(urlBar, fullLp(0, 0));
-
-            View progress = new View(activity);
-            progress.setTag(1f * d);
-            templateAccentViews.add(progress);
-            templateContainer.addView(progress, new LinearLayout.LayoutParams(dp(96), dp(2)));
-
-            View heroBanner = new View(activity);
-            heroBanner.setBackground(roundRect(0xFFE2E8F0, 8f * d, 0, 0));
-            templateContainer.addView(heroBanner, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
-            ((LinearLayout.LayoutParams) heroBanner.getLayoutParams()).topMargin = dp(8);
-
-            templateContainer.addView(makeListRowCard(false), fullLp(8, 0));
-            templateContainer.addView(makeListRowCard(false), fullLp(6, 0));
+            buildWebPreview(false);
         } else {
-            // Empty & Bottom Nav
             templateContainer.setGravity(Gravity.TOP);
             templateContainer.addView(makeHeroCard(), fullLp(0, 0));
             templateContainer.addView(makeListRowCard(true), fullLp(8, 0));
             templateContainer.addView(makeListRowCard(false), fullLp(6, 0));
             templateContainer.addView(makeListRowCard(false), fullLp(6, 0));
         }
+    }
 
-        if (previewSubView != null) {
-            previewSubView.setText("Portrait Emulator  •  " + selectedTemplate);
-        }
+    private LinearLayout makeDarkBox() {
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(8), dp(7), dp(8), dp(7));
+        box.setBackground(roundRect(0xFF111827, 8f * d, 0xFF1E293B, 1f));
+        return box;
+    }
+
+    private TextView makeMonoLine(String text, int color) {
+        TextView tv = new TextView(activity);
+        tv.setText(text);
+        tv.setTextColor(color);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 6.8f);
+        tv.setTypeface(Typeface.MONOSPACE);
+        tv.setSingleLine(true);
+        tv.setEllipsize(TextUtils.TruncateAt.END);
+        tv.setPadding(0, dp(1), 0, dp(1));
+        return tv;
+    }
+
+    private TextView makeMiniTag(String text, int fill, int stroke, int color) {
+        TextView tv = new TextView(activity);
+        tv.setText(text);
+        tv.setTextColor(color);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 6.2f);
+        tv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tv.setPadding(dp(5), dp(2), dp(5), dp(2));
+        tv.setBackground(roundRect(fill, 6f * d, stroke, 1f));
+        return tv;
     }
 
     private LinearLayout makeHeroCard() {
@@ -619,7 +850,6 @@ public final class KhStudioNewProjectHelper {
         wrapLp.topMargin = dp(12);
         wrap.setLayoutParams(wrapLp);
 
-        // Header Row
         LinearLayout header = new LinearLayout(ctx);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -636,7 +866,7 @@ public final class KhStudioNewProjectHelper {
         titleCol.addView(label);
 
         previewSubView = new TextView(ctx);
-        previewSubView.setText("Portrait Emulator  •  " + selectedTemplate);
+        previewSubView.setText(selectedStack + "  •  " + selectedTemplate);
         previewSubView.setTextColor(KhStudioTheme.textSecondary(activity));
         previewSubView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
         titleCol.addView(previewSubView);
@@ -657,7 +887,6 @@ public final class KhStudioNewProjectHelper {
         header.addView(frameBadgeView);
         wrap.addView(header);
 
-        // Emulator Stage Backdrop
         LinearLayout stage = new LinearLayout(ctx);
         stage.setOrientation(LinearLayout.VERTICAL);
         stage.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -668,10 +897,8 @@ public final class KhStudioNewProjectHelper {
                 dp(1),
                 dp(12)));
 
-        // Phone + Side Hardware Buttons Wrapper
         FrameLayout emulatorWrap = new FrameLayout(ctx);
 
-        // Volume & Power Buttons (right side edge)
         volBtnView = new View(ctx);
         FrameLayout.LayoutParams volLp = new FrameLayout.LayoutParams(dp(3), dp(38));
         volLp.gravity = Gravity.END | Gravity.TOP;
@@ -684,13 +911,11 @@ public final class KhStudioNewProjectHelper {
         powLp.topMargin = dp(116);
         emulatorWrap.addView(powerBtnView, powLp);
 
-        // Outer Chassis
         phoneOuter = new FrameLayout(ctx);
         FrameLayout.LayoutParams outerLp = new FrameLayout.LayoutParams(dp(174), dp(308));
         outerLp.rightMargin = dp(3);
         emulatorWrap.addView(phoneOuter, outerLp);
 
-        // Bezel Earpiece Speaker (only Bezel Dark)
         earpieceView = new View(ctx);
         earpieceView.setBackground(roundRect(0xFF334155, 2f * d, 0, 0));
         earpieceView.setVisibility(View.GONE);
@@ -699,7 +924,6 @@ public final class KhStudioNewProjectHelper {
         epLp.topMargin = dp(5);
         phoneOuter.addView(earpieceView, epLp);
 
-        // Inner Clipped Screen
         phoneFrame = new FrameLayout(ctx);
         phoneOuter.addView(phoneFrame, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -724,7 +948,6 @@ public final class KhStudioNewProjectHelper {
         statusTimeView.setTypeface(Typeface.DEFAULT_BOLD);
         sBar.addView(statusTimeView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        // Signal bars + Battery
         statusIcons.clear();
         LinearLayout sysIcons = new LinearLayout(ctx);
         sysIcons.setOrientation(LinearLayout.HORIZONTAL);
@@ -807,17 +1030,16 @@ public final class KhStudioNewProjectHelper {
         screen.addView(toolbar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(34)));
 
-        // 3) Screen Content Area + Contained FAB
-        FrameLayout bodyArea = new FrameLayout(ctx);
-        bodyArea.setBackgroundColor(0xFFF3F6FA);
+        // 3) Screen Content Area + FAB
+        bodyAreaView = new FrameLayout(ctx);
+        bodyAreaView.setBackgroundColor(0xFFF3F6FA);
 
         templateContainer = new LinearLayout(ctx);
         templateContainer.setOrientation(LinearLayout.VERTICAL);
         templateContainer.setPadding(dp(8), dp(9), dp(8), dp(8));
-        bodyArea.addView(templateContainer, new FrameLayout.LayoutParams(
+        bodyAreaView.addView(templateContainer, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // Contained Material 3 Squircle FAB
         FrameLayout fabWrap = new FrameLayout(ctx);
         fabWrap.setElevation(3f * d);
         fabPlusH = new View(ctx);
@@ -835,28 +1057,27 @@ public final class KhStudioNewProjectHelper {
         fabLp.gravity = Gravity.END | Gravity.BOTTOM;
         fabLp.rightMargin = dp(9);
         fabLp.bottomMargin = dp(9);
-        bodyArea.addView(fabWrap, fabLp);
+        bodyAreaView.addView(fabWrap, fabLp);
 
-        screen.addView(bodyArea, new LinearLayout.LayoutParams(
+        screen.addView(bodyAreaView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        // 4) Optional Mini Bottom Nav Bar (for Bottom Nav template)
+        // 4) Optional Mini Bottom Nav Bar
+        navTopLine = new View(ctx);
+        navTopLine.setBackgroundColor(0xFFE2E8F0);
+        navTopLine.setVisibility(View.GONE);
+        screen.addView(navTopLine, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
+
         bottomNavBar = new LinearLayout(ctx);
         bottomNavBar.setOrientation(LinearLayout.HORIZONTAL);
         bottomNavBar.setGravity(Gravity.CENTER);
         bottomNavBar.setBackgroundColor(Color.WHITE);
         bottomNavBar.setVisibility(View.GONE);
-        LinearLayout.LayoutParams navOuterLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(24));
-        View navTopLine = new View(ctx);
-        navTopLine.setBackgroundColor(0xFFE2E8F0);
-        screen.addView(navTopLine, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
         for (int i = 0; i < 3; i++) {
             FrameLayout slot = new FrameLayout(ctx);
             View pill = new View(ctx);
             if (i == 0) {
-                pill.setTag(5f * d);
-                templateAccentViews.add(pill);
+                bottomNavActivePill = pill;
                 slot.addView(pill, new FrameLayout.LayoutParams(dp(18), dp(8), Gravity.CENTER));
             } else {
                 pill.setBackground(roundRect(0xFFCBD5E1, 4f * d, 0, 0));
@@ -864,18 +1085,19 @@ public final class KhStudioNewProjectHelper {
             }
             bottomNavBar.addView(slot, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         }
-        screen.addView(bottomNavBar, navOuterLp);
+        screen.addView(bottomNavBar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(24)));
 
         // 5) Gesture Indicator Bar
-        FrameLayout gestureBar = new FrameLayout(ctx);
-        gestureBar.setBackgroundColor(0xFFF3F6FA);
+        gestureBarView = new FrameLayout(ctx);
+        gestureBarView.setBackgroundColor(0xFFF3F6FA);
         View gesturePill = new View(ctx);
         gesturePill.setBackground(roundRect(0x8894A3B8, 2f * d, 0, 0));
-        gestureBar.addView(gesturePill, new FrameLayout.LayoutParams(dp(44), dp(3), Gravity.CENTER));
-        screen.addView(gestureBar, new LinearLayout.LayoutParams(
+        gestureBarView.addView(gesturePill, new FrameLayout.LayoutParams(dp(44), dp(3), Gravity.CENTER));
+        screen.addView(gestureBarView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(12)));
 
-        // Camera Cutout Overlay (inside clipped screen)
+        // Camera Cutout Overlay
         FrameLayout notchHost = new FrameLayout(ctx);
         notchLensView = new View(ctx);
         notchLensView.setVisibility(View.GONE);
@@ -887,7 +1109,6 @@ public final class KhStudioNewProjectHelper {
 
         stage.addView(emulatorWrap);
 
-        // Live Color Hex Strip below phone
         LinearLayout hexRow = new LinearLayout(ctx);
         hexRow.setOrientation(LinearLayout.HORIZONTAL);
         hexRow.setGravity(Gravity.CENTER);
@@ -957,7 +1178,6 @@ public final class KhStudioNewProjectHelper {
         label.setPadding(0, 0, 0, dp(8));
         wrap.addView(label);
 
-        // 2x2 Grid so all 4 frame names are fully visible
         frameChips = new TextView[DEVICE_FRAMES.length];
         for (int r = 0; r < 2; r++) {
             LinearLayout row = new LinearLayout(ctx);
@@ -993,7 +1213,40 @@ public final class KhStudioNewProjectHelper {
         return wrap;
     }
 
-    private View buildTemplatePicker(Context ctx) {
+    private View buildExistingStackCard(Context ctx) {
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(14), dp(11), dp(14), dp(11));
+        card.setBackground(KhStudioTheme.roundRect(
+                KhStudioTheme.surface(activity),
+                KhStudioTheme.border(activity),
+                dp(1),
+                dp(16)));
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(10);
+        card.setLayoutParams(lp);
+
+        TextView lbl = new TextView(ctx);
+        lbl.setText("Project Stack");
+        lbl.setTextColor(KhStudioTheme.textPrimary(activity));
+        lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        lbl.setTypeface(Typeface.DEFAULT_BOLD);
+        card.addView(lbl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView badge = new TextView(ctx);
+        badge.setText(selectedStack + "  •  " + selectedTemplate);
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        badge.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        badge.setPadding(dp(9), dp(4), dp(9), dp(4));
+        applyStackBadgeStyle(badge, selectedStack);
+        card.addView(badge);
+        return card;
+    }
+
+    private View buildStackAndTemplatePicker(Context ctx) {
         LinearLayout wrap = new LinearLayout(ctx);
         wrap.setOrientation(LinearLayout.VERTICAL);
         wrap.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -1008,66 +1261,225 @@ public final class KhStudioNewProjectHelper {
         wrapLp.topMargin = dp(10);
         wrap.setLayoutParams(wrapLp);
 
-        TextView label = new TextView(ctx);
-        label.setText("Starter Template");
-        label.setTextColor(KhStudioTheme.textPrimary(activity));
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        label.setTypeface(Typeface.DEFAULT_BOLD);
-        label.setPadding(0, 0, 0, dp(8));
-        wrap.addView(label);
+        TextView stackLabel = new TextView(ctx);
+        stackLabel.setText("Project Stack");
+        stackLabel.setTextColor(KhStudioTheme.textPrimary(activity));
+        stackLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        stackLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        stackLabel.setPadding(0, 0, 0, dp(8));
+        wrap.addView(stackLabel);
 
-        templateChips = new TextView[TEMPLATES.length];
-        // Row 1: 3 items, Row 2: 2 items
-        LinearLayout row1 = new LinearLayout(ctx);
-        row1.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout row2 = new LinearLayout(ctx);
-        row2.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams r2Lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        r2Lp.topMargin = dp(8);
-        row2.setLayoutParams(r2Lp);
-
-        for (int i = 0; i < TEMPLATES.length; i++) {
-            final int idx = i;
-            TextView chip = new TextView(ctx);
-            chip.setText(TEMPLATES[i]);
-            chip.setGravity(Gravity.CENTER);
-            chip.setSingleLine(true);
-            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
-            chip.setTypeface(Typeface.DEFAULT_BOLD);
-            chip.setPadding(dp(8), dp(9), dp(8), dp(9));
-            chip.setOnClickListener(v -> {
-                selectedTemplate = TEMPLATES[idx];
-                refreshTemplateChips();
-                rebuildTemplatePreview();
-                updatePreviewColors();
-            });
-            templateChips[i] = chip;
-            if (i < 3) {
-                row1.addView(chip, weightLp(i < 2 ? dp(8) : 0));
-            } else {
-                row2.addView(chip, weightLp(i == 3 ? dp(8) : 0));
+        stackChips = new TextView[STACKS.length];
+        for (int r = 0; r < 2; r++) {
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            if (r > 0) {
+                LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                rLp.topMargin = dp(8);
+                row.setLayoutParams(rLp);
             }
+            for (int c = 0; c < 2; c++) {
+                final int idx = r * 2 + c;
+                TextView chip = new TextView(ctx);
+                chip.setText(STACKS[idx]);
+                chip.setGravity(Gravity.CENTER);
+                chip.setSingleLine(true);
+                chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+                chip.setTypeface(Typeface.DEFAULT_BOLD);
+                chip.setPadding(dp(10), dp(9), dp(10), dp(9));
+                chip.setOnClickListener(v -> {
+                    selectedStack = STACKS[idx];
+                    selectedTemplate = getTemplatesForStack(selectedStack)[0];
+                    refreshStackChips();
+                    rebuildTemplateChips();
+                    rebuildTemplatePreview();
+                    updatePreviewColors();
+                });
+                stackChips[idx] = chip;
+                row.addView(chip, weightLp(c == 0 ? dp(8) : 0));
+            }
+            wrap.addView(row);
         }
-        wrap.addView(row1);
-        wrap.addView(row2);
-        refreshTemplateChips();
+
+        TextView tplLabel = new TextView(ctx);
+        tplLabel.setText("Starter Template");
+        tplLabel.setTextColor(KhStudioTheme.textPrimary(activity));
+        tplLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        tplLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        tplLabel.setPadding(0, dp(12), 0, dp(8));
+        wrap.addView(tplLabel);
+
+        templateGridContainer = new LinearLayout(ctx);
+        templateGridContainer.setOrientation(LinearLayout.VERTICAL);
+        wrap.addView(templateGridContainer);
+
+        outputPreviewView = new TextView(ctx);
+        outputPreviewView.setTextColor(KhStudioTheme.textSecondary(activity));
+        outputPreviewView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        outputPreviewView.setTypeface(Typeface.MONOSPACE);
+        outputPreviewView.setPadding(dp(10), dp(8), dp(10), dp(8));
+        outputPreviewView.setBackground(KhStudioTheme.roundRect(
+                KhStudioTheme.surfaceAlt(activity),
+                KhStudioTheme.border(activity),
+                dp(1),
+                dp(10)));
+        LinearLayout.LayoutParams outLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        outLp.topMargin = dp(10);
+        wrap.addView(outputPreviewView, outLp);
+
+        refreshStackChips();
+        rebuildTemplateChips();
+        refreshOutputFilesSummary();
         return wrap;
+    }
+
+    private void rebuildTemplateChips() {
+        if (templateGridContainer == null) return;
+        templateGridContainer.removeAllViews();
+
+        final String[] list = getTemplatesForStack(selectedStack);
+        templateChips = new TextView[list.length];
+
+        if (list.length <= 2) {
+            LinearLayout row = new LinearLayout(activity);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int i = 0; i < list.length; i++) {
+                final int idx = i;
+                TextView chip = makeTemplateChip(list[i], () -> {
+                    selectedTemplate = list[idx];
+                    refreshTemplateChips();
+                    rebuildTemplatePreview();
+                    updatePreviewColors();
+                });
+                templateChips[i] = chip;
+                row.addView(chip, weightLp(i < list.length - 1 ? dp(8) : 0));
+            }
+            templateGridContainer.addView(row);
+        } else {
+            LinearLayout row1 = new LinearLayout(activity);
+            row1.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout row2 = new LinearLayout(activity);
+            row2.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams r2Lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            r2Lp.topMargin = dp(8);
+            row2.setLayoutParams(r2Lp);
+
+            for (int i = 0; i < list.length; i++) {
+                final int idx = i;
+                TextView chip = makeTemplateChip(list[i], () -> {
+                    selectedTemplate = list[idx];
+                    refreshTemplateChips();
+                    rebuildTemplatePreview();
+                    updatePreviewColors();
+                });
+                templateChips[i] = chip;
+                if (i < 3) {
+                    row1.addView(chip, weightLp(i < 2 ? dp(8) : 0));
+                } else {
+                    row2.addView(chip, weightLp(i < list.length - 1 ? dp(8) : 0));
+                }
+            }
+            templateGridContainer.addView(row1);
+            templateGridContainer.addView(row2);
+        }
+        refreshTemplateChips();
+    }
+
+    private TextView makeTemplateChip(String text, Runnable onClick) {
+        TextView chip = new TextView(activity);
+        chip.setText(text);
+        chip.setGravity(Gravity.CENTER);
+        chip.setSingleLine(true);
+        chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        chip.setTypeface(Typeface.DEFAULT_BOLD);
+        chip.setPadding(dp(8), dp(9), dp(8), dp(9));
+        chip.setOnClickListener(v -> onClick.run());
+        return chip;
+    }
+
+    private void refreshOutputFilesSummary() {
+        if (outputPreviewView == null) return;
+        String text;
+        if (STACK_CPP.equals(selectedStack)) {
+            if ("Game Loop".equals(selectedTemplate)) {
+                text = "Output files/cpp/ + native_libs/:\n"
+                        + "• CMakeLists.txt   • native-lib.cpp\n"
+                        + "• game_engine.h    • game_engine.cpp\n"
+                        + "• ndk-build.yml";
+            } else {
+                text = "Output files/cpp/ + native_libs/:\n"
+                        + "• CMakeLists.txt   • native-lib.cpp\n"
+                        + "• ndk-build.yml";
+            }
+        } else if (STACK_PYTHON.equals(selectedStack)) {
+            if ("App Bridge".equals(selectedTemplate)) {
+                text = "Output files/python/ (Chaquopy):\n"
+                        + "• main.py   • kh_bridge.py\n"
+                        + "• requirements.txt";
+            } else {
+                text = "Output files/python/ (Chaquopy):\n"
+                        + "• main.py   • requirements.txt";
+            }
+        } else if (STACK_WEB.equals(selectedStack)) {
+            if ("JS Bridge".equals(selectedTemplate)) {
+                text = "Output files/assets/www/:\n"
+                        + "• index.html   • style.css   • app.js\n"
+                        + "+ files/web_bridge/WebViewBridgeSnippet.txt";
+            } else {
+                text = "Output files/assets/www/:\n"
+                        + "• index.html   • style.css   • app.js";
+            }
+        } else {
+            text = "Android project standar (Java/Kotlin) • Preset: " + selectedTemplate;
+        }
+        outputPreviewView.setText(text);
+    }
+
+    private void applyStackBadgeStyle(TextView badge, String stack) {
+        int bg, border, fg;
+        if (STACK_CPP.equals(stack)) {
+            bg = KhStudioTheme.cyanBg(activity);
+            border = KhStudioTheme.cyanBorder(activity);
+            fg = KhStudioTheme.cyanText(activity);
+        } else if (STACK_PYTHON.equals(stack)) {
+            bg = KhStudioTheme.greenBg(activity);
+            border = KhStudioTheme.greenBorder(activity);
+            fg = KhStudioTheme.greenText(activity);
+        } else if (STACK_WEB.equals(stack)) {
+            bg = KhStudioTheme.surfaceAlt(activity);
+            border = KhStudioTheme.borderStrong(activity);
+            fg = KhStudioTheme.textPrimary(activity);
+        } else {
+            bg = KhStudioTheme.blueBg(activity);
+            border = KhStudioTheme.blueBorder(activity);
+            fg = KhStudioTheme.blueText(activity);
+        }
+        badge.setTextColor(fg);
+        badge.setBackground(KhStudioTheme.roundRect(bg, border, dp(1), dp(10)));
     }
 
     private void refreshFrameChips() {
         if (frameChips == null) return;
         for (int i = 0; i < frameChips.length; i++) {
-            boolean active = DEVICE_FRAMES[i].equals(selectedFrame);
-            stylePickerChip(frameChips[i], active);
+            stylePickerChip(frameChips[i], DEVICE_FRAMES[i].equals(selectedFrame));
+        }
+    }
+
+    private void refreshStackChips() {
+        if (stackChips == null) return;
+        for (int i = 0; i < stackChips.length; i++) {
+            stylePickerChip(stackChips[i], STACKS[i].equals(selectedStack));
         }
     }
 
     private void refreshTemplateChips() {
         if (templateChips == null) return;
-        for (int i = 0; i < templateChips.length; i++) {
-            boolean active = TEMPLATES[i].equals(selectedTemplate);
-            stylePickerChip(templateChips[i], active);
+        String[] list = getTemplatesForStack(selectedStack);
+        for (int i = 0; i < templateChips.length && i < list.length; i++) {
+            stylePickerChip(templateChips[i], list[i].equals(selectedTemplate));
         }
     }
 
