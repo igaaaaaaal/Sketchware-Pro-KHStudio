@@ -24,7 +24,7 @@ import pro.sketchware.utility.FileUtil;
 
 public final class KhStudioLibraryAnalyzer {
 
-    private static final long PAGE_16K = 16384L; // 0x4000
+    public static final long PAGE_16K = 16384L; // 0x4000
     private static final long PAGE_16K_MASK = PAGE_16K - 1L; // 0x3FFF
     private static final int MAX_SCAN_DEPTH = 4;
 
@@ -58,6 +58,44 @@ public final class KhStudioLibraryAnalyzer {
 
     public interface Callback {
         void onComplete(Report report);
+    }
+
+    public static final class SoInspectResult {
+        public boolean isElf = false;
+        public boolean is64Bit = false;
+        public boolean aligned16Kb = true;
+        public long minAlign = 0L;
+        public long sizeBytes = 0L;
+        public String abiFolder = "";
+        public String machineArch = "";
+        public boolean abiMismatch = false;
+        public String detail = "";
+
+        public boolean needs16KbFix() {
+            return isElf && (is64Bit || is64BitAbi(abiFolder)) && !aligned16Kb;
+        }
+
+        public String getElfLabel() {
+            if (!isElf) return "Non-ELF";
+            String cls = is64Bit ? "ELF64" : "ELF32";
+            return machineArch.isEmpty() ? cls : (cls + " • " + machineArch);
+        }
+    }
+
+    public static final class FolderInspectResult {
+        public String abiName = "";
+        public boolean knownAbi = false;
+        public boolean is64BitAbi = false;
+        public boolean missing64BitPair = false;
+        public int soCount = 0;
+        public int otherFileCount = 0;
+        public int unaligned16KbCount = 0;
+        public int mismatchCount = 0;
+        public long totalBytes = 0L;
+
+        public boolean hasWarning() {
+            return unaligned16KbCount > 0 || mismatchCount > 0 || missing64BitPair;
+        }
     }
 
     public static final class Issue {
@@ -164,13 +202,6 @@ public final class KhStudioLibraryAnalyzer {
         }
     }
 
-    private static final class ElfCheck {
-        boolean isElf;
-        boolean is64Bit;
-        boolean aligned16Kb = true;
-        String detail = "";
-    }
-
     public static void analyzeAsync(
             String scId,
             ProjectLibraryBean compatBean,
@@ -244,10 +275,10 @@ public final class KhStudioLibraryAnalyzer {
         } catch (Throwable ignored) {
         }
 
-        // 3. Local libraries checks (missing dir, duplicates, built-in overlap, bundled jni/*.so)
+        // 3. Local libraries checks
         analyzeLocalLibraries(scId, report);
 
-        // 4. Native libraries checks (.so count, ABIs, 64-bit pairing, 16 KB ELF alignment)
+        // 4. Native libraries checks
         analyzeNativeLibraries(scId, report);
 
         return report;
@@ -443,22 +474,21 @@ public final class KhStudioLibraryAnalyzer {
                 }
             }
 
-            ElfCheck elf = inspectElf(child);
+            SoInspectResult elf = inspectSoFile(child, topAbi);
             if (!elf.isElf) continue;
 
-            boolean is64Folder = "arm64-v8a".equals(topAbi) || "x86_64".equals(topAbi);
-            if (is64Folder && !elf.is64Bit) {
+            if (elf.abiMismatch) {
                 report.nativeIssueCount++;
                 report.issues.add(new Issue(
                         Issue.SEVERITY_WARN,
                         sourceTag,
                         "Mismatch ABI: " + topAbi + "/" + child.getName(),
-                        "File ELF 32-bit berada di dalam folder 64-bit (" + topAbi + ")."
+                        "File " + elf.getElfLabel() + " berada di dalam folder ABI " + topAbi + "."
                 ));
                 continue;
             }
 
-            if ((is64Folder || elf.is64Bit) && !elf.aligned16Kb) {
+            if (elf.needs16KbFix()) {
                 report.unaligned16KbCount++;
                 report.nativeIssueCount++;
                 String label = topAbi.isEmpty() ? child.getName() : (topAbi + "/" + child.getName());
@@ -472,7 +502,7 @@ public final class KhStudioLibraryAnalyzer {
         }
     }
 
-    private static boolean isKnownAbi(String name) {
+    public static boolean isKnownAbi(String name) {
         return "arm64-v8a".equals(name)
                 || "armeabi-v7a".equals(name)
                 || "armeabi".equals(name)
@@ -480,25 +510,90 @@ public final class KhStudioLibraryAnalyzer {
                 || "x86_64".equals(name);
     }
 
-    private static ElfCheck inspectElf(File file) {
-        ElfCheck out = new ElfCheck();
+    public static boolean is64BitAbi(String name) {
+        return "arm64-v8a".equals(name) || "x86_64".equals(name);
+    }
+
+    public static FolderInspectResult inspectAbiFolder(File folder, Set<String> populatedAbis) {
+        FolderInspectResult res = new FolderInspectResult();
+        if (folder == null || !folder.isDirectory()) return res;
+
+        res.abiName = folder.getName();
+        res.knownAbi = isKnownAbi(res.abiName);
+        res.is64BitAbi = is64BitAbi(res.abiName);
+
+        collectSoStats(folder, res.abiName, 0, res);
+
+        if (res.soCount > 0 && populatedAbis != null) {
+            if (("armeabi-v7a".equals(res.abiName) || "armeabi".equals(res.abiName))
+                    && !populatedAbis.contains("arm64-v8a")) {
+                res.missing64BitPair = true;
+            } else if ("x86".equals(res.abiName) && !populatedAbis.contains("x86_64")) {
+                res.missing64BitPair = true;
+            }
+        }
+        return res;
+    }
+
+    private static void collectSoStats(File dir, String abiName, int depth, FolderInspectResult res) {
+        if (depth > MAX_SCAN_DEPTH) return;
+        File[] children = dir.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            if (child == null) continue;
+            if (child.isDirectory()) {
+                collectSoStats(child, abiName, depth + 1, res);
+                continue;
+            }
+            res.totalBytes += child.length();
+            if (child.getName().toLowerCase(Locale.ROOT).endsWith(".so")) {
+                res.soCount++;
+                SoInspectResult elf = inspectSoFile(child, abiName);
+                if (elf.isElf) {
+                    if (elf.abiMismatch) {
+                        res.mismatchCount++;
+                    } else if (elf.needs16KbFix()) {
+                        res.unaligned16KbCount++;
+                    }
+                }
+            } else {
+                res.otherFileCount++;
+            }
+        }
+    }
+
+    public static SoInspectResult inspectSoFile(File file, String abiFolder) {
+        SoInspectResult out = new SoInspectResult();
+        out.abiFolder = abiFolder != null ? abiFolder : "";
+        if (file == null || !file.isFile()) return out;
+        out.sizeBytes = file.length();
+
         try (RandomAccessFile raf = new RandomAccessFile(file, "r")) {
             long fileLen = raf.length();
-            if (fileLen < 52L) return out;
+            if (fileLen < 52L) {
+                out.detail = "Ukuran file terlalu kecil untuk header ELF";
+                return out;
+            }
 
             byte[] eIdent = new byte[16];
             raf.readFully(eIdent);
             if (eIdent[0] != 0x7F || eIdent[1] != 'E' || eIdent[2] != 'L' || eIdent[3] != 'F') {
+                out.detail = "Bukan file ELF valid";
                 return out;
             }
             int elfClass = eIdent[4] & 0xFF; // 1 = ELF32, 2 = ELF64
             int elfData = eIdent[5] & 0xFF;  // 1 = LE, 2 = BE
             if ((elfClass != 1 && elfClass != 2) || (elfData != 1 && elfData != 2)) {
+                out.detail = "Header ELF tidak dikenali";
                 return out;
             }
             out.isElf = true;
             out.is64Bit = (elfClass == 2);
             boolean le = (elfData == 1);
+
+            int eMachine = readU16(raf, 18L, le);
+            out.machineArch = mapMachineArch(eMachine);
+            out.abiMismatch = checkAbiMismatch(out.abiFolder, out.is64Bit, out.machineArch);
 
             long ePhoff;
             int ePhentsize;
@@ -518,9 +613,13 @@ public final class KhStudioLibraryAnalyzer {
             }
 
             if (ePhoff <= 0L || ePhentsize < minEntSize || ePhnum <= 0 || ePhnum == 0xFFFF) {
+                out.detail = "Tidak ada program header PT_LOAD";
                 return out;
             }
 
+            long minAlign = Long.MAX_VALUE;
+            boolean sawLoad = false;
+            String firstIssue = "";
             int maxHeaders = Math.min(ePhnum, 512);
             for (int i = 0; i < maxHeaders; i++) {
                 long off = ePhoff + (long) i * ePhentsize;
@@ -528,6 +627,7 @@ public final class KhStudioLibraryAnalyzer {
 
                 long pType = readU32(raf, off, le);
                 if (pType != 1L) continue; // PT_LOAD
+                sawLoad = true;
 
                 long pOffset;
                 long pVaddr;
@@ -542,29 +642,86 @@ public final class KhStudioLibraryAnalyzer {
                     pAlign = readU32(raf, off + 28L, le);
                 }
 
-                if (pAlign < PAGE_16K || (pAlign & PAGE_16K_MASK) != 0L) {
-                    out.aligned16Kb = false;
-                    out.detail = "PT_LOAD align " + formatAlign(pAlign);
-                    return out;
+                if (pAlign < minAlign) {
+                    minAlign = pAlign;
                 }
-                if ((pOffset & PAGE_16K_MASK) != (pVaddr & PAGE_16K_MASK)) {
+
+                boolean badAlign = pAlign < PAGE_16K
+                        || (pAlign & PAGE_16K_MASK) != 0L
+                        || (pAlign & (pAlign - 1L)) != 0L;
+                if (badAlign && out.aligned16Kb) {
                     out.aligned16Kb = false;
-                    out.detail = "p_offset/p_vaddr tidak kongruen mod 16 KB";
-                    return out;
+                    firstIssue = "PT_LOAD align " + formatAlign(pAlign);
+                } else if ((pOffset & PAGE_16K_MASK) != (pVaddr & PAGE_16K_MASK) && out.aligned16Kb) {
+                    out.aligned16Kb = false;
+                    firstIssue = "p_offset/p_vaddr tidak kongruen mod 16 KB";
                 }
             }
-        } catch (Throwable ignored) {
+
+            if (sawLoad) {
+                out.minAlign = minAlign;
+                out.detail = out.aligned16Kb
+                        ? ("PT_LOAD align " + formatAlign(minAlign))
+                        : firstIssue;
+            } else {
+                out.minAlign = 0L;
+                out.detail = "Tidak ada segment PT_LOAD";
+            }
+        } catch (Throwable e) {
+            out.detail = "Gagal membaca ELF";
         }
         return out;
     }
 
-    private static String formatAlign(long align) {
+    private static String mapMachineArch(int eMachine) {
+        switch (eMachine) {
+            case 3:
+                return "x86";
+            case 40:
+                return "ARM32";
+            case 62:
+                return "x86_64";
+            case 183:
+                return "ARM64";
+            default:
+                return "";
+        }
+    }
+
+    private static boolean checkAbiMismatch(String abiFolder, boolean is64Bit, String machineArch) {
+        if (TextUtils.isEmpty(abiFolder) || !isKnownAbi(abiFolder)) return false;
+        if ("arm64-v8a".equals(abiFolder)) {
+            return !is64Bit || (!machineArch.isEmpty() && !"ARM64".equals(machineArch));
+        }
+        if ("x86_64".equals(abiFolder)) {
+            return !is64Bit || (!machineArch.isEmpty() && !"x86_64".equals(machineArch));
+        }
+        if ("armeabi-v7a".equals(abiFolder) || "armeabi".equals(abiFolder)) {
+            return is64Bit || (!machineArch.isEmpty() && !"ARM32".equals(machineArch));
+        }
+        if ("x86".equals(abiFolder)) {
+            return is64Bit || (!machineArch.isEmpty() && !"x86".equals(machineArch));
+        }
+        return false;
+    }
+
+    public static String formatAlign(long align) {
         if (align <= 0L) return "0";
         if (align == 4096L) return "4 KB (0x1000)";
         if (align == 8192L) return "8 KB (0x2000)";
+        if (align == 16384L) return "16 KB (0x4000)";
+        if (align == 65536L) return "64 KB (0x10000)";
         if (align < 1024L) return align + " B";
         if ((align % 1024L) == 0L) return (align / 1024L) + " KB (0x" + Long.toHexString(align) + ")";
         return "0x" + Long.toHexString(align);
+    }
+
+    public static String formatBytes(long bytes) {
+        if (bytes < 1024L) return bytes + " B";
+        double kb = bytes / 1024.0;
+        if (kb < 1024.0) return String.format(Locale.US, "%.1f KB", kb);
+        double mb = kb / 1024.0;
+        return String.format(Locale.US, "%.2f MB", mb);
     }
 
     private static int readU16(RandomAccessFile raf, long offset, boolean le) throws Exception {
