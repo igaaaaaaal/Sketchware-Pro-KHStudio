@@ -31,7 +31,7 @@ public class KhStudioBuildDoctor {
         }
 
         boolean isDx = "dx".equalsIgnoreCase(dexer) || "Dx".equals(dexer);
-        if (isDx && ("10".equals(javaVersion) || "11".equals(javaVersion) || "1.9".equals(javaVersion))) {
+        if (isDx && ("17".equals(javaVersion) || "11".equals(javaVersion) || "10".equals(javaVersion) || "1.9".equals(javaVersion))) {
             warnings.add("Dexer Dx tidak disarankan untuk Java " + javaVersion + " — gunakan D8.");
         }
 
