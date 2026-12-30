@@ -1,0 +1,211 @@
+name: Bump kotlin-stdlib (LFS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Branch target untuk inspeksi/commit"
+        required: true
+        default: "feat/v8-khstudio"
+        type: string
+      old_version:
+        description: "Versi kotlin-stdlib lama"
+        required: true
+        default: "2.2.0"
+        type: string
+      kotlin_version:
+        description: "Versi kotlin-stdlib baru"
+        required: true
+        default: "2.3.21"
+        type: string
+      dry_run:
+        description: "true = inspeksi isi zip saja tanpa commit/push"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo (tanpa tarik semua LFS)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_branch }}
+          lfs: false
+
+      - name: Setup JDK 21 (untuk R8/D8 9.4.26)
+        if: ${{ !inputs.dry_run }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Pull hanya libs.zip dan dexs.zip via Git LFS
+        run: |
+          command -v git-lfs >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y git-lfs)
+          git lfs install --local
+          git lfs pull --include="app/src/main/assets/libs/libs.zip,app/src/main/assets/libs/dexs.zip"
+          ls -lh app/src/main/assets/libs/libs.zip app/src/main/assets/libs/dexs.zip
+          git lfs ls-files | grep -E "libs\.zip|dexs\.zip"
+
+      - name: Inspeksi struktur kotlin-stdlib di libs.zip & dexs.zip
+        env:
+          OLD_VER: ${{ inputs.old_version }}
+        run: |
+          python3 - <<'PY'
+          import os, zipfile
+
+          old_tag = f"kotlin-stdlib-{os.environ['OLD_VER']}"
+          for zp in [
+              "app/src/main/assets/libs/libs.zip",
+              "app/src/main/assets/libs/dexs.zip",
+          ]:
+              print(f"=== {zp} ===")
+              with zipfile.ZipFile(zp, "r") as z:
+                  hits = [info for info in z.infolist() if "kotlin-stdlib" in info.filename.lower()]
+                  print(f"Total entries: {len(z.infolist())}, kotlin-stdlib hits: {len(hits)}")
+                  for info in hits:
+                      extra = ""
+                      if info.filename.endswith(".dex"):
+                          magic = z.read(info.filename)[:8]
+                          extra = f" magic={magic!r}"
+                      print(f"  - {info.filename} (size={info.file_size}, compress={info.compress_type}){extra}")
+                  if not any(old_tag in h.filename for h in hits):
+                      raise SystemExit(f"Tidak menemukan '{old_tag}' di {zp}!")
+          PY
+
+      - name: Unduh kotlin-stdlib baru, dex dengan D8 (r8 9.4.26), dan swap arsip
+        if: ${{ !inputs.dry_run }}
+        env:
+          OLD_VER: ${{ inputs.old_version }}
+          NEW_VER: ${{ inputs.kotlin_version }}
+          R8_VER: "9.4.26"
+        run: |
+          set -euo pipefail
+
+          MIN_API="$(python3 - <<'PY'
+          import os, zipfile
+          old_tag = f"kotlin-stdlib-{os.environ['OLD_VER']}"
+          with zipfile.ZipFile("app/src/main/assets/libs/dexs.zip", "r") as z:
+              dex_hits = [n for n in z.namelist() if old_tag in n and n.endswith(".dex")]
+              if len(dex_hits) != 1:
+                  raise SystemExit(f"Ekspektasi 1 entry .dex untuk {old_tag}, ketemu: {dex_hits}")
+              magic = z.read(dex_hits[0])[:8]
+          api_map = {
+              b"dex\n035\x00": "21",
+              b"dex\n037\x00": "24",
+              b"dex\n038\x00": "26",
+              b"dex\n039\x00": "28",
+              b"dex\n040\x00": "35",
+          }
+          print(api_map.get(magic, "21"))
+          PY
+          )"
+          echo "Detected D8 --min-api=${MIN_API}"
+
+          curl -fsSL -o /tmp/kotlin-stdlib.jar \
+            "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/${NEW_VER}/kotlin-stdlib-${NEW_VER}.jar"
+          curl -fsSL -o /tmp/r8.jar \
+            "https://dl.google.com/dl/android/maven2/com/android/tools/r8/${R8_VER}/r8-${R8_VER}.jar"
+
+          rm -rf /tmp/dex_out && mkdir -p /tmp/dex_out
+          ANDROID_JAR="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms" -maxdepth 2 -name android.jar 2>/dev/null | sort -V | tail -n 1 || true)"
+          echo "Using android.jar: ${ANDROID_JAR:-none}"
+
+          if [ -n "$ANDROID_JAR" ]; then
+            java -cp /tmp/r8.jar com.android.tools.r8.D8 \
+              --release --min-api "$MIN_API" --lib "$ANDROID_JAR" \
+              --output /tmp/dex_out /tmp/kotlin-stdlib.jar
+          else
+            java -cp /tmp/r8.jar com.android.tools.r8.D8 \
+              --release --min-api "$MIN_API" \
+              --output /tmp/dex_out /tmp/kotlin-stdlib.jar
+          fi
+
+          ls -lh /tmp/dex_out
+          DEX_COUNT="$(find /tmp/dex_out -maxdepth 1 -name '*.dex' | wc -l | tr -d ' ')"
+          if [ "$DEX_COUNT" != "1" ]; then
+            echo "ERROR: D8 menghasilkan $DEX_COUNT file .dex (ekspektasi 1)." >&2
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+
+          old_tag = f"kotlin-stdlib-{os.environ['OLD_VER']}"
+          new_tag = f"kotlin-stdlib-{os.environ['NEW_VER']}"
+          new_jar = Path("/tmp/kotlin-stdlib.jar").read_bytes()
+          new_dex = Path("/tmp/dex_out/classes.dex").read_bytes()
+
+          def copy_info(src_info, new_name):
+              dst = zipfile.ZipInfo(filename=new_name, date_time=src_info.date_time)
+              dst.compress_type = src_info.compress_type
+              dst.external_attr = src_info.external_attr
+              dst.create_system = src_info.create_system
+              return dst
+
+          def rewrite_zip(zip_path, target_ext, replacement_bytes):
+              tmp_path = zip_path + ".tmp"
+              with zipfile.ZipFile(zip_path, "r") as zin:
+                  matches = [i for i in zin.infolist() if old_tag in i.filename]
+                  ext_matches = [i for i in matches if i.filename.endswith(target_ext)]
+                  if len(ext_matches) != 1:
+                      raise SystemExit(
+                          f"{zip_path}: ekspektasi 1 entry '{target_ext}' untuk {old_tag}, "
+                          f"ketemu {[m.filename for m in matches]}"
+                      )
+                  with zipfile.ZipFile(tmp_path, "w") as zout:
+                      for info in zin.infolist():
+                          if old_tag in info.filename:
+                              new_name = info.filename.replace(old_tag, new_tag)
+                              if info.filename.endswith(target_ext):
+                                  zout.writestr(copy_info(info, new_name), replacement_bytes)
+                                  print(f"REPLACED {info.filename} -> {new_name}")
+                              else:
+                                  zout.writestr(copy_info(info, new_name), zin.read(info.filename))
+                                  print(f"RENAMED  {info.filename} -> {new_name}")
+                          else:
+                              zout.writestr(copy_info(info, info.filename), zin.read(info.filename))
+              os.replace(tmp_path, zip_path)
+
+          rewrite_zip("app/src/main/assets/libs/libs.zip", ".jar", new_jar)
+          rewrite_zip("app/src/main/assets/libs/dexs.zip", ".dex", new_dex)
+
+          java_file = Path("app/src/main/java/mod/jbk/build/BuiltInLibraries.java")
+          src = java_file.read_text(encoding="utf-8")
+          old_line = f'public static String JETBRAINS_KOTLIN_STDLIB = "{old_tag}";'
+          new_line = f'public static String JETBRAINS_KOTLIN_STDLIB = "{new_tag}";'
+          assert src.count(old_line) == 1, f"Anchor BuiltInLibraries matched {src.count(old_line)}"
+          java_file.write_text(src.replace(old_line, new_line, 1), encoding="utf-8")
+          print("UPDATED BuiltInLibraries.java")
+          PY
+
+      - name: Verifikasi hasil & pastikan tetap Git LFS pointer
+        if: ${{ !inputs.dry_run }}
+        env:
+          NEW_VER: ${{ inputs.kotlin_version }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: |
+          set -euo pipefail
+          git add \
+            app/src/main/assets/libs/libs.zip \
+            app/src/main/assets/libs/dexs.zip \
+            app/src/main/java/mod/jbk/build/BuiltInLibraries.java
+
+          for f in app/src/main/assets/libs/libs.zip app/src/main/assets/libs/dexs.zip; do
+            HEADER="$(git show ":${f}" | head -n 1)"
+            if [ "$HEADER" != "version https://git-lfs.github.com/spec/v1" ]; then
+              echo "ERROR: $f tidak ter-stage sebagai Git LFS pointer!" >&2
+              exit 1
+            fi
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(deps): sync built-in kotlin-stdlib to ${NEW_VER}"
+          git push origin "HEAD:${TARGET_BRANCH}"
