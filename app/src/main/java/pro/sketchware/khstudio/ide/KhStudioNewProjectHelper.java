@@ -55,6 +55,7 @@ public final class KhStudioNewProjectHelper {
     private volatile String lastPrimaryHex = "#0084C2";
     private volatile String lastAccentHex = "#0084C2";
     private String currentScId = "default";
+    private boolean isUpdatingExisting = false;
 
     // Emulator Views
     private FrameLayout phoneOuter;
@@ -110,7 +111,10 @@ public final class KhStudioNewProjectHelper {
 
     public void attach(boolean isUpdatingExisting, String scId) {
         this.currentScId = (scId == null || scId.trim().isEmpty()) ? "default" : scId.trim();
-        this.selectedFrame = getDeviceFrame(activity, this.currentScId);
+        this.isUpdatingExisting = isUpdatingExisting;
+        this.selectedFrame = isUpdatingExisting
+                ? getDeviceFrame(activity, this.currentScId)
+                : DEVICE_FRAMES[0];
         if (isUpdatingExisting) {
             this.selectedStack = getProjectStack(activity, this.currentScId);
             this.selectedTemplate = getProjectTemplate(activity, this.currentScId);
@@ -474,6 +478,7 @@ public final class KhStudioNewProjectHelper {
 
         if (fabView != null) {
             boolean showFab = isAndroid
+                    && !"Empty".equals(selectedTemplate)
                     && !"Login".equals(selectedTemplate)
                     && !"WebView".equals(selectedTemplate);
             fabView.setVisibility(showFab ? View.VISIBLE : View.GONE);
@@ -674,6 +679,15 @@ public final class KhStudioNewProjectHelper {
             templateContainer.addView(makeListRowCard(false), fullLp(6, 0));
         } else if ("WebView".equals(selectedTemplate)) {
             buildWebPreview(false);
+        } else if ("Empty".equals(selectedTemplate)) {
+            templateContainer.setGravity(Gravity.CENTER);
+            TextView emptyHint = new TextView(activity);
+            emptyHint.setText("Empty Canvas\n(Toolbar only)");
+            emptyHint.setGravity(Gravity.CENTER);
+            emptyHint.setTextColor(0xFF94A3B8);
+            emptyHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+            emptyHint.setTypeface(Typeface.MONOSPACE);
+            templateContainer.addView(emptyHint);
         } else {
             templateContainer.setGravity(Gravity.TOP);
             templateContainer.addView(makeHeroCard(), fullLp(0, 0));
@@ -1107,7 +1121,9 @@ public final class KhStudioNewProjectHelper {
         notchView.setElevation(8f * d);
         phoneFrame.addView(notchView);
 
-        stage.addView(emulatorWrap);
+        LinearLayout.LayoutParams emWrapLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        stage.addView(emulatorWrap, emWrapLp);
 
         LinearLayout hexRow = new LinearLayout(ctx);
         hexRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -1200,7 +1216,9 @@ public final class KhStudioNewProjectHelper {
                 chip.setPadding(dp(10), dp(9), dp(10), dp(9));
                 chip.setOnClickListener(v -> {
                     selectedFrame = DEVICE_FRAMES[idx];
-                    saveDeviceFrame(activity, currentScId, selectedFrame);
+                    if (isUpdatingExisting) {
+                        saveDeviceFrame(activity, currentScId, selectedFrame);
+                    }
                     refreshFrameChips();
                     applyPreviewFrameStyle();
                 });

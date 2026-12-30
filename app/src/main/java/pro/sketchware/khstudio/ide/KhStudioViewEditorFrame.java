@@ -31,7 +31,8 @@ public final class KhStudioViewEditorFrame {
     ) {
         if (shape == null) return;
         Context ctx = shape.getContext();
-        String frame = KhStudioNewProjectHelper.getDeviceFrame(ctx, scId);
+        String resolvedScId = resolveScId(ctx, scId);
+        String frame = KhStudioNewProjectHelper.getDeviceFrame(ctx, resolvedScId);
 
         // Hilangkan white slab besar milik aa supaya hanya area layar HP yang putih
         if (aa != null) {
@@ -51,7 +52,7 @@ public final class KhStudioViewEditorFrame {
         shape.addView(backdrop, 0, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        ChassisOverlayView overlay = new ChassisOverlayView(ctx, frame, dip);
+        ChassisOverlayView overlay = new ChassisOverlayView(ctx, resolvedScId, frame, dip);
         overlay.setTag(TAG_OVERLAY);
         overlay.setElevation(dip * 12f);
         shape.addView(overlay, new FrameLayout.LayoutParams(
@@ -86,6 +87,10 @@ public final class KhStudioViewEditorFrame {
 
         ScreenBackdropView backdrop = (ScreenBackdropView) backView;
         ChassisOverlayView overlay = (ChassisOverlayView) topView;
+        String latestFrame = KhStudioNewProjectHelper.getDeviceFrame(overlay.getContext(), overlay.scId);
+        if (!latestFrame.equals(overlay.frame)) {
+            overlay.applyFrame(overlay.getContext(), latestFrame);
+        }
         float dip = overlay.dip;
         String frame = overlay.frame;
 
@@ -186,6 +191,29 @@ public final class KhStudioViewEditorFrame {
         overlay.bringToFront();
     }
 
+    private static String resolveScId(Context ctx, String scId) {
+        if (scId != null && !scId.trim().isEmpty() && !"default".equals(scId.trim())) {
+            return scId.trim();
+        }
+        Context cur = ctx;
+        while (cur instanceof android.content.ContextWrapper) {
+            if (cur instanceof android.app.Activity) {
+                android.content.Intent intent = ((android.app.Activity) cur).getIntent();
+                if (intent != null) {
+                    String extra = intent.getStringExtra("sc_id");
+                    if (extra != null && !extra.trim().isEmpty()) {
+                        return extra.trim();
+                    }
+                }
+                break;
+            }
+            Context base = ((android.content.ContextWrapper) cur).getBaseContext();
+            if (base == null || base == cur) break;
+            cur = base;
+        }
+        return "default";
+    }
+
     private static void placeBand(View v, float x, float y, float scale) {
         v.setPivotX(0f);
         v.setPivotY(0f);
@@ -235,7 +263,8 @@ public final class KhStudioViewEditorFrame {
     }
 
     private static final class ChassisOverlayView extends View {
-        final String frame;
+        final String scId;
+        String frame;
         final float dip;
 
         private final RectF outerRect = new RectF();
@@ -256,17 +285,34 @@ public final class KhStudioViewEditorFrame {
         private float topBezelTotal;
         private boolean ready = false;
 
-        ChassisOverlayView(Context ctx, String frame, float dip) {
+        ChassisOverlayView(Context ctx, String scId, String frame, float dip) {
             super(ctx);
-            this.frame = frame;
+            this.scId = scId;
             this.dip = dip;
             setClickable(false);
             setFocusable(false);
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
 
+            chassisPaint.setStyle(Paint.Style.FILL);
+            rimPaint.setStyle(Paint.Style.STROKE);
+            rimPaint.setStrokeWidth(Math.max(1f, 1.2f * dip));
+            cutoutPaint.setColor(0xFF020617);
+            cutoutPaint.setStyle(Paint.Style.FILL);
+            lensPaint.setColor(0xFF334155);
+            lensPaint.setStyle(Paint.Style.FILL);
+            btnPaint.setStyle(Paint.Style.FILL);
+            gesturePaint.setColor(0x6664748B);
+            gesturePaint.setStyle(Paint.Style.FILL);
+            bezelMask.setFillType(Path.FillType.EVEN_ODD);
+
+            applyFrame(ctx, frame);
+        }
+
+        void applyFrame(Context ctx, String newFrame) {
+            this.frame = newFrame == null ? KhStudioNewProjectHelper.DEVICE_FRAMES[0] : newFrame;
             boolean dark = KhStudioTheme.isDark(ctx);
-            boolean isClean = "Clean".equals(frame);
-            boolean isBezelDark = "Bezel Dark".equals(frame);
+            boolean isClean = "Clean".equals(this.frame);
+            boolean isBezelDark = "Bezel Dark".equals(this.frame);
 
             int bodyColor = isBezelDark ? 0xFF0F172A
                     : isClean ? (dark ? 0xFF1E293B : 0xFFCBD5E1)
@@ -276,25 +322,9 @@ public final class KhStudioViewEditorFrame {
                     : 0xFF3B4C66;
 
             chassisPaint.setColor(bodyColor);
-            chassisPaint.setStyle(Paint.Style.FILL);
-
             rimPaint.setColor(rimColor);
-            rimPaint.setStyle(Paint.Style.STROKE);
-            rimPaint.setStrokeWidth(Math.max(1f, 1.2f * dip));
-
-            cutoutPaint.setColor(0xFF020617);
-            cutoutPaint.setStyle(Paint.Style.FILL);
-
-            lensPaint.setColor(0xFF334155);
-            lensPaint.setStyle(Paint.Style.FILL);
-
             btnPaint.setColor(rimColor);
-            btnPaint.setStyle(Paint.Style.FILL);
-
-            gesturePaint.setColor(0x6664748B);
-            gesturePaint.setStyle(Paint.Style.FILL);
-
-            bezelMask.setFillType(Path.FillType.EVEN_ODD);
+            invalidate();
         }
 
         void update(

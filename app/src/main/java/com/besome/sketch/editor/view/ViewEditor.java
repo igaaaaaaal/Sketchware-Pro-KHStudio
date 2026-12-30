@@ -555,11 +555,21 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
         aa.setElevation(dip * 4f);
         shape.addView(aa);
         String khScId = "default";
-        if (context instanceof android.app.Activity) {
-            String tmpId = ((android.app.Activity) context).getIntent().getStringExtra("sc_id");
-            if (tmpId != null && !tmpId.trim().isEmpty()) {
-                khScId = tmpId;
+        android.content.Context khCtx = context;
+        while (khCtx instanceof android.content.ContextWrapper) {
+            if (khCtx instanceof android.app.Activity) {
+                android.content.Intent khIntent = ((android.app.Activity) khCtx).getIntent();
+                if (khIntent != null) {
+                    String tmpId = khIntent.getStringExtra("sc_id");
+                    if (tmpId != null && !tmpId.trim().isEmpty()) {
+                        khScId = tmpId;
+                    }
+                }
+                break;
             }
+            android.content.Context base = ((android.content.ContextWrapper) khCtx).getBaseContext();
+            if (base == null || base == khCtx) break;
+            khCtx = base;
         }
         aa.setBackground(null);
         aa.setElevation(0f);
