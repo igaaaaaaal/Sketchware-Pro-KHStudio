@@ -409,7 +409,7 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
     }
 
     @Override
-    protected void onDestroy() {
+    public void onDestroy() {
         ioExecutor.shutdown();
         super.onDestroy();
     }

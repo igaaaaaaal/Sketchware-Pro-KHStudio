@@ -151,7 +151,7 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity {
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
         if (binding == null || TextUtils.isEmpty(rootNativeLibsPath)) return;
         File cur = new File(nativeLibrariesPath != null ? nativeLibrariesPath : rootNativeLibsPath);
@@ -170,7 +170,7 @@ public class ManageNativelibsActivity extends BaseAppCompatActivity {
     }
 
     @Override
-    protected void onDestroy() {
+    public void onDestroy() {
         scanSeq.incrementAndGet();
         ioExecutor.shutdownNow();
         super.onDestroy();
