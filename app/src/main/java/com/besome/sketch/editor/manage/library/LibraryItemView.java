@@ -129,6 +129,10 @@ public class LibraryItemView extends FrameLayout {
     }
 
     public void setCounterBadge(@Nullable String text) {
+        setCounterBadge(text, false);
+    }
+
+    public void setCounterBadge(@Nullable String text, boolean warningStyle) {
         if (text == null || text.isEmpty()) {
             counter.setVisibility(View.GONE);
             return;
@@ -136,12 +140,21 @@ public class LibraryItemView extends FrameLayout {
         int strokeW = Math.max(1, KhStudioTheme.dp(context, 1));
         counter.setVisibility(View.VISIBLE);
         counter.setText(text);
-        counter.setTextColor(KhStudioTheme.blueText(context));
-        counter.setBackground(KhStudioTheme.roundRect(
-                KhStudioTheme.blueBg(context),
-                KhStudioTheme.blueBorder(context),
-                strokeW,
-                KhStudioTheme.dp(context, 12)));
+        if (warningStyle) {
+            boolean dark = KhStudioTheme.isDark(context);
+            int bg = dark ? 0xFF2E2411 : 0xFFFEF3C7;
+            int border = dark ? 0xFF6B4F1D : 0xFFFCD34D;
+            int fg = dark ? 0xFFFCD34D : 0xFFB45309;
+            counter.setTextColor(fg);
+            counter.setBackground(KhStudioTheme.roundRect(bg, border, strokeW, KhStudioTheme.dp(context, 12)));
+        } else {
+            counter.setTextColor(KhStudioTheme.blueText(context));
+            counter.setBackground(KhStudioTheme.roundRect(
+                    KhStudioTheme.blueBg(context),
+                    KhStudioTheme.blueBorder(context),
+                    strokeW,
+                    KhStudioTheme.dp(context, 12)));
+        }
     }
 
     public void showDivider(boolean showDivider) {

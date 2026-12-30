@@ -3,15 +3,24 @@ package com.besome.sketch.editor.manage.library;
 import static android.text.TextUtils.isEmpty;
 
 import android.app.Activity;
+import android.app.Dialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -36,19 +45,19 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import a.a.a.MA;
-import a.a.a.jC;
 import a.a.a.UiUtils;
-import dev.aldi.sayuti.editor.manage.LocalLibrariesUtil;
+import a.a.a.jC;
 import dev.aldi.sayuti.editor.manage.ManageLocalLibraryActivity;
 import mod.hey.studios.activity.managers.nativelib.ManageNativelibsActivity;
 import mod.jbk.editor.manage.library.ExcludeBuiltInLibrariesActivity;
 import mod.jbk.editor.manage.library.ExcludeBuiltInLibrariesLibraryItemView;
 import pro.sketchware.R;
 import pro.sketchware.databinding.ManageLibraryBinding;
+import pro.sketchware.khstudio.ide.KhStudioLibraryAnalyzer;
 import pro.sketchware.khstudio.ide.KhStudioTheme;
 import pro.sketchware.utility.AnalyticsHelper;
 
@@ -66,7 +75,11 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
     private LinearLayout libraryItemLayout;
     private TextView summarySubtitle;
     private TextView summaryBadge;
+    private TextView summaryStatus;
     private LibraryItemView localLibItemView;
+    private LibraryItemView nativeLibItemView;
+    private KhStudioLibraryAnalyzer.Report lastReport;
+    private final AtomicInteger analysisSeq = new AtomicInteger(0);
 
     private ProjectLibraryBean firebaseLibraryBean;
     private ProjectLibraryBean compatLibraryBean;
@@ -152,16 +165,28 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
         int strokeW = Math.max(1, KhStudioTheme.dp(this, 1));
         int hPad = KhStudioTheme.dp(this, 16);
         int vPad = KhStudioTheme.dp(this, 14);
+        int radius = KhStudioTheme.dp(this, 16);
 
         LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(hPad, vPad, hPad, vPad);
-        card.setBackground(KhStudioTheme.roundRect(
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setPadding(hPad, vPad, hPad, KhStudioTheme.dp(this, 11));
+        card.setBackground(KhStudioTheme.rippleRect(
+                this,
                 KhStudioTheme.surface(this),
                 KhStudioTheme.border(this),
                 strokeW,
-                KhStudioTheme.dp(this, 16)));
+                radius));
+        card.setOnClickListener(v -> {
+            if (!UiUtils.a() && lastReport != null) {
+                showHealthReportDialog(lastReport);
+            }
+        });
+
+        LinearLayout topRow = new LinearLayout(this);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
 
         LinearLayout textCol = new LinearLayout(this);
         textCol.setOrientation(LinearLayout.VERTICAL);
@@ -174,12 +199,13 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
         textCol.addView(cardTitle);
 
         summarySubtitle = new TextView(this);
+        summarySubtitle.setText("Scanning libraries & .so...");
         summarySubtitle.setTextColor(KhStudioTheme.textSecondary(this));
         summarySubtitle.setTextSize(12f);
         summarySubtitle.setPadding(0, KhStudioTheme.dp(this, 2), 0, 0);
         textCol.addView(summarySubtitle);
 
-        card.addView(textCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        topRow.addView(textCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         summaryBadge = new TextView(this);
         summaryBadge.setTextSize(11f);
@@ -192,7 +218,36 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
         LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         badgeLp.setMarginStart(KhStudioTheme.dp(this, 10));
-        card.addView(summaryBadge, badgeLp);
+        topRow.addView(summaryBadge, badgeLp);
+        card.addView(topRow);
+
+        View div = new View(this);
+        div.setBackgroundColor(KhStudioTheme.border(this));
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, strokeW);
+        divLp.topMargin = KhStudioTheme.dp(this, 11);
+        divLp.bottomMargin = KhStudioTheme.dp(this, 8);
+        card.addView(div, divLp);
+
+        LinearLayout bottomRow = new LinearLayout(this);
+        bottomRow.setOrientation(LinearLayout.HORIZONTAL);
+        bottomRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        summaryStatus = new TextView(this);
+        summaryStatus.setText("Checking 16 KB alignment & dependencies...");
+        summaryStatus.setTextColor(KhStudioTheme.textMuted(this));
+        summaryStatus.setTextSize(11.5f);
+        summaryStatus.setTypeface(Typeface.DEFAULT_BOLD);
+        bottomRow.addView(summaryStatus, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView chevron = new TextView(this);
+        chevron.setText("Report ›");
+        chevron.setTextColor(KhStudioTheme.accent(this));
+        chevron.setTextSize(11.5f);
+        chevron.setTypeface(Typeface.DEFAULT_BOLD);
+        chevron.setPadding(KhStudioTheme.dp(this, 8), 0, 0, 0);
+        bottomRow.addView(chevron);
+        card.addView(bottomRow);
 
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -204,30 +259,43 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
         libraryItemLayout.addView(card, cardLp);
     }
 
+    private int countActiveBuiltInQuick() {
+        int active = 0;
+        if (compatLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(compatLibraryBean.useYn)) active++;
+        try {
+            if (compatLibraryBean != null && new Material3LibraryManager(compatLibraryBean).isMaterial3Enabled()) active++;
+        } catch (Throwable ignored) {
+        }
+        if (firebaseLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(firebaseLibraryBean.useYn)) active++;
+        if (admobLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(admobLibraryBean.useYn)) active++;
+        if (googleMapLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(googleMapLibraryBean.useYn)) active++;
+        return active;
+    }
+
     private void refreshSummaryAndExternalCounts() {
         if (summaryBadge == null || summarySubtitle == null) return;
 
-        int activeCount = 0;
-        if (compatLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(compatLibraryBean.useYn)) {
-            activeCount++;
-        }
-        if (compatLibraryBean != null && new Material3LibraryManager(compatLibraryBean).isMaterial3Enabled()) {
-            activeCount++;
-        }
-        if (firebaseLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(firebaseLibraryBean.useYn)) {
-            activeCount++;
-        }
-        if (admobLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(admobLibraryBean.useYn)) {
-            activeCount++;
-        }
-        if (googleMapLibraryBean != null && ProjectLibraryBean.LIB_USE_Y.equals(googleMapLibraryBean.useYn)) {
-            activeCount++;
-        }
+        int quickActive = countActiveBuiltInQuick();
+        updateActiveBadge(quickActive);
 
-        int localCount = countLocalLibraries();
-        int excludedCount = countExcludedLibraries();
+        final int seq = analysisSeq.incrementAndGet();
+        KhStudioLibraryAnalyzer.analyzeAsync(
+                sc_id,
+                compatLibraryBean,
+                firebaseLibraryBean,
+                admobLibraryBean,
+                googleMapLibraryBean,
+                report -> runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed() || binding == null || seq != analysisSeq.get()) {
+                        return;
+                    }
+                    lastReport = report;
+                    applyAnalysisReport(report);
+                })
+        );
+    }
 
-        summarySubtitle.setText(localCount + " local • " + excludedCount + " excluded");
+    private void updateActiveBadge(int activeCount) {
         summaryBadge.setText(activeCount + " / 5 ON");
         int strokeW = Math.max(1, KhStudioTheme.dp(this, 1));
         if (activeCount > 0) {
@@ -245,43 +313,284 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
                     strokeW,
                     KhStudioTheme.dp(this, 16)));
         }
+    }
+
+    private void applyAnalysisReport(KhStudioLibraryAnalyzer.Report report) {
+        updateActiveBadge(report.activeBuiltInCount);
+        summarySubtitle.setText(
+                report.localCount + " local • " + report.nativeSoCount + " .so • " + report.excludedCount + " excluded"
+        );
+
+        int warnCount = report.getWarningCount();
+        boolean dark = KhStudioTheme.isDark(this);
+        if (warnCount > 0) {
+            summaryStatus.setText("⚠ " + warnCount + (warnCount == 1 ? " warning detected" : " warnings detected"));
+            summaryStatus.setTextColor(dark ? 0xFFFCD34D : 0xFFB45309);
+        } else {
+            summaryStatus.setText("✓ Deps & 16 KB ELF check passed");
+            summaryStatus.setTextColor(KhStudioTheme.greenText(this));
+        }
 
         if (localLibItemView != null) {
-            if (localCount > 0) {
-                localLibItemView.description.setText(
-                        localCount == 1
-                                ? "1 local library configured"
-                                : localCount + " local libraries configured");
-                localLibItemView.setCounterBadge(String.valueOf(localCount));
+            if (report.localCount > 0) {
+                String base = report.localCount == 1
+                        ? "1 local library configured"
+                        : report.localCount + " local libraries configured";
+                if (report.localIssueCount > 0) {
+                    localLibItemView.description.setText(base + " • " + report.localIssueCount + " check");
+                    localLibItemView.setCounterBadge(report.localCount + " ⚠", true);
+                } else {
+                    localLibItemView.description.setText(base);
+                    localLibItemView.setCounterBadge(String.valueOf(report.localCount), false);
+                }
             } else {
                 localLibItemView.description.setText(
                         ProjectLibraryBean.getLibraryResDesc(ProjectLibraryBean.PROJECT_LIB_TYPE_LOCAL_LIB));
-                localLibItemView.setCounterBadge(null);
+                localLibItemView.setCounterBadge(null, false);
+            }
+        }
+
+        if (nativeLibItemView != null) {
+            if (report.nativeSoCount > 0) {
+                String abiText = report.getAbiSummary();
+                StringBuilder desc = new StringBuilder();
+                desc.append(report.nativeSoCount).append(report.nativeSoCount == 1 ? " .so file" : " .so files");
+                if (!abiText.isEmpty()) desc.append(" (").append(abiText).append(")");
+
+                if (report.unaligned16KbCount > 0) {
+                    desc.append(" • ").append(report.unaligned16KbCount).append(" not 16 KB");
+                    nativeLibItemView.description.setText(desc.toString());
+                    nativeLibItemView.setCounterBadge("16KB!", true);
+                } else if (report.missing64BitAbi) {
+                    desc.append(" • Missing 64-bit");
+                    nativeLibItemView.description.setText(desc.toString());
+                    nativeLibItemView.setCounterBadge("64B!", true);
+                } else if (report.nativeIssueCount > 0) {
+                    desc.append(" • ").append(report.nativeIssueCount).append(" warning");
+                    nativeLibItemView.description.setText(desc.toString());
+                    nativeLibItemView.setCounterBadge(report.nativeSoCount + " ⚠", true);
+                } else {
+                    desc.append(" • 16 KB OK");
+                    nativeLibItemView.description.setText(desc.toString());
+                    nativeLibItemView.setCounterBadge(String.valueOf(report.nativeSoCount), false);
+                }
+            } else {
+                nativeLibItemView.description.setText(
+                        ProjectLibraryBean.getLibraryResDesc(ProjectLibraryBean.PROJECT_LIB_TYPE_NATIVE_LIB));
+                nativeLibItemView.setCounterBadge(null, false);
             }
         }
     }
 
-    private int countLocalLibraries() {
-        try {
-            Object res = LocalLibrariesUtil.getLocalLibraries(sc_id);
-            if (res instanceof Collection) {
-                return ((Collection<?>) res).size();
+    private void showHealthReportDialog(KhStudioLibraryAnalyzer.Report report) {
+        boolean dark = KhStudioTheme.isDark(this);
+        int bg = KhStudioTheme.surface(this);
+        int surfaceAlt = KhStudioTheme.surfaceAlt(this);
+        int border = KhStudioTheme.border(this);
+        int textPrimary = KhStudioTheme.textPrimary(this);
+        int textSecondary = KhStudioTheme.textSecondary(this);
+        int accent = KhStudioTheme.accent(this);
+        int strokeW = Math.max(1, KhStudioTheme.dp(this, 1));
+        int pad = KhStudioTheme.dp(this, 18);
+
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(pad, pad, pad, KhStudioTheme.dp(this, 14));
+        root.setBackground(KhStudioTheme.roundRect(bg, border, strokeW, KhStudioTheme.dp(this, 20)));
+
+        // Header
+        TextView title = new TextView(this);
+        title.setText("Library Health & Report");
+        title.setTextColor(textPrimary);
+        title.setTextSize(17f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        root.addView(title);
+
+        TextView sub = new TextView(this);
+        sub.setText(report.activeBuiltInCount + "/5 Core ON • "
+                + report.localCount + " Local • "
+                + report.nativeSoCount + " .so • "
+                + report.excludedCount + " Excluded");
+        sub.setTextColor(textSecondary);
+        sub.setTextSize(12f);
+        sub.setPadding(0, KhStudioTheme.dp(this, 3), 0, KhStudioTheme.dp(this, 12));
+        root.addView(sub);
+
+        root.addView(KhStudioTheme.divider(this));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(0, KhStudioTheme.dp(this, 12), 0, KhStudioTheme.dp(this, 12));
+
+        if (report.issues.isEmpty()) {
+            LinearLayout okCard = new LinearLayout(this);
+            okCard.setOrientation(LinearLayout.VERTICAL);
+            okCard.setPadding(KhStudioTheme.dp(this, 14), KhStudioTheme.dp(this, 14),
+                    KhStudioTheme.dp(this, 14), KhStudioTheme.dp(this, 14));
+            okCard.setBackground(KhStudioTheme.roundRect(
+                    KhStudioTheme.greenBg(this),
+                    KhStudioTheme.greenBorder(this),
+                    strokeW,
+                    KhStudioTheme.dp(this, 12)));
+
+            TextView okTitle = new TextView(this);
+            okTitle.setText("✓ Semua pemeriksaan aman");
+            okTitle.setTextColor(KhStudioTheme.greenText(this));
+            okTitle.setTextSize(13.5f);
+            okTitle.setTypeface(Typeface.DEFAULT_BOLD);
+            okCard.addView(okTitle);
+
+            TextView okDesc = new TextView(this);
+            okDesc.setText("Tidak ada konflik dependensi, duplikat local lib, kekurangan ABI 64-bit, atau pelanggaran 16 KB ELF page size yang terdeteksi.");
+            okDesc.setTextColor(textSecondary);
+            okDesc.setTextSize(12f);
+            okDesc.setPadding(0, KhStudioTheme.dp(this, 4), 0, 0);
+            okCard.addView(okDesc);
+            list.addView(okCard);
+        } else {
+            for (KhStudioLibraryAnalyzer.Issue issue : report.issues) {
+                boolean isWarn = issue.severity == KhStudioLibraryAnalyzer.Issue.SEVERITY_WARN;
+                int cardBg = isWarn
+                        ? (dark ? 0xFF2E2411 : 0xFFFEF3C7)
+                        : KhStudioTheme.blueBg(this);
+                int cardBorder = isWarn
+                        ? (dark ? 0xFF6B4F1D : 0xFFFCD34D)
+                        : KhStudioTheme.blueBorder(this);
+                int tagFg = isWarn
+                        ? (dark ? 0xFFFCD34D : 0xFFB45309)
+                        : KhStudioTheme.blueText(this);
+
+                LinearLayout item = new LinearLayout(this);
+                item.setOrientation(LinearLayout.VERTICAL);
+                item.setPadding(KhStudioTheme.dp(this, 12), KhStudioTheme.dp(this, 10),
+                        KhStudioTheme.dp(this, 12), KhStudioTheme.dp(this, 10));
+                item.setBackground(KhStudioTheme.roundRect(cardBg, cardBorder, strokeW, KhStudioTheme.dp(this, 12)));
+
+                LinearLayout head = new LinearLayout(this);
+                head.setOrientation(LinearLayout.HORIZONTAL);
+                head.setGravity(Gravity.CENTER_VERTICAL);
+
+                TextView tagView = new TextView(this);
+                tagView.setText(issue.tag);
+                tagView.setTextColor(tagFg);
+                tagView.setTextSize(10f);
+                tagView.setTypeface(Typeface.DEFAULT_BOLD);
+                tagView.setPadding(KhStudioTheme.dp(this, 7), KhStudioTheme.dp(this, 2),
+                        KhStudioTheme.dp(this, 7), KhStudioTheme.dp(this, 2));
+                tagView.setBackground(KhStudioTheme.roundRect(bg, cardBorder, strokeW, KhStudioTheme.dp(this, 8)));
+                head.addView(tagView);
+
+                TextView itemTitle = new TextView(this);
+                itemTitle.setText(issue.title);
+                itemTitle.setTextColor(textPrimary);
+                itemTitle.setTextSize(12.5f);
+                itemTitle.setTypeface(Typeface.DEFAULT_BOLD);
+                LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                tLp.setMarginStart(KhStudioTheme.dp(this, 8));
+                head.addView(itemTitle, tLp);
+                item.addView(head);
+
+                TextView itemDesc = new TextView(this);
+                itemDesc.setText(issue.detail);
+                itemDesc.setTextColor(textSecondary);
+                itemDesc.setTextSize(11.5f);
+                itemDesc.setPadding(0, KhStudioTheme.dp(this, 5), 0, 0);
+                item.addView(itemDesc);
+
+                LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                iLp.bottomMargin = KhStudioTheme.dp(this, 8);
+                list.addView(item, iLp);
             }
-        } catch (Throwable ignored) {
         }
-        return 0;
+
+        scroll.addView(list);
+        int maxScrollH = Math.round(getResources().getDisplayMetrics().heightPixels * 0.45f);
+        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                report.issues.size() >= 4 ? maxScrollH : ViewGroup.LayoutParams.WRAP_CONTENT);
+        root.addView(scroll, scrollLp);
+
+        // Quick action shortcuts row (optional)
+        if (report.hasLocalBuiltInOverlap || report.nativeIssueCount > 0) {
+            LinearLayout jumpRow = new LinearLayout(this);
+            jumpRow.setOrientation(LinearLayout.HORIZONTAL);
+            jumpRow.setPadding(0, 0, 0, KhStudioTheme.dp(this, 10));
+
+            if (report.nativeIssueCount > 0) {
+                TextView btnNative = makeDialogButton("Open Native Libs", surfaceAlt, border, textPrimary, strokeW);
+                btnNative.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    launchActivity(ManageNativelibsActivity.class);
+                });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                if (report.hasLocalBuiltInOverlap) lp.setMarginEnd(KhStudioTheme.dp(this, 8));
+                jumpRow.addView(btnNative, lp);
+            }
+            if (report.hasLocalBuiltInOverlap) {
+                TextView btnExcl = makeDialogButton("Exclude Built-in", surfaceAlt, border, textPrimary, strokeW);
+                btnExcl.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    launchCustomActivity(ExcludeBuiltInLibrariesActivity.class);
+                });
+                jumpRow.addView(btnExcl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            }
+            root.addView(jumpRow);
+        }
+
+        // Primary footer buttons
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+
+        TextView btnClose = makeDialogButton("Tutup", surfaceAlt, border, textPrimary, strokeW);
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        closeLp.setMarginEnd(KhStudioTheme.dp(this, 8));
+        btnRow.addView(btnClose, closeLp);
+
+        TextView btnCopy = makeDialogButton("Copy Report", accent, accent, Color.WHITE, strokeW);
+        btnCopy.setOnClickListener(v -> {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("KHStudio Library Report", report.buildShareableReport()));
+                Toast.makeText(this, "Report & Gradle reference disalin", Toast.LENGTH_SHORT).show();
+            }
+        });
+        btnRow.addView(btnCopy, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        root.addView(btnRow);
+
+        dialog.setContentView(root);
+        Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            w.setLayout(
+                    Math.round(getResources().getDisplayMetrics().widthPixels * 0.92f),
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        dialog.show();
     }
 
-    private int countExcludedLibraries() {
-        try {
-            if (!ExcludeBuiltInLibrariesActivity.isExcludingEnabled(sc_id)) {
-                return 0;
-            }
-            List<?> list = ExcludeBuiltInLibrariesActivity.getExcludedLibraries(sc_id);
-            return list != null ? list.size() : 0;
-        } catch (Throwable ignored) {
-            return 0;
-        }
+    private TextView makeDialogButton(String label, int fill, int stroke, int textColor, int strokeW) {
+        TextView tv = new TextView(this);
+        tv.setText(label);
+        tv.setTextColor(textColor);
+        tv.setTextSize(12.5f);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setGravity(Gravity.CENTER);
+        tv.setClickable(true);
+        tv.setFocusable(true);
+        tv.setPadding(
+                KhStudioTheme.dp(this, 10),
+                KhStudioTheme.dp(this, 10),
+                KhStudioTheme.dp(this, 10),
+                KhStudioTheme.dp(this, 10));
+        tv.setBackground(KhStudioTheme.rippleRect(this, fill, stroke, strokeW, KhStudioTheme.dp(this, 12)));
+        return tv;
     }
 
     private LibraryCategoryView addCategoryItem(String text) {
@@ -307,6 +616,8 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
             libraryItemView.setHideEnabled();
             if (libraryBean.libType == ProjectLibraryBean.PROJECT_LIB_TYPE_LOCAL_LIB) {
                 localLibItemView = libraryItemView;
+            } else {
+                nativeLibItemView = libraryItemView;
             }
         }
         parent.addLibraryItem(libraryItemView, addDivider);
