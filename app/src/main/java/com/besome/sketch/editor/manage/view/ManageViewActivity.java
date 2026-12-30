@@ -243,6 +243,7 @@ public class ManageViewActivity extends BaseAppCompatActivity implements OnClick
                 boolean isActivitiesTab = viewPager.getCurrentItem() == 0;
                 Intent intent = new Intent(this, isActivitiesTab ? AddViewActivity.class : AddCustomViewActivity.class);
                 intent.putStringArrayListExtra("screen_names", l());
+                intent.putExtra("sc_id", sc_id);
                 if (isActivitiesTab) {
                     intent.putExtra("request_code", REQUEST_CODE_ADD_ACTIVITY);
                     addActivityLauncher.launch(intent);
@@ -307,6 +308,10 @@ public class ManageViewActivity extends BaseAppCompatActivity implements OnClick
         tabLayout.setupWithViewPager(viewPager);
         s = binding.fab;
         s.setOnClickListener(this);
+        pro.sketchware.khstudio.ide.KhStudioViewFormHelper.applyManageViewShell(
+                this, binding.getRoot(), binding.appBarLayout, binding.topAppBar,
+                binding.tabLayout, binding.fab, binding.layoutBtnGroup,
+                binding.btnCancel, binding.btnDelete);
     }
 
     @Override

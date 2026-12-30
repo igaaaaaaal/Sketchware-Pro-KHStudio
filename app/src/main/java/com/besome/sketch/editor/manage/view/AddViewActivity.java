@@ -54,6 +54,9 @@ public class AddViewActivity extends BaseAppCompatActivity {
     private FeaturesAdapter featuresAdapter;
     private ArrayList<String> screenNames;
     private ManageScreenActivityAddTempBinding binding;
+    private String khScId = "default";
+    private int khEditViewType = VIEW_TYPE_ACTIVITY;
+    private pro.sketchware.khstudio.ide.KhStudioViewFormHelper.LiveScreenPreviewView khPreview;
 
     public final ActivityResultLauncher<Intent> presetSelectionLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -113,6 +116,7 @@ public class AddViewActivity extends BaseAppCompatActivity {
                 }
             }
         }
+        syncKhPreview();
     }
 
     private boolean isValid(YB validator) {
@@ -204,6 +208,10 @@ public class AddViewActivity extends BaseAppCompatActivity {
         screenNames = intent1.getStringArrayListExtra("screen_names");
         requestCode = intent1.getIntExtra("request_code", REQUEST_CODE_ADD);
         projectFileBean = intent1.getParcelableExtra("project_file");
+        String tmpScId = intent1.getStringExtra("sc_id");
+        if (tmpScId != null && !tmpScId.trim().isEmpty()) {
+            khScId = tmpScId.trim();
+        }
         if (projectFileBean != null) {
             binding.toolbar.setTitle(Helper.getResString(R.string.add_view_edit_view_title, projectFileBean.fileName));
         }
@@ -213,17 +221,25 @@ public class AddViewActivity extends BaseAppCompatActivity {
 
         binding.keyboardSettingsSelector.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (isChecked) {
-                if (checkedId == R.id.select_visible || checkedId == R.id.select_unspecified) {
+                if (checkedId == R.id.select_visible) {
                     resetTranslationY(binding.imgKeyboard);
                 } else {
                     slideOutVertically(binding.imgKeyboard);
                 }
+                syncKhPreview();
+            }
+        });
+
+        binding.screenOrientationSelector.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (isChecked) {
+                syncKhPreview();
             }
         });
 
         binding.viewTypeSelector.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (isChecked) {
                 setManifestViewState(checkedId == R.id.select_activity);
+                syncKhPreview();
             }
         });
 
@@ -246,6 +262,44 @@ public class AddViewActivity extends BaseAppCompatActivity {
             handleCreateModeInitialization();
         }
         initializeItems();
+        khPreview = pro.sketchware.khstudio.ide.KhStudioViewFormHelper.applyAddViewShell(
+                this,
+                binding.getRoot(),
+                binding.toolbar,
+                binding.activityPreview,
+                binding.featureTypes,
+                binding.tiName,
+                binding.edName,
+                binding.fabDrawerTipView,
+                binding.tipIcon,
+                binding.tipTitle,
+                binding.viewTypeSelector,
+                binding.screenOrientationSelector,
+                binding.keyboardSettingsSelector,
+                binding.layoutBtnGroup,
+                binding.btnCancel,
+                binding.btnSave,
+                khScId,
+                requestCode == REQUEST_CODE_EDIT
+        );
+        binding.edName.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(android.text.Editable s) { syncKhPreview(); }
+        });
+        syncKhPreview();
+    }
+
+    private void syncKhPreview() {
+        if (khPreview == null) return;
+        int viewType = requestCode == REQUEST_CODE_EDIT
+                ? khEditViewType
+                : Math.max(0, getSelectedButtonIndex(binding.viewTypeSelector));
+        int orientation = Math.max(0, getSelectedButtonIndex(binding.screenOrientationSelector));
+        int keyboardSetting = Math.max(0, getSelectedButtonIndex(binding.keyboardSettingsSelector));
+        String screenName = Helper.getText(binding.edName).trim();
+        khPreview.update(viewType, orientation, keyboardSetting,
+                featureStatusBar, featureToolbar, featureDrawer, featureFab, screenName);
     }
 
     private void handleEditFile() {
@@ -295,10 +349,15 @@ public class AddViewActivity extends BaseAppCompatActivity {
         String displayName = projectFileBean.fileName;
         if (displayName.endsWith("_bottomdialog_fragment")) {
             displayName = displayName.substring(0, displayName.length() - "_bottomdialog_fragment".length());
+            khEditViewType = VIEW_TYPE_BOTTOM_DIALOG_FRAGMENT;
         } else if (displayName.endsWith("_dialog_fragment")) {
             displayName = displayName.substring(0, displayName.length() - "_dialog_fragment".length());
+            khEditViewType = VIEW_TYPE_DIALOG_FRAGMENT;
         } else if (displayName.endsWith("_fragment")) {
             displayName = displayName.substring(0, displayName.length() - "_fragment".length());
+            khEditViewType = VIEW_TYPE_FRAGMENT;
+        } else {
+            khEditViewType = VIEW_TYPE_ACTIVITY;
         }
         binding.edName.setText(displayName);
         binding.edName.setEnabled(false);
@@ -309,13 +368,18 @@ public class AddViewActivity extends BaseAppCompatActivity {
             binding.viewOrientationSelectorLayout.setVisibility(View.GONE);
             binding.viewKeyboardSettingsSelectorLayout.setVisibility(View.GONE);
         }
-        binding.screenOrientationSelector.check(binding.screenOrientationSelector.getChildAt(projectFileBean.orientation).getId());
-        binding.keyboardSettingsSelector.check(binding.keyboardSettingsSelector.getChildAt(projectFileBean.keyboardSetting).getId());
+        if (projectFileBean.orientation >= 0 && projectFileBean.orientation < binding.screenOrientationSelector.getChildCount()) {
+            binding.screenOrientationSelector.check(binding.screenOrientationSelector.getChildAt(projectFileBean.orientation).getId());
+        }
+        if (projectFileBean.keyboardSetting >= 0 && projectFileBean.keyboardSetting < binding.keyboardSettingsSelector.getChildCount()) {
+            binding.keyboardSettingsSelector.check(binding.keyboardSettingsSelector.getChildAt(projectFileBean.keyboardSetting).getId());
+        }
 
         binding.imgKeyboard.post(() -> {
-            if (binding.keyboardSettingsSelector.getCheckedButtonId() == R.id.select_hidden) {
+            if (binding.keyboardSettingsSelector.getCheckedButtonId() != R.id.select_visible) {
                 slideOutVertically(binding.imgKeyboard);
             }
+            syncKhPreview();
         });
     }
 
@@ -352,13 +416,12 @@ public class AddViewActivity extends BaseAppCompatActivity {
     }
 
     private void setManifestViewState(boolean vis) {
-        if (vis) {
-            resetTranslationX(binding.viewOrientationSelectorLayout);
-            resetTranslationX(binding.viewKeyboardSettingsSelectorLayout);
-        } else {
-            slideOutHorizontally(binding.viewOrientationSelectorLayout, "left");
-            slideOutHorizontally(binding.viewKeyboardSettingsSelectorLayout, "left");
-        }
+        makeTransitionAnimation(binding.parentLayout);
+        binding.viewOrientationSelectorLayout.setTranslationX(0f);
+        binding.viewKeyboardSettingsSelectorLayout.setTranslationX(0f);
+        int state = vis ? View.VISIBLE : View.GONE;
+        binding.viewOrientationSelectorLayout.setVisibility(state);
+        binding.viewKeyboardSettingsSelectorLayout.setVisibility(state);
     }
 
     private static class FeatureItem {
@@ -402,11 +465,14 @@ public class AddViewActivity extends BaseAppCompatActivity {
                 case FEATURE_TYPE_FAB -> featureFab = featureItem.isEnabled;
             }
 
-            if (featureFab || featureDrawer) {
+            int tipVis = (featureFab || featureDrawer) ? View.VISIBLE : View.GONE;
+            if (binding.fabDrawerTipView.getVisibility() != tipVis) {
                 makeTransitionAnimation(binding.parentLayout);
-                binding.fabDrawerTipView.setVisibility(View.VISIBLE);
+                binding.fabDrawerTipView.setVisibility(tipVis);
             }
 
+            pro.sketchware.khstudio.ide.KhStudioViewFormHelper.styleFeatureRow(
+                    viewHolder.itemView, viewHolder.nameTextView, viewHolder.featureCheckBox, featureItem.isEnabled);
             handleFeatureAnimation(featureItem);
             isUpdatingAdapter = false;
         }
@@ -430,9 +496,17 @@ public class AddViewActivity extends BaseAppCompatActivity {
                 iconImageView = var2.findViewById(R.id.img_icon);
                 nameTextView = var2.findViewById(R.id.tv_name);
                 featureCheckBox = var2.findViewById(R.id.checkbox);
+                var2.setOnClickListener(v -> {
+                    if (featureCheckBox != null) {
+                        featureCheckBox.toggle();
+                    }
+                });
                 featureCheckBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
                     if (!isUpdatingAdapter) {
                         layoutPosition = getLayoutPosition();
+                        if (layoutPosition < 0 || layoutPosition >= featureItems.size()) {
+                            return;
+                        }
                         FeatureItem item = featureItems.get(layoutPosition);
                         item.isEnabled = isChecked;
                         if (item.type == FEATURE_TYPE_DRAWER) {
