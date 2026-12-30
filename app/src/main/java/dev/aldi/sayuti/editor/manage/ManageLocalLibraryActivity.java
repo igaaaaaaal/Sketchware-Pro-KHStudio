@@ -7,22 +7,30 @@ import static dev.aldi.sayuti.editor.manage.LocalLibrariesUtil.getLocalLibFile;
 import static dev.aldi.sayuti.editor.manage.LocalLibrariesUtil.getLocalLibraries;
 import static dev.aldi.sayuti.editor.manage.LocalLibrariesUtil.rewriteLocalLibFile;
 
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.ViewCompat;
@@ -31,8 +39,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.gson.Gson;
 
 import java.util.ArrayList;
@@ -52,6 +60,7 @@ import pro.sketchware.R;
 import pro.sketchware.databinding.ManageLocallibrariesBinding;
 import pro.sketchware.databinding.ViewItemLocalLibBinding;
 import pro.sketchware.databinding.ViewItemLocalLibSearchBinding;
+import pro.sketchware.khstudio.ide.KhStudioTheme;
 import pro.sketchware.utility.AnalyticsHelper;
 import pro.sketchware.utility.SketchwareUtil;
 
@@ -89,6 +98,26 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
         return false;
     }
 
+    private static int contrastText(int bgColor) {
+        return ColorUtils.calculateLuminance(bgColor) > 0.55 ? Color.parseColor("#111318") : Color.WHITE;
+    }
+
+    private static void styleSwitch(MaterialSwitch sw, Context ctx) {
+        int accent = KhStudioTheme.accent(ctx);
+        int onAccent = contrastText(accent);
+        int surfaceAlt = KhStudioTheme.surfaceAlt(ctx);
+        int borderStrong = KhStudioTheme.borderStrong(ctx);
+        int textMuted = KhStudioTheme.textMuted(ctx);
+
+        int[][] states = new int[][]{
+                new int[]{android.R.attr.state_checked},
+                new int[]{}
+        };
+        sw.setThumbTintList(new ColorStateList(states, new int[]{onAccent, textMuted}));
+        sw.setTrackTintList(new ColorStateList(states, new int[]{accent, surfaceAlt}));
+        sw.setTrackDecorationTintList(new ColorStateList(states, new int[]{accent, borderStrong}));
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         enableEdgeToEdgeNoContrast();
@@ -110,7 +139,7 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
         buildSettings = new BuildSettings(scId);
         notAssociatedWithProject = "system".equals(scId);
 
-        styleSearchChrome();
+        applyKhStudioTheme();
         applyWindowInsets();
 
         adapter.setOnLocalLibrarySelectedStateChangedListener(item -> {
@@ -228,23 +257,70 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
         super.onDestroy();
     }
 
-    private void styleSearchChrome() {
-        int surfaceLow = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerLow, Color.DKGRAY);
-        int outlineVar = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOutlineVariant, Color.GRAY);
-        int onSurface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
-        int onSurfaceVar = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.LTGRAY);
+    private void applyKhStudioTheme() {
+        KhStudioTheme.applySystemBars(getWindow(), this);
 
-        binding.searchBar.setBackgroundColor(surfaceLow);
-        binding.searchBar.setStrokeColor(outlineVar);
-        binding.searchBar.setStrokeWidth(dp(1));
+        int bg = KhStudioTheme.bg(this);
+        int surface = KhStudioTheme.surface(this);
+        int surfaceAlt = KhStudioTheme.surfaceAlt(this);
+        int border = KhStudioTheme.border(this);
+        int textPrimary = KhStudioTheme.textPrimary(this);
+        int textSecondary = KhStudioTheme.textSecondary(this);
+        int textMuted = KhStudioTheme.textMuted(this);
+        int accent = KhStudioTheme.accent(this);
+        int onAccent = contrastText(accent);
+        int ripple = KhStudioTheme.ripple(this);
+
+        binding.getRoot().setBackgroundColor(bg);
+        binding.librariesList.setBackgroundColor(bg);
+        binding.appBarLayout.setBackgroundColor(bg);
+        binding.appBarLayout.setStatusBarForeground(new ColorDrawable(bg));
+
+        binding.searchBar.setBackgroundColor(surface);
+        binding.searchBar.setStrokeColor(border);
+        binding.searchBar.setStrokeWidth(KhStudioTheme.dp(this, 1));
         Drawable navIcon = binding.searchBar.getNavigationIcon();
         if (navIcon != null) {
             navIcon = DrawableCompat.wrap(navIcon.mutate());
-            DrawableCompat.setTint(navIcon, onSurface);
+            DrawableCompat.setTint(navIcon, textPrimary);
             binding.searchBar.setNavigationIcon(navIcon);
         }
-        binding.searchBar.getTextView().setTextColor(onSurface);
-        binding.searchBar.getTextView().setHintTextColor(onSurfaceVar);
+        binding.searchBar.getTextView().setTextColor(textPrimary);
+        binding.searchBar.getTextView().setHintTextColor(textMuted);
+
+        binding.contextualToolbarContainer.setBackgroundColor(surfaceAlt);
+        binding.contextualToolbar.setTitleTextColor(textPrimary);
+        binding.contextualToolbar.setNavigationIconTint(textPrimary);
+        Menu menu = binding.contextualToolbar.getMenu();
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItem mi = menu.getItem(i);
+            Drawable icon = mi.getIcon();
+            if (icon != null) {
+                icon = DrawableCompat.wrap(icon.mutate());
+                DrawableCompat.setTint(icon, textPrimary);
+                mi.setIcon(icon);
+            }
+        }
+
+        binding.searchView.setBackgroundColor(surface);
+        binding.searchList.setBackgroundColor(bg);
+        binding.tvEmptySearch.setTextColor(textMuted);
+        EditText searchEdit = binding.searchView.getEditText();
+        searchEdit.setTextColor(textPrimary);
+        searchEdit.setHintTextColor(textMuted);
+
+        binding.noContentLayout.setBackgroundColor(bg);
+        if (binding.noContentLayout.getChildCount() > 0 && binding.noContentLayout.getChildAt(0) instanceof TextView) {
+            ((TextView) binding.noContentLayout.getChildAt(0)).setTextColor(textPrimary);
+        }
+        if (binding.noContentLayout.getChildCount() > 1 && binding.noContentLayout.getChildAt(1) instanceof TextView) {
+            ((TextView) binding.noContentLayout.getChildAt(1)).setTextColor(textSecondary);
+        }
+
+        binding.downloadLibraryButton.setBackgroundTintList(ColorStateList.valueOf(accent));
+        binding.downloadLibraryButton.setTextColor(onAccent);
+        binding.downloadLibraryButton.setIconTint(ColorStateList.valueOf(onAccent));
+        binding.downloadLibraryButton.setRippleColor(ColorStateList.valueOf(ripple));
     }
 
     private void applyWindowInsets() {
@@ -297,6 +373,13 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
         });
     }
 
+    private void tintDialogButtons(AlertDialog alert, int positiveColor) {
+        Button pos = alert.getButton(DialogInterface.BUTTON_POSITIVE);
+        Button neg = alert.getButton(DialogInterface.BUTTON_NEGATIVE);
+        if (pos != null) pos.setTextColor(positiveColor);
+        if (neg != null) neg.setTextColor(KhStudioTheme.textSecondary(this));
+    }
+
     private void confirmAndDeleteSelected() {
         List<LocalLibrary> libs = adapter.getLocalLibraries();
         int selectedCount = 0;
@@ -324,12 +407,13 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
                             : " of them are currently enabled in this project and will be removed from it.");
         }
 
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog alert = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.common_word_warning)
                 .setMessage(msg.toString())
                 .setPositiveButton("Delete", (d, which) -> executeDeleteSelected())
                 .setNegativeButton(R.string.common_word_cancel, null)
                 .show();
+        tintDialogButtons(alert, KhStudioTheme.redText(this));
     }
 
     private void executeDeleteSelected() {
@@ -489,38 +573,31 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
             badge.setVisibility(View.GONE);
             return;
         }
-        int bgColor = MaterialColors.getColor(badge, com.google.android.material.R.attr.colorPrimaryContainer, Color.BLUE);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(bgColor);
-        bg.setCornerRadius(dp(99));
-        badge.setBackground(bg);
+        badge.setBackground(KhStudioTheme.roundRect(
+                KhStudioTheme.greenBg(this),
+                KhStudioTheme.greenBorder(this),
+                KhStudioTheme.dp(this, 1),
+                KhStudioTheme.dp(this, 99)));
+        badge.setTextColor(KhStudioTheme.greenText(this));
         badge.setVisibility(View.VISIBLE);
     }
 
     private void applyCardStyle(MaterialCardView card, boolean enabled, boolean selected) {
-        int primary = MaterialColors.getColor(card, com.google.android.material.R.attr.colorPrimary, Color.BLUE);
-        int primaryContainer = MaterialColors.getColor(card, com.google.android.material.R.attr.colorPrimaryContainer, Color.DKGRAY);
-        int surfaceLow = MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurfaceContainerLow, Color.DKGRAY);
-        int outlineVar = MaterialColors.getColor(card, com.google.android.material.R.attr.colorOutlineVariant, Color.GRAY);
-
+        card.setRippleColor(ColorStateList.valueOf(KhStudioTheme.ripple(this)));
         card.setChecked(selected);
         if (selected) {
-            card.setCardBackgroundColor(primaryContainer);
-            card.setStrokeColor(primary);
-            card.setStrokeWidth(dp(2));
+            card.setCardBackgroundColor(KhStudioTheme.blueBg(this));
+            card.setStrokeColor(KhStudioTheme.blueBorder(this));
+            card.setStrokeWidth(KhStudioTheme.dp(this, 2));
         } else if (enabled) {
-            card.setCardBackgroundColor(surfaceLow);
-            card.setStrokeColor(primary);
-            card.setStrokeWidth(dp(1));
+            card.setCardBackgroundColor(KhStudioTheme.surface(this));
+            card.setStrokeColor(KhStudioTheme.greenBorder(this));
+            card.setStrokeWidth(KhStudioTheme.dp(this, 1));
         } else {
-            card.setCardBackgroundColor(surfaceLow);
-            card.setStrokeColor(outlineVar);
-            card.setStrokeWidth(dp(1));
+            card.setCardBackgroundColor(KhStudioTheme.surface(this));
+            card.setStrokeColor(KhStudioTheme.border(this));
+            card.setStrokeWidth(KhStudioTheme.dp(this, 1));
         }
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     public interface OnLocalLibrarySelectedStateChangedListener {
@@ -545,12 +622,15 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
             String libName = safeName(library);
             boolean isEnabled = isUsedLibrary(libName);
 
+            itemBinding.libraryName.setTextColor(KhStudioTheme.textPrimary(ManageLocalLibraryActivity.this));
+            itemBinding.librarySize.setTextColor(KhStudioTheme.textSecondary(ManageLocalLibraryActivity.this));
             itemBinding.libraryName.setText(libName);
             itemBinding.librarySize.setText(library.getSize());
             itemBinding.libraryName.setSelected(true);
 
             applyCardStyle(itemBinding.card, isEnabled, library.isSelected());
             applyBadgeStyle(itemBinding.statusBadge, isEnabled);
+            styleSwitch(itemBinding.materialSwitch, ManageLocalLibraryActivity.this);
 
             itemBinding.card.setOnClickListener(v -> {
                 if (isSelectionModeEnabled) {
@@ -615,7 +695,7 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
                 listener.invoke(library);
             }
             if (library.isSelected() && isUsedLibrary(libName)) {
-                new MaterialAlertDialogBuilder(ManageLocalLibraryActivity.this)
+                AlertDialog alert = new MaterialAlertDialogBuilder(ManageLocalLibraryActivity.this)
                         .setTitle(R.string.common_word_warning)
                         .setMessage(Helper.getResString(R.string.local_library_library_in_use_warning, libName))
                         .setPositiveButton(R.string.common_word_yes, (dialog, which) -> dialog.dismiss())
@@ -628,6 +708,7 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
                             dialog.dismiss();
                         })
                         .show();
+                tintDialogButtons(alert, KhStudioTheme.redText(ManageLocalLibraryActivity.this));
             }
         }
 
@@ -667,10 +748,15 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
             String libName = safeName(library);
             boolean isEnabled = isUsedLibrary(libName);
 
+            itemBinding.getRoot().setBackground(KhStudioTheme.rippleRect(
+                    ManageLocalLibraryActivity.this, Color.TRANSPARENT, Color.TRANSPARENT, 0, 0));
+            itemBinding.libraryName.setTextColor(KhStudioTheme.textPrimary(ManageLocalLibraryActivity.this));
+            itemBinding.librarySize.setTextColor(KhStudioTheme.textSecondary(ManageLocalLibraryActivity.this));
             itemBinding.libraryName.setText(libName);
             itemBinding.librarySize.setText(library.getSize());
             itemBinding.libraryName.setSelected(true);
             applyBadgeStyle(itemBinding.statusBadge, isEnabled);
+            styleSwitch(itemBinding.materialSwitch, ManageLocalLibraryActivity.this);
 
             itemBinding.materialSwitch.setChecked(isEnabled);
             if (!notAssociatedWithProject) {

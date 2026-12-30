@@ -1,9 +1,10 @@
 package mod.jbk.editor.manage.library;
 
+import android.content.Context;
+import android.content.DialogInterface;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Environment;
 import android.text.Editable;
@@ -16,6 +17,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -24,19 +26,22 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.CompoundButtonCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.transition.TransitionManager;
 
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
-import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.transition.MaterialFadeThrough;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -65,6 +70,7 @@ import mod.jbk.util.LogUtil;
 import pro.sketchware.R;
 import pro.sketchware.databinding.DialogSelectLibrariesBinding;
 import pro.sketchware.databinding.ManageLibraryExcludeBuiltinLibrariesBinding;
+import pro.sketchware.khstudio.ide.KhStudioTheme;
 import pro.sketchware.utility.FileUtil;
 import pro.sketchware.utility.SketchwareUtil;
 
@@ -192,6 +198,26 @@ public class ExcludeBuiltInLibrariesActivity extends BaseAppCompatActivity {
         return names;
     }
 
+    private static int contrastText(int bgColor) {
+        return ColorUtils.calculateLuminance(bgColor) > 0.55 ? Color.parseColor("#111318") : Color.WHITE;
+    }
+
+    private static void styleSwitch(MaterialSwitch sw, Context ctx) {
+        int accent = KhStudioTheme.accent(ctx);
+        int onAccent = contrastText(accent);
+        int surfaceAlt = KhStudioTheme.surfaceAlt(ctx);
+        int borderStrong = KhStudioTheme.borderStrong(ctx);
+        int textMuted = KhStudioTheme.textMuted(ctx);
+
+        int[][] states = new int[][]{
+                new int[]{android.R.attr.state_checked},
+                new int[]{}
+        };
+        sw.setThumbTintList(new ColorStateList(states, new int[]{onAccent, textMuted}));
+        sw.setTrackTintList(new ColorStateList(states, new int[]{accent, surfaceAlt}));
+        sw.setTrackDecorationTintList(new ColorStateList(states, new int[]{accent, borderStrong}));
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         enableEdgeToEdgeNoContrast();
@@ -223,15 +249,9 @@ public class ExcludeBuiltInLibrariesActivity extends BaseAppCompatActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setTitle(R.string.msg_exclude_built_in_libraries);
         }
-        binding.toolbar.setNavigationIconTint(
-                MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
         binding.toolbar.setNavigationOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
 
-        int countBg = MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimaryContainer, Color.DKGRAY);
-        GradientDrawable badgeBg = new GradientDrawable();
-        badgeBg.setColor(countBg);
-        badgeBg.setCornerRadius(dp(99));
-        binding.tvExcludedCount.setBackground(badgeBg);
+        applyKhStudioTheme();
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -283,6 +303,70 @@ public class ExcludeBuiltInLibrariesActivity extends BaseAppCompatActivity {
         refresh();
     }
 
+    private void applyKhStudioTheme() {
+        KhStudioTheme.applySystemBars(getWindow(), this);
+
+        int bg = KhStudioTheme.bg(this);
+        int surface = KhStudioTheme.surface(this);
+        int border = KhStudioTheme.border(this);
+        int textPrimary = KhStudioTheme.textPrimary(this);
+        int textSecondary = KhStudioTheme.textSecondary(this);
+        int accent = KhStudioTheme.accent(this);
+        int onAccent = contrastText(accent);
+        int ripple = KhStudioTheme.ripple(this);
+        int blueBg = KhStudioTheme.blueBg(this);
+        int blueBorder = KhStudioTheme.blueBorder(this);
+        int blueText = KhStudioTheme.blueText(this);
+        int redBg = KhStudioTheme.redBg(this);
+        int redBorder = KhStudioTheme.redBorder(this);
+        int redText = KhStudioTheme.redText(this);
+
+        binding.getRoot().setBackgroundColor(bg);
+        binding.appBarLayout.setBackgroundColor(bg);
+        binding.toolbar.setBackgroundColor(bg);
+        binding.toolbar.setTitleTextColor(textPrimary);
+        binding.toolbar.setNavigationIconTint(textPrimary);
+
+        binding.layoutSwitchCard.setCardBackgroundColor(surface);
+        binding.layoutSwitchCard.setStrokeColor(border);
+        binding.layoutSwitchCard.setStrokeWidth(KhStudioTheme.dp(this, 1));
+        binding.layoutSwitchCard.setRippleColor(ColorStateList.valueOf(ripple));
+        binding.tvEnable.setTextColor(textPrimary);
+        binding.tvSwitchSubtitle.setTextColor(textSecondary);
+        styleSwitch(binding.libSwitch, this);
+
+        if (binding.noContent.getChildCount() > 0 && binding.noContent.getChildAt(0) instanceof TextView) {
+            ((TextView) binding.noContent.getChildAt(0)).setTextColor(textPrimary);
+        }
+        if (binding.noContent.getChildCount() > 1 && binding.noContent.getChildAt(1) instanceof TextView) {
+            ((TextView) binding.noContent.getChildAt(1)).setTextColor(textSecondary);
+        }
+
+        binding.tvTitle.setTextColor(textPrimary);
+        binding.tvExcludedCount.setBackground(
+                KhStudioTheme.roundRect(blueBg, blueBorder, KhStudioTheme.dp(this, 1), KhStudioTheme.dp(this, 99)));
+        binding.tvExcludedCount.setTextColor(blueText);
+
+        binding.excludedLibrariesCard.setCardBackgroundColor(surface);
+        binding.excludedLibrariesCard.setStrokeColor(border);
+        binding.excludedLibrariesCard.setStrokeWidth(KhStudioTheme.dp(this, 1));
+        binding.itemDesc.setTextColor(textPrimary);
+
+        binding.warningCard.setCardBackgroundColor(redBg);
+        binding.warningCard.setStrokeColor(redBorder);
+        binding.warningCard.setStrokeWidth(KhStudioTheme.dp(this, 1));
+        if (binding.warningCard.getChildCount() > 0 && binding.warningCard.getChildAt(0) instanceof TextView) {
+            TextView warnTv = (TextView) binding.warningCard.getChildAt(0);
+            warnTv.setTextColor(redText);
+            TextViewCompat.setCompoundDrawableTintList(warnTv, ColorStateList.valueOf(redText));
+        }
+
+        binding.excludeLibrary.setBackgroundTintList(ColorStateList.valueOf(accent));
+        binding.excludeLibrary.setTextColor(onAccent);
+        binding.excludeLibrary.setIconTint(ColorStateList.valueOf(onAccent));
+        binding.excludeLibrary.setRippleColor(ColorStateList.valueOf(ripple));
+    }
+
     private void applyWindowInsets() {
         final int appBarTop = binding.appBarLayout.getPaddingTop();
         final int appBarLeft = binding.appBarLayout.getPaddingLeft();
@@ -325,8 +409,7 @@ public class ExcludeBuiltInLibrariesActivity extends BaseAppCompatActivity {
         Drawable icon = AppCompatResources.getDrawable(this, R.drawable.history_24px);
         if (icon != null) {
             icon = DrawableCompat.wrap(icon.mutate());
-            DrawableCompat.setTint(icon,
-                    MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
+            DrawableCompat.setTint(icon, KhStudioTheme.textPrimary(this));
         }
         menu.add(Menu.NONE, MENU_RESET_ID, Menu.NONE, R.string.common_word_reset)
                 .setIcon(icon)
@@ -370,6 +453,9 @@ public class ExcludeBuiltInLibrariesActivity extends BaseAppCompatActivity {
         binding.libSwitch.setChecked(isExcludingEnabled);
         updatingSwitch = false;
 
+        binding.layoutSwitchCard.setStrokeColor(
+                isExcludingEnabled ? KhStudioTheme.accent(this) : KhStudioTheme.border(this));
+
         if (isExcludingEnabled) {
             binding.excludeLibrary.show();
         } else {
@@ -410,8 +496,15 @@ public class ExcludeBuiltInLibrariesActivity extends BaseAppCompatActivity {
         binding.itemDesc.setText(formatted);
     }
 
+    private void tintDialogButtons(AlertDialog alert, int positiveColor) {
+        Button pos = alert.getButton(DialogInterface.BUTTON_POSITIVE);
+        Button neg = alert.getButton(DialogInterface.BUTTON_NEGATIVE);
+        if (pos != null) pos.setTextColor(positiveColor);
+        if (neg != null) neg.setTextColor(KhStudioTheme.textSecondary(this));
+    }
+
     private void showResetDialog() {
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog alert = new MaterialAlertDialogBuilder(this)
                 .setIcon(R.drawable.rollback_96)
                 .setTitle(R.string.common_word_reset)
                 .setMessage(R.string.msg_reset_excluded_built_in_libraries)
@@ -430,10 +523,33 @@ public class ExcludeBuiltInLibrariesActivity extends BaseAppCompatActivity {
                 })
                 .setNegativeButton(R.string.common_word_cancel, null)
                 .show();
+        tintDialogButtons(alert, KhStudioTheme.redText(this));
     }
 
     private void showSelectBuiltInLibrariesDialog() {
         DialogSelectLibrariesBinding dialogBinding = DialogSelectLibrariesBinding.inflate(getLayoutInflater());
+
+        int accent = KhStudioTheme.accent(this);
+        int border = KhStudioTheme.border(this);
+        int surfaceAlt = KhStudioTheme.surfaceAlt(this);
+        int textPrimary = KhStudioTheme.textPrimary(this);
+        int textSecondary = KhStudioTheme.textSecondary(this);
+        int textMuted = KhStudioTheme.textMuted(this);
+
+        dialogBinding.searchInputLayout.setBoxBackgroundColor(surfaceAlt);
+        dialogBinding.searchInputLayout.setBoxStrokeColorStateList(new ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_focused}, new int[]{}},
+                new int[]{accent, border}
+        ));
+        dialogBinding.searchInputLayout.setDefaultHintTextColor(ColorStateList.valueOf(textMuted));
+        dialogBinding.searchInputLayout.setHintTextColor(ColorStateList.valueOf(accent));
+        dialogBinding.searchInputLayout.setStartIconTintList(ColorStateList.valueOf(textMuted));
+        dialogBinding.searchInputLayout.setEndIconTintList(ColorStateList.valueOf(textMuted));
+        dialogBinding.searchInput.setTextColor(textPrimary);
+        dialogBinding.searchInput.setHintTextColor(textMuted);
+        dialogBinding.tvSelectedCount.setTextColor(textSecondary);
+        dialogBinding.btnClearSelection.setTextColor(accent);
+        dialogBinding.tvEmptyDialog.setTextColor(textMuted);
 
         MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(this);
         dialog.setTitle(R.string.title_select_built_in_libraries);
@@ -482,11 +598,8 @@ public class ExcludeBuiltInLibrariesActivity extends BaseAppCompatActivity {
             refresh();
         });
         dialog.setNegativeButton(R.string.common_word_cancel, null);
-        dialog.show();
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+        AlertDialog alert = dialog.show();
+        tintDialogButtons(alert, accent);
     }
 
     private static class SaveConfigTask extends MA {
@@ -582,19 +695,28 @@ public class ExcludeBuiltInLibrariesActivity extends BaseAppCompatActivity {
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+            Context ctx = holder.itemView.getContext();
             BuiltInLibraries.BuiltInLibrary library = filteredLibraries.get(position);
             String libName = library.getName();
             boolean isChecked = selectedNames.contains(libName);
 
+            int accent = KhStudioTheme.accent(ctx);
+            int textPrimary = KhStudioTheme.textPrimary(ctx);
+            int textSecondary = KhStudioTheme.textSecondary(ctx);
+            int textMuted = KhStudioTheme.textMuted(ctx);
+
+            holder.selectableItem.setBackground(
+                    KhStudioTheme.rippleRect(ctx, Color.TRANSPARENT, Color.TRANSPARENT, 0, KhStudioTheme.dp(ctx, 10)));
             holder.selected.setChecked(isChecked);
-            int primary = MaterialColors.getColor(holder.itemView, com.google.android.material.R.attr.colorPrimary, Color.BLUE);
-            int onSurfaceVar = MaterialColors.getColor(holder.itemView, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY);
             CompoundButtonCompat.setButtonTintList(holder.selected, new ColorStateList(
                     new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
-                    new int[]{primary, onSurfaceVar}
+                    new int[]{accent, textMuted}
             ));
 
+            holder.name.setTextColor(textPrimary);
             holder.name.setText(libName);
+            holder.packageName.setTextColor(textSecondary);
+
             Optional<String> packageName = library.getPackageName();
             if (packageName.isPresent() && !packageName.get().isEmpty()) {
                 holder.packageName.setVisibility(View.VISIBLE);
