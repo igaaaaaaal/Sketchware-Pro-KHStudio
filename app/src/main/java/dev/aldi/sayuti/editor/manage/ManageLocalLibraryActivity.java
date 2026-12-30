@@ -11,12 +11,14 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -24,6 +26,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -43,12 +47,15 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.gson.Gson;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -60,6 +67,9 @@ import pro.sketchware.R;
 import pro.sketchware.databinding.ManageLocallibrariesBinding;
 import pro.sketchware.databinding.ViewItemLocalLibBinding;
 import pro.sketchware.databinding.ViewItemLocalLibSearchBinding;
+import pro.sketchware.khstudio.ide.KhStudioLibraryAnalyzer;
+import pro.sketchware.khstudio.ide.KhStudioLibraryAnalyzer.FolderInspectResult;
+import pro.sketchware.khstudio.ide.KhStudioLibraryAnalyzer.SoInspectResult;
 import pro.sketchware.khstudio.ide.KhStudioTheme;
 import pro.sketchware.utility.AnalyticsHelper;
 import pro.sketchware.utility.SketchwareUtil;
@@ -73,6 +83,7 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
     private final Gson gson = new Gson();
 
     private ArrayList<HashMap<String, Object>> projectUsedLibs = new ArrayList<>();
+    private Map<String, NativeSummary> nativeSummaries = new HashMap<>();
     private boolean notAssociatedWithProject;
     private boolean searchBarExpanded;
     private String currentSearchQuery = "";
@@ -116,6 +127,152 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
         sw.setThumbTintList(new ColorStateList(states, new int[]{onAccent, textMuted}));
         sw.setTrackTintList(new ColorStateList(states, new int[]{accent, surfaceAlt}));
         sw.setTrackDecorationTintList(new ColorStateList(states, new int[]{accent, borderStrong}));
+    }
+
+    private static boolean isSoFile(@Nullable File file) {
+        return file != null && file.isFile() && file.getName().toLowerCase(Locale.ROOT).endsWith(".so");
+    }
+
+    private static boolean hasSoFiles(File dir) {
+        File[] children = dir.listFiles();
+        if (children == null) return false;
+        for (File child : children) {
+            if (isSoFile(child)) return true;
+        }
+        return false;
+    }
+
+    private static boolean hasAbiSubdir(File dir, boolean requireSo) {
+        File[] children = dir.listFiles();
+        if (children == null) return false;
+        for (File child : children) {
+            if (child.isDirectory() && KhStudioLibraryAnalyzer.isKnownAbi(child.getName())) {
+                if (!requireSo || hasSoFiles(child)) return true;
+            }
+        }
+        return false;
+    }
+
+    @Nullable
+    private static File findNativeRoot(@Nullable File libDir) {
+        if (libDir == null || !libDir.isDirectory()) return null;
+
+        File jniDir = new File(libDir, "jni");
+        if (jniDir.isDirectory()) return jniDir;
+
+        File libSubDir = new File(libDir, "lib");
+        if (libSubDir.isDirectory() && hasAbiSubdir(libSubDir, false)) return libSubDir;
+
+        if (hasAbiSubdir(libDir, true)) return libDir;
+        return null;
+    }
+
+    @Nullable
+    private static NativeSummary scanLocalLibraryNative(@Nullable File libDir) {
+        File nativeRoot = findNativeRoot(libDir);
+        if (nativeRoot == null) return null;
+
+        File[] children = nativeRoot.listFiles();
+        if (children == null || children.length == 0) return null;
+
+        Set<String> populatedAbis = new HashSet<>();
+        List<File> abiDirs = new ArrayList<>();
+        for (File child : children) {
+            if (!child.isDirectory()) continue;
+            boolean hasSo = hasSoFiles(child);
+            if (hasSo) {
+                populatedAbis.add(child.getName());
+                abiDirs.add(child);
+            } else if (KhStudioLibraryAnalyzer.isKnownAbi(child.getName()) && nativeRoot != libDir) {
+                abiDirs.add(child);
+            }
+        }
+        if (populatedAbis.isEmpty()) return null;
+
+        abiDirs.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+
+        int soCount = 0;
+        int unaligned16KbCount = 0;
+        int mismatchCount = 0;
+        boolean missing64BitPair = false;
+        boolean has64Bit = false;
+        long totalBytes = 0L;
+        List<FolderInspectResult> folders = new ArrayList<>();
+        List<SoEntry> soEntries = new ArrayList<>();
+
+        for (File abiDir : abiDirs) {
+            String abiName = abiDir.getName();
+            FolderInspectResult fr = null;
+            try {
+                fr = KhStudioLibraryAnalyzer.inspectAbiFolder(abiDir, populatedAbis);
+            } catch (Exception ignored) {
+            }
+
+            int localSo = 0;
+            int localUnaligned = 0;
+            int localMismatch = 0;
+            long localBytes = 0L;
+
+            File[] inner = abiDir.listFiles();
+            List<File> soFiles = new ArrayList<>();
+            if (inner != null) {
+                for (File f : inner) {
+                    if (isSoFile(f)) soFiles.add(f);
+                }
+            }
+            soFiles.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+
+            for (File soFile : soFiles) {
+                SoInspectResult sr = null;
+                try {
+                    sr = KhStudioLibraryAnalyzer.inspectSoFile(soFile, abiName);
+                } catch (Exception ignored) {
+                }
+                if (sr == null) {
+                    sr = new SoInspectResult();
+                    sr.abiFolder = abiName;
+                    sr.sizeBytes = soFile.length();
+                }
+                soEntries.add(new SoEntry(soFile.getName(), abiName, sr));
+                localSo++;
+                localBytes += soFile.length();
+                if (sr.needs16KbFix()) localUnaligned++;
+                if (sr.abiMismatch) localMismatch++;
+                if (sr.is64Bit || KhStudioLibraryAnalyzer.is64BitAbi(abiName)) {
+                    has64Bit = true;
+                }
+            }
+
+            if (fr != null) {
+                if (fr.soCount > 0 || fr.hasWarning()) {
+                    folders.add(fr);
+                }
+                soCount += fr.soCount > 0 ? fr.soCount : localSo;
+                unaligned16KbCount += fr.unaligned16KbCount;
+                mismatchCount += fr.mismatchCount;
+                if (fr.missing64BitPair) missing64BitPair = true;
+                totalBytes += fr.totalBytes > 0L ? fr.totalBytes : localBytes;
+            } else if (localSo > 0) {
+                FolderInspectResult fallback = new FolderInspectResult();
+                fallback.abiName = abiName;
+                fallback.knownAbi = KhStudioLibraryAnalyzer.isKnownAbi(abiName);
+                fallback.is64BitAbi = KhStudioLibraryAnalyzer.is64BitAbi(abiName);
+                fallback.soCount = localSo;
+                fallback.unaligned16KbCount = localUnaligned;
+                fallback.mismatchCount = localMismatch;
+                fallback.totalBytes = localBytes;
+                folders.add(fallback);
+
+                soCount += localSo;
+                unaligned16KbCount += localUnaligned;
+                mismatchCount += localMismatch;
+                totalBytes += localBytes;
+            }
+        }
+
+        if (soCount == 0) return null;
+        return new NativeSummary(nativeRoot.getName(), soCount, unaligned16KbCount, mismatchCount,
+                missing64BitPair, has64Bit, totalBytes, folders, soEntries);
     }
 
     @Override
@@ -452,6 +609,14 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
                 final ArrayList<HashMap<String, Object>> safeUsed =
                         usedLoaded != null ? usedLoaded : new ArrayList<>();
 
+                final Map<String, NativeSummary> summaries = new HashMap<>();
+                for (LocalLibrary lib : loaded) {
+                    NativeSummary summary = scanLocalLibraryNative(lib.getDirectory());
+                    if (summary != null) {
+                        summaries.put(safeName(lib), summary);
+                    }
+                }
+
                 loaded.sort((lib1, lib2) -> {
                     String n1 = safeName(lib1);
                     String n2 = safeName(lib2);
@@ -466,6 +631,7 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
                     if (isFinishing() || isDestroyed()) return;
                     h();
                     projectUsedLibs = safeUsed;
+                    nativeSummaries = summaries;
                     adapter.setLocalLibraries(loaded);
                     binding.noContentLayout.setVisibility(loaded.isEmpty() ? View.VISIBLE : View.GONE);
                     searchAdapter.filter(loaded, currentSearchQuery);
@@ -488,17 +654,28 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
             binding.searchBar.setHint(getString(R.string.msg_search_for_libraries));
             return;
         }
-        if (notAssociatedWithProject) {
-            binding.searchBar.setHint("Search " + total + " local " + (total == 1 ? "library" : "libraries"));
-            return;
-        }
+        int dangerCount = 0;
         int enabled = 0;
         for (LocalLibrary lib : adapter.getLocalLibraries()) {
-            if (isUsedLibrary(safeName(lib))) {
+            String name = safeName(lib);
+            if (!notAssociatedWithProject && isUsedLibrary(name)) {
                 enabled++;
             }
+            NativeSummary ns = nativeSummaries.get(name);
+            if (ns != null && ns.hasDanger()) {
+                dangerCount++;
+            }
         }
-        binding.searchBar.setHint("Search libraries (" + enabled + "/" + total + " enabled)");
+        if (notAssociatedWithProject) {
+            String base = "Search " + total + " local " + (total == 1 ? "library" : "libraries");
+            binding.searchBar.setHint(dangerCount > 0 ? base + " • " + dangerCount + " !" : base);
+            return;
+        }
+        if (dangerCount > 0) {
+            binding.searchBar.setHint("Search libs (" + enabled + "/" + total + " on • " + dangerCount + " !)");
+        } else {
+            binding.searchBar.setHint("Search libraries (" + enabled + "/" + total + " enabled)");
+        }
     }
 
     private void updateSearchEmptyState() {
@@ -568,27 +745,284 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
         return !notAssociatedWithProject && isUsedIn(projectUsedLibs, libraryName);
     }
 
-    private void applyBadgeStyle(TextView badge, boolean visible) {
-        if (!visible) {
-            badge.setVisibility(View.GONE);
-            return;
+    private String formatSizeLine(LocalLibrary library, @Nullable NativeSummary summary) {
+        if (summary != null && summary.soCount > 0) {
+            return library.getSize() + " • " + summary.soCount + " .so";
         }
-        badge.setBackground(KhStudioTheme.roundRect(
-                KhStudioTheme.greenBg(this),
-                KhStudioTheme.greenBorder(this),
-                KhStudioTheme.dp(this, 1),
-                KhStudioTheme.dp(this, 99)));
-        badge.setTextColor(KhStudioTheme.greenText(this));
-        badge.setVisibility(View.VISIBLE);
+        return library.getSize();
     }
 
-    private void applyCardStyle(MaterialCardView card, boolean enabled, boolean selected) {
+    private void bindBadges(LinearLayout badgeRow, TextView statusBadge, TextView nativeBadge,
+                            String libName, boolean isEnabled, @Nullable NativeSummary summary) {
+        if (isEnabled) {
+            statusBadge.setBackground(KhStudioTheme.roundRect(
+                    KhStudioTheme.greenBg(this),
+                    KhStudioTheme.greenBorder(this),
+                    KhStudioTheme.dp(this, 1),
+                    KhStudioTheme.dp(this, 99)));
+            statusBadge.setTextColor(KhStudioTheme.greenText(this));
+            statusBadge.setVisibility(View.VISIBLE);
+        } else {
+            statusBadge.setVisibility(View.GONE);
+        }
+
+        boolean showNative = summary != null && summary.soCount > 0;
+        if (showNative) {
+            int fill;
+            int stroke;
+            int textColor;
+            if (summary.hasDanger()) {
+                fill = KhStudioTheme.redBg(this);
+                stroke = KhStudioTheme.redBorder(this);
+                textColor = KhStudioTheme.redText(this);
+            } else if (summary.missing64BitPair || !summary.has64Bit) {
+                fill = KhStudioTheme.cyanBg(this);
+                stroke = KhStudioTheme.cyanBorder(this);
+                textColor = KhStudioTheme.cyanText(this);
+            } else {
+                fill = KhStudioTheme.greenBg(this);
+                stroke = KhStudioTheme.greenBorder(this);
+                textColor = KhStudioTheme.greenText(this);
+            }
+            nativeBadge.setText(summary.badgeText());
+            nativeBadge.setTextColor(textColor);
+            nativeBadge.setBackground(KhStudioTheme.rippleRect(
+                    this, fill, stroke, KhStudioTheme.dp(this, 1), KhStudioTheme.dp(this, 99)));
+            nativeBadge.setVisibility(View.VISIBLE);
+            nativeBadge.setOnClickListener(v -> showNativeInspectorDialog(libName, summary));
+        } else {
+            nativeBadge.setVisibility(View.GONE);
+            nativeBadge.setOnClickListener(null);
+        }
+
+        badgeRow.setVisibility((isEnabled || showNative) ? View.VISIBLE : View.GONE);
+    }
+
+    private void showNativeInspectorDialog(String libName, NativeSummary summary) {
+        int dp1 = KhStudioTheme.dp(this, 1);
+        int dp4 = KhStudioTheme.dp(this, 4);
+        int dp6 = KhStudioTheme.dp(this, 6);
+        int dp8 = KhStudioTheme.dp(this, 8);
+        int dp10 = KhStudioTheme.dp(this, 10);
+        int dp12 = KhStudioTheme.dp(this, 12);
+        int dp16 = KhStudioTheme.dp(this, 16);
+        int dp99 = KhStudioTheme.dp(this, 99);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(KhStudioTheme.bg(this));
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp16, dp12, dp16, dp12);
+        scroll.addView(root);
+
+        // Summary header card
+        LinearLayout summaryCard = new LinearLayout(this);
+        summaryCard.setOrientation(LinearLayout.VERTICAL);
+        summaryCard.setPadding(dp12, dp10, dp12, dp10);
+        int sumFill = summary.hasDanger() ? KhStudioTheme.redBg(this)
+                : (summary.missing64BitPair || !summary.has64Bit) ? KhStudioTheme.cyanBg(this)
+                : KhStudioTheme.greenBg(this);
+        int sumStroke = summary.hasDanger() ? KhStudioTheme.redBorder(this)
+                : (summary.missing64BitPair || !summary.has64Bit) ? KhStudioTheme.cyanBorder(this)
+                : KhStudioTheme.greenBorder(this);
+        int sumText = summary.hasDanger() ? KhStudioTheme.redText(this)
+                : (summary.missing64BitPair || !summary.has64Bit) ? KhStudioTheme.cyanText(this)
+                : KhStudioTheme.greenText(this);
+        summaryCard.setBackground(KhStudioTheme.roundRect(sumFill, sumStroke, dp1, dp12));
+
+        TextView sumTitle = new TextView(this);
+        sumTitle.setText(summary.badgeText() + " • " + summary.soCount + " .so ("
+                + KhStudioLibraryAnalyzer.formatBytes(summary.totalBytes) + ")");
+        sumTitle.setTextColor(sumText);
+        sumTitle.setTextSize(13f);
+        sumTitle.setTypeface(sumTitle.getTypeface(), Typeface.BOLD);
+        summaryCard.addView(sumTitle);
+
+        TextView sumSub = new TextView(this);
+        StringBuilder details = new StringBuilder();
+        details.append("Folder: ").append(summary.rootFolderName).append("/");
+        if (summary.unaligned16KbCount > 0) {
+            details.append("\n").append(summary.unaligned16KbCount)
+                    .append(" 64-bit .so not aligned to 16 KB (PAGE_SIZE)");
+        }
+        if (summary.mismatchCount > 0) {
+            details.append("\n").append(summary.mismatchCount)
+                    .append(" .so architecture mismatch with ABI folder");
+        }
+        if (summary.missing64BitPair) {
+            details.append("\nMissing 64-bit ABI companion folder");
+        } else if (!summary.has64Bit) {
+            details.append("\nContains 32-bit native libraries only");
+        } else if (!summary.hasDanger()) {
+            details.append("\nAll 64-bit .so files are 16 KB aligned");
+        }
+        sumSub.setText(details.toString());
+        sumSub.setTextColor(KhStudioTheme.textPrimary(this));
+        sumSub.setTextSize(12f);
+        sumSub.setPadding(0, dp4, 0, 0);
+        summaryCard.addView(sumSub);
+        root.addView(summaryCard);
+
+        // Group entries per ABI folder
+        Map<String, List<SoEntry>> byAbi = new HashMap<>();
+        for (SoEntry e : summary.soEntries) {
+            byAbi.computeIfAbsent(e.abiName, k -> new ArrayList<>()).add(e);
+        }
+
+        for (FolderInspectResult fr : summary.folders) {
+            LinearLayout abiHeader = new LinearLayout(this);
+            abiHeader.setOrientation(LinearLayout.HORIZONTAL);
+            abiHeader.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams ahLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            ahLp.topMargin = dp12;
+            ahLp.bottomMargin = dp6;
+            abiHeader.setLayoutParams(ahLp);
+
+            TextView abiTitle = new TextView(this);
+            abiTitle.setText(fr.abiName);
+            abiTitle.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            abiTitle.setTextColor(KhStudioTheme.textPrimary(this));
+            abiTitle.setTextSize(13f);
+            abiHeader.addView(abiTitle, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView abiMeta = new TextView(this);
+            abiMeta.setText(fr.soCount + " .so • " + KhStudioLibraryAnalyzer.formatBytes(fr.totalBytes));
+            abiMeta.setTextColor(KhStudioTheme.textSecondary(this));
+            abiMeta.setTextSize(11f);
+            abiHeader.addView(abiMeta);
+
+            root.addView(abiHeader);
+            if (fr.missing64BitPair) {
+                TextView pairWarn = new TextView(this);
+                pairWarn.setText("No matching 64-bit ABI folder found");
+                pairWarn.setTextColor(KhStudioTheme.cyanText(this));
+                pairWarn.setTextSize(11f);
+                pairWarn.setPadding(0, 0, 0, dp4);
+                root.addView(pairWarn);
+            }
+
+            List<SoEntry> entries = byAbi.get(fr.abiName);
+            if (entries == null) continue;
+
+            for (SoEntry entry : entries) {
+                SoInspectResult sr = entry.result;
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.VERTICAL);
+                row.setPadding(dp10, dp8, dp10, dp8);
+                LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                rowLp.bottomMargin = dp6;
+                row.setLayoutParams(rowLp);
+
+                int rowStroke = (sr.needs16KbFix() || sr.abiMismatch)
+                        ? KhStudioTheme.redBorder(this) : KhStudioTheme.border(this);
+                row.setBackground(KhStudioTheme.roundRect(KhStudioTheme.surface(this), rowStroke, dp1, dp10));
+
+                LinearLayout topRow = new LinearLayout(this);
+                topRow.setOrientation(LinearLayout.HORIZONTAL);
+                topRow.setGravity(Gravity.CENTER_VERTICAL);
+
+                TextView fileTv = new TextView(this);
+                fileTv.setText(entry.fileName);
+                fileTv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+                fileTv.setTextColor(KhStudioTheme.textPrimary(this));
+                fileTv.setTextSize(12f);
+                topRow.addView(fileTv, new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                TextView pill = new TextView(this);
+                String pillText;
+                int pillFill;
+                int pillStroke;
+                int pillColor;
+                if (!sr.isElf) {
+                    pillText = "NON-ELF";
+                    pillFill = KhStudioTheme.blueBg(this);
+                    pillStroke = KhStudioTheme.blueBorder(this);
+                    pillColor = KhStudioTheme.blueText(this);
+                } else if (sr.abiMismatch) {
+                    pillText = "ABI !";
+                    pillFill = KhStudioTheme.redBg(this);
+                    pillStroke = KhStudioTheme.redBorder(this);
+                    pillColor = KhStudioTheme.redText(this);
+                } else if (sr.needs16KbFix()) {
+                    pillText = "16KB !";
+                    pillFill = KhStudioTheme.redBg(this);
+                    pillStroke = KhStudioTheme.redBorder(this);
+                    pillColor = KhStudioTheme.redText(this);
+                } else if (!sr.is64Bit && !KhStudioLibraryAnalyzer.is64BitAbi(entry.abiName)) {
+                    pillText = "ELF32";
+                    pillFill = KhStudioTheme.cyanBg(this);
+                    pillStroke = KhStudioTheme.cyanBorder(this);
+                    pillColor = KhStudioTheme.cyanText(this);
+                } else {
+                    pillText = "16KB OK";
+                    pillFill = KhStudioTheme.greenBg(this);
+                    pillStroke = KhStudioTheme.greenBorder(this);
+                    pillColor = KhStudioTheme.greenText(this);
+                }
+                pill.setText(pillText);
+                pill.setTextSize(10f);
+                pill.setTypeface(pill.getTypeface(), Typeface.BOLD);
+                pill.setTextColor(pillColor);
+                pill.setPadding(dp8, KhStudioTheme.dp(this, 2), dp8, KhStudioTheme.dp(this, 2));
+                pill.setBackground(KhStudioTheme.roundRect(pillFill, pillStroke, dp1, dp99));
+                LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                pillLp.leftMargin = dp8;
+                topRow.addView(pill, pillLp);
+
+                row.addView(topRow);
+
+                TextView metaTv = new TextView(this);
+                StringBuilder meta = new StringBuilder();
+                meta.append(sr.getElfLabel())
+                        .append(" • ")
+                        .append(KhStudioLibraryAnalyzer.formatBytes(sr.sizeBytes));
+                if (sr.isElf) {
+                    meta.append(" • Align ").append(KhStudioLibraryAnalyzer.formatAlign(sr.minAlign));
+                }
+                metaTv.setText(meta.toString());
+                metaTv.setTextColor(KhStudioTheme.textSecondary(this));
+                metaTv.setTextSize(11f);
+                metaTv.setPadding(0, dp4, 0, 0);
+                row.addView(metaTv);
+
+                if (!TextUtils.isEmpty(sr.detail)) {
+                    TextView detailTv = new TextView(this);
+                    detailTv.setText(sr.detail);
+                    detailTv.setTextColor(KhStudioTheme.textMuted(this));
+                    detailTv.setTextSize(11f);
+                    detailTv.setPadding(0, KhStudioTheme.dp(this, 2), 0, 0);
+                    row.addView(detailTv);
+                }
+
+                root.addView(row);
+            }
+        }
+
+        AlertDialog alert = new MaterialAlertDialogBuilder(this)
+                .setTitle(libName)
+                .setView(scroll)
+                .setPositiveButton("Close", null)
+                .show();
+        tintDialogButtons(alert, KhStudioTheme.accent(this));
+    }
+
+    private void applyCardStyle(MaterialCardView card, boolean enabled, boolean selected, boolean hasDanger) {
         card.setRippleColor(ColorStateList.valueOf(KhStudioTheme.ripple(this)));
         card.setChecked(selected);
         if (selected) {
             card.setCardBackgroundColor(KhStudioTheme.blueBg(this));
             card.setStrokeColor(KhStudioTheme.blueBorder(this));
             card.setStrokeWidth(KhStudioTheme.dp(this, 2));
+        } else if (enabled && hasDanger) {
+            card.setCardBackgroundColor(KhStudioTheme.surface(this));
+            card.setStrokeColor(KhStudioTheme.redBorder(this));
+            card.setStrokeWidth(KhStudioTheme.dp(this, 1));
         } else if (enabled) {
             card.setCardBackgroundColor(KhStudioTheme.surface(this));
             card.setStrokeColor(KhStudioTheme.greenBorder(this));
@@ -602,6 +1036,57 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
 
     public interface OnLocalLibrarySelectedStateChangedListener {
         void invoke(LocalLibrary library);
+    }
+
+    private static final class SoEntry {
+        final String fileName;
+        final String abiName;
+        final SoInspectResult result;
+
+        SoEntry(String fileName, String abiName, SoInspectResult result) {
+            this.fileName = fileName;
+            this.abiName = abiName;
+            this.result = result;
+        }
+    }
+
+    private static final class NativeSummary {
+        final String rootFolderName;
+        final int soCount;
+        final int unaligned16KbCount;
+        final int mismatchCount;
+        final boolean missing64BitPair;
+        final boolean has64Bit;
+        final long totalBytes;
+        final List<FolderInspectResult> folders;
+        final List<SoEntry> soEntries;
+
+        NativeSummary(String rootFolderName, int soCount, int unaligned16KbCount, int mismatchCount,
+                      boolean missing64BitPair, boolean has64Bit, long totalBytes,
+                      List<FolderInspectResult> folders, List<SoEntry> soEntries) {
+            this.rootFolderName = rootFolderName;
+            this.soCount = soCount;
+            this.unaligned16KbCount = unaligned16KbCount;
+            this.mismatchCount = mismatchCount;
+            this.missing64BitPair = missing64BitPair;
+            this.has64Bit = has64Bit;
+            this.totalBytes = totalBytes;
+            this.folders = folders;
+            this.soEntries = soEntries;
+        }
+
+        boolean hasDanger() {
+            return unaligned16KbCount > 0 || mismatchCount > 0;
+        }
+
+        String badgeText() {
+            if (unaligned16KbCount > 0 && mismatchCount > 0) return "16KB & ABI !";
+            if (unaligned16KbCount > 0) return "16KB ! (" + unaligned16KbCount + ")";
+            if (mismatchCount > 0) return "ABI ! (" + mismatchCount + ")";
+            if (missing64BitPair) return "NO 64-BIT";
+            if (!has64Bit) return "32-BIT";
+            return "16KB OK";
+        }
     }
 
     public class LibraryAdapter extends RecyclerView.Adapter<LibraryAdapter.ViewHolder> {
@@ -621,15 +1106,18 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
             var library = localLibraries.get(position);
             String libName = safeName(library);
             boolean isEnabled = isUsedLibrary(libName);
+            NativeSummary summary = nativeSummaries.get(libName);
+            boolean hasDanger = summary != null && summary.hasDanger();
 
             itemBinding.libraryName.setTextColor(KhStudioTheme.textPrimary(ManageLocalLibraryActivity.this));
             itemBinding.librarySize.setTextColor(KhStudioTheme.textSecondary(ManageLocalLibraryActivity.this));
             itemBinding.libraryName.setText(libName);
-            itemBinding.librarySize.setText(library.getSize());
+            itemBinding.librarySize.setText(formatSizeLine(library, summary));
             itemBinding.libraryName.setSelected(true);
 
-            applyCardStyle(itemBinding.card, isEnabled, library.isSelected());
-            applyBadgeStyle(itemBinding.statusBadge, isEnabled);
+            applyCardStyle(itemBinding.card, isEnabled, library.isSelected(), hasDanger);
+            bindBadges(itemBinding.badgeRow, itemBinding.statusBadge, itemBinding.nativeBadge,
+                    libName, isEnabled, summary);
             styleSwitch(itemBinding.materialSwitch, ManageLocalLibraryActivity.this);
 
             itemBinding.card.setOnClickListener(v -> {
@@ -656,8 +1144,9 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
                 itemBinding.materialSwitch.setOnClickListener(v -> {
                     boolean nowChecked = itemBinding.materialSwitch.isChecked();
                     toggleLibraryUsage(libName, nowChecked);
-                    applyCardStyle(itemBinding.card, nowChecked, library.isSelected());
-                    applyBadgeStyle(itemBinding.statusBadge, nowChecked);
+                    applyCardStyle(itemBinding.card, nowChecked, library.isSelected(), hasDanger);
+                    bindBadges(itemBinding.badgeRow, itemBinding.statusBadge, itemBinding.nativeBadge,
+                            libName, nowChecked, summary);
                 });
             } else {
                 itemBinding.materialSwitch.setEnabled(false);
@@ -689,8 +1178,11 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
         private void toggleLocalLibrary(MaterialCardView card, LocalLibrary library,
                                         @Nullable OnLocalLibrarySelectedStateChangedListener listener) {
             String libName = safeName(library);
+            NativeSummary summary = nativeSummaries.get(libName);
+            boolean hasDanger = summary != null && summary.hasDanger();
+
             library.setSelected(!library.isSelected());
-            applyCardStyle(card, isUsedLibrary(libName), library.isSelected());
+            applyCardStyle(card, isUsedLibrary(libName), library.isSelected(), hasDanger);
             if (listener != null) {
                 listener.invoke(library);
             }
@@ -701,7 +1193,7 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
                         .setPositiveButton(R.string.common_word_yes, (dialog, which) -> dialog.dismiss())
                         .setNegativeButton(R.string.common_word_cancel, (dialog, which) -> {
                             library.setSelected(false);
-                            applyCardStyle(card, isUsedLibrary(libName), false);
+                            applyCardStyle(card, isUsedLibrary(libName), false, hasDanger);
                             if (listener != null) {
                                 listener.invoke(library);
                             }
@@ -747,15 +1239,17 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
             var library = filteredLocalLibraries.get(position);
             String libName = safeName(library);
             boolean isEnabled = isUsedLibrary(libName);
+            NativeSummary summary = nativeSummaries.get(libName);
 
             itemBinding.getRoot().setBackground(KhStudioTheme.rippleRect(
                     ManageLocalLibraryActivity.this, Color.TRANSPARENT, Color.TRANSPARENT, 0, 0));
             itemBinding.libraryName.setTextColor(KhStudioTheme.textPrimary(ManageLocalLibraryActivity.this));
             itemBinding.librarySize.setTextColor(KhStudioTheme.textSecondary(ManageLocalLibraryActivity.this));
             itemBinding.libraryName.setText(libName);
-            itemBinding.librarySize.setText(library.getSize());
+            itemBinding.librarySize.setText(formatSizeLine(library, summary));
             itemBinding.libraryName.setSelected(true);
-            applyBadgeStyle(itemBinding.statusBadge, isEnabled);
+            bindBadges(itemBinding.badgeRow, itemBinding.statusBadge, itemBinding.nativeBadge,
+                    libName, isEnabled, summary);
             styleSwitch(itemBinding.materialSwitch, ManageLocalLibraryActivity.this);
 
             itemBinding.materialSwitch.setChecked(isEnabled);
@@ -766,7 +1260,8 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
                 itemBinding.materialSwitch.setOnClickListener(v -> {
                     boolean nowChecked = itemBinding.materialSwitch.isChecked();
                     toggleLibraryUsage(libName, nowChecked);
-                    applyBadgeStyle(itemBinding.statusBadge, nowChecked);
+                    bindBadges(itemBinding.badgeRow, itemBinding.statusBadge, itemBinding.nativeBadge,
+                            libName, nowChecked, summary);
                     adapter.notifyLibraryChangedByName(libName);
                 });
             } else {
@@ -789,7 +1284,12 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
                 filteredLocalLibraries.addAll(localLibraries);
             } else {
                 for (LocalLibrary library : localLibraries) {
-                    if (safeName(library).toLowerCase(Locale.ROOT).contains(q)) {
+                    String name = safeName(library);
+                    NativeSummary summary = nativeSummaries.get(name);
+                    boolean matchesName = name.toLowerCase(Locale.ROOT).contains(q);
+                    boolean matches16Kb = ("16kb".equals(q) || "unaligned".equals(q))
+                            && summary != null && summary.unaligned16KbCount > 0;
+                    if (matchesName || matches16Kb) {
                         filteredLocalLibraries.add(library);
                     }
                 }
