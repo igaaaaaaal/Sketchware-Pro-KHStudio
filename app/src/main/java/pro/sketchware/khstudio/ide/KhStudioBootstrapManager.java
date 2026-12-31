@@ -309,6 +309,74 @@ public class KhStudioBootstrapManager {
         }
     }
 
+    private static final String[] LEGACY_PREFIXES = new String[]{
+            "/data/data/com.termux/files/usr",
+            "/data/user/0/com.termux/files/usr"
+    };
+
+    private static void fixKnownSymlinksAndMaybeScan(File prefixDir, String prefix) {
+        fixDirSymlinks(new File(prefixDir, "etc/apt/trusted.gpg.d"), prefix, false);
+        fixDirSymlinks(new File(prefixDir, "share/pacman/keyrings"), prefix, false);
+        fixDirSymlinks(new File(prefixDir, "bin"), prefix, false);
+
+        File marker = new File(prefixDir, ".khstudio_symlinks_v1");
+        boolean scanned = false;
+        if (marker.isFile()) {
+            try (java.io.FileInputStream fis = new java.io.FileInputStream(marker)) {
+                byte[] buf = new byte[256];
+                int n = fis.read(buf);
+                if (n > 0) {
+                    String saved = new String(buf, 0, n, StandardCharsets.UTF_8).trim();
+                    scanned = prefix.equals(saved);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        if (!scanned) {
+            fixDirSymlinks(prefixDir, prefix, true);
+            try (FileOutputStream fos = new FileOutputStream(marker)) {
+                fos.write(prefix.getBytes(StandardCharsets.UTF_8));
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private static void fixDirSymlinks(File dir, String prefix, boolean recursive) {
+        if (dir == null || !dir.isDirectory()) return;
+        File[] children = dir.listFiles();
+        if (children == null) return;
+        for (File f : children) {
+            String path = f.getAbsolutePath();
+            try {
+                android.system.StructStat st = android.system.Os.lstat(path);
+                if (android.system.OsConstants.S_ISLNK(st.st_mode)) {
+                    String target = android.system.Os.readlink(path);
+                    String newTarget = rewriteLegacyPrefix(target, prefix);
+                    if (newTarget != null) {
+                        android.system.Os.unlink(path);
+                        android.system.Os.symlink(newTarget, path);
+                    }
+                } else if (recursive && android.system.OsConstants.S_ISDIR(st.st_mode)) {
+                    fixDirSymlinks(f, prefix, true);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private static String rewriteLegacyPrefix(String target, String prefix) {
+        if (target == null || prefix == null) return null;
+        for (String oldPrefix : LEGACY_PREFIXES) {
+            if (target.equals(oldPrefix)) {
+                return prefix;
+            }
+            if (target.startsWith(oldPrefix + "/")) {
+                return prefix + target.substring(oldPrefix.length());
+            }
+        }
+        return null;
+    }
+
     private static void writeAptConfig(File prefixDir, File homeDir) {
         try {
             File aptDir = new File(prefixDir, "etc/apt");
@@ -350,6 +418,7 @@ public class KhStudioBootstrapManager {
 
             patchScriptPrefix(new File(prefixDir, "bin/apt-key"), p);
             patchScriptPrefix(new File(prefixDir, "bin/pkg"), p);
+            fixKnownSymlinksAndMaybeScan(prefixDir, p);
 
             File profile = new File(homeDir, ".bashrc");
             if (!profile.exists()) {
