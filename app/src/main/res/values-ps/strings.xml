@@ -888,7 +888,7 @@ ACTION_VIEW
     <string name="msg_merge_and_skip">يوځای کول او پرېښودل</string>
     <string name="msg_merge_and_replace">يوځای کول او بدلول</string>
     <string name="msg_color_hex_code">د رنګ هیکس کوډ</string>
-    <string name="msg_the_generated_aab_file_must">"جوړه شوې .aab دوتنه باید لاسلیک شي.\nخپل کېسټور (keystore) /Internal storage/khstudio/keystore/release_key.jks ته کاپي کړئ او د الیاس پټنوم دننه کړئ."</string>
+    <string name="msg_the_generated_aab_file_must">"جوړه شوې .aab دوتنه باید لاسلیک شي.\nخپل کېسټور (keystore) /Internal storage/.khstudio/keystore/release_key.jks ته کاپي کړئ او د الیاس پټنوم دننه کړئ."</string>
     <string name="common_word_understood">"پوه شوم"</string>
     <string name="title_finished_exporting_aab">"د AAB صادرول پای ته ورسېدل"</string>
     <string name="msg_click_on_confirm_to_delete">"د ټاکل شوي پېښې د ړنګولو لپاره په تایید کلیک وکړئ."</string>

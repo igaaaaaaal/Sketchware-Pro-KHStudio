@@ -874,7 +874,7 @@ ACTION_VIEW
     <string name="msg_merge_and_skip">Birleştir ve Atla</string>
     <string name="msg_merge_and_replace">Birleştir ve Değiştir</string>
     <string name="msg_color_hex_code">Renk hex kodu</string>
-    <string name="msg_the_generated_aab_file_must">"Oluşturulan .aab dosyası imzalanmalıdır.\nAnahtar deponuzu /Internal storage/khstudio/keystore/release_key.jks konumuna kopyalayın ve alias'ın parolasını girin."</string>
+    <string name="msg_the_generated_aab_file_must">"Oluşturulan .aab dosyası imzalanmalıdır.\nAnahtar deponuzu /Internal storage/.khstudio/keystore/release_key.jks konumuna kopyalayın ve alias'ın parolasını girin."</string>
     <string name="common_word_understood">"Anladım"</string>
     <string name="title_finished_exporting_aab">"AAB dışa aktarımı tamamlandı"</string>
     <string name="msg_click_on_confirm_to_delete">"Seçili olayı silmek için Onayla'ya dokunun."</string>

@@ -924,7 +924,7 @@ ACTION_VIEW
     <string name="msg_merge_and_skip">ادغام و رد کردن</string>
     <string name="msg_merge_and_replace">ادغام و جایگزینی</string>
     <string name="msg_color_hex_code">کد رنگ هگزادسیمال</string>
-    <string name="msg_the_generated_aab_file_must">"فایل .aab تولیدشده باید امضا شود.\nکلید ذخیره‌سازی خود را در /Internal storage/khstudio/keystore/release_key.jks کپی کنید و رمز عبور alias را وارد کنید."</string>
+    <string name="msg_the_generated_aab_file_must">"فایل .aab تولیدشده باید امضا شود.\nکلید ذخیره‌سازی خود را در /Internal storage/.khstudio/keystore/release_key.jks کپی کنید و رمز عبور alias را وارد کنید."</string>
     <string name="common_word_understood">"متوجه شدم"</string>
     <string name="title_finished_exporting_aab">"صدور AAB کامل شد"</string>
     <string name="msg_click_on_confirm_to_delete">"روی تأیید کلیک کنید تا رویداد انتخاب‌شده حذف شود."</string>

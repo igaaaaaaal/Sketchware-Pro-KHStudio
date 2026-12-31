@@ -20,7 +20,7 @@ public final class StrongKeyStoreCreator {
     public static final int KEY_SIZE_BITS = 2048;
     public static final String CERT_SIGNATURE_ALGORITHM = "SHA256withRSA";
     public static final int DEFAULT_VALIDITY_YEARS = 25;
-    public static final String DEFAULT_DN = "CN=Android, OU=Dev, O=Sketchware, L=Jakarta, ST=JK, C=ID";
+    public static final String DEFAULT_DN = "CN=Android, OU=Dev, O=KHStudio, L=Jakarta, ST=JK, C=ID";
 
     private static final long MILLIS_PER_DAY = 1000L * 60L * 60L * 24L;
     private static final long MILLIS_PER_YEAR = MILLIS_PER_DAY * 365L;

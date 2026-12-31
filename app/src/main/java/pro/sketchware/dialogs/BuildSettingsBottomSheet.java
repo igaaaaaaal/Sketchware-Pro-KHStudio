@@ -531,7 +531,7 @@ public class BuildSettingsBottomSheet extends BottomSheetDialogFragment {
                 if (keystores.isEmpty()) {
                     new MaterialAlertDialogBuilder(requireContext())
                             .setTitle("Release Key Belum Ada")
-                            .setMessage("Belum ada file keystore di sketchware/keystore/. Buat keystore rilis dulu?")
+                            .setMessage("Belum ada file keystore di .khstudio/keystore/. Buat keystore rilis dulu?")
                             .setNegativeButton("Batal", null)
                             .setPositiveButton("Buat Keystore", (dlg, w) -> {
                                 dismiss();

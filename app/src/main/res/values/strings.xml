@@ -929,7 +929,7 @@ ACTION_VIEW
     <string name="msg_merge_and_skip">Merge and Skip</string>
     <string name="msg_merge_and_replace">Merge and Replace</string>
     <string name="msg_color_hex_code">Color hex code</string>
-    <string name="msg_the_generated_aab_file_must">"The generated .aab file must be signed.\nCopy your keystore to /Internal storage/khstudio/keystore/release_key.jks and enter the alias' password."</string>
+    <string name="msg_the_generated_aab_file_must">"The generated .aab file must be signed.\nCopy your keystore to /Internal storage/.khstudio/keystore/release_key.jks and enter the alias' password."</string>
     <string name="common_word_understood">"Understood"</string>
     <string name="title_finished_exporting_aab">"Finished exporting AAB"</string>
     <string name="msg_click_on_confirm_to_delete">"Click on Confirm to delete the selected Event."</string>

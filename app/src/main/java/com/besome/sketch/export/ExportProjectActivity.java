@@ -472,7 +472,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
             confirmationDialog.setTitle(R.string.common_word_important_note);
             confirmationDialog.setMessage("""
                     To sign an APK, you need a keystore. Use your already created one, and copy it to \
-                    /Internal storage/khstudio/keystore/release_key.jks and enter the alias's password.
+                    /Internal storage/.khstudio/keystore/release_key.jks and enter the alias's password.
                     
                     Note that this only signs your APK using signing scheme V1, to target Android 11+ for example, \
                     use a 3rd-party tool (for now).""");

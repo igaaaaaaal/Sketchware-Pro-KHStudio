@@ -11,8 +11,8 @@ public class wq {
 
     public static final String A = "sketchware" + File.separator + "localization" + File.separator + "strings_provided.xml";
     public static final String B = "sketchware" + File.separator + "signed_apk";
-    public static final String C = "sketchware" + File.separator + "keystore";
-    public static final String D = "sketchware" + File.separator + "keystore" + File.separator + "release_key.jks";
+    public static final String C = ".khstudio" + File.separator + "keystore";
+    public static final String D = ".khstudio" + File.separator + "keystore" + File.separator + "release_key.jks";
     public static final String a = ".khstudio" + File.separator + "libs";
     public static final String b = ".khstudio" + File.separator + "mysc";
     public static final String c = ".khstudio" + File.separator + "mysc" + File.separator + "list";
