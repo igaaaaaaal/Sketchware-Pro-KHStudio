@@ -125,7 +125,13 @@ public class MainDrawer extends NavigationView {
 
         // 1. Header
         ViewGroup headerView = (ViewGroup) LayoutInflater.from(ctx).inflate(R.layout.main_drawer_header, drawerRoot, false);
-        headerView.findViewById(R.id.status_bar_overlapper).setMinimumHeight(UI.getStatusBarHeight(ctx));
+        View overlapper = headerView.findViewById(R.id.status_bar_overlapper);
+        if (overlapper != null) {
+            overlapper.setVisibility(View.GONE);
+        }
+        Insetter.builder()
+                .padding(WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout(), Side.TOP)
+                .applyToView(headerView);
         styleHeader(ctx, headerView);
         drawerRoot.addView(headerView);
 
@@ -446,7 +452,10 @@ public class MainDrawer extends NavigationView {
         dotLp.setMarginEnd(KhStudioTheme.dp(ctx, 7));
         inner.addView(footerStatusDot, dotLp);
 
-        String ver = getAppVersionName(ctx);
+        String ver = getAppVersionName(ctx).trim();
+        while (ver.startsWith("v") || ver.startsWith("V")) {
+            ver = ver.substring(1).trim();
+        }
         TextView versionLabel = new TextView(ctx);
         versionLabel.setText(TextUtils.isEmpty(ver) ? "KHStudio Code" : "KHStudio v" + ver);
         versionLabel.setTextColor(KhStudioTheme.textSecondary(ctx));
