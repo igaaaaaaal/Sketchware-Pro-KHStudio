@@ -353,7 +353,7 @@ public class KhStudioBootstrapManager {
                     String target = android.system.Os.readlink(path);
                     String newTarget = rewriteLegacyPrefix(target, prefix);
                     if (newTarget != null) {
-                        android.system.Os.unlink(path);
+                        android.system.Os.remove(path);
                         android.system.Os.symlink(newTarget, path);
                     }
                 } else if (recursive && android.system.OsConstants.S_ISDIR(st.st_mode)) {
