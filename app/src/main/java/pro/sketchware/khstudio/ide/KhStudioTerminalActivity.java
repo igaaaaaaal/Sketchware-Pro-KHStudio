@@ -480,6 +480,9 @@ public class KhStudioTerminalActivity extends AppCompatActivity implements Termi
                 : Environment.getExternalStorageDirectory().getAbsolutePath();
 
         boolean hasLinux = KhStudioBootstrapManager.isInstalled(this);
+        if (hasLinux) {
+            KhStudioBootstrapManager.ensureRuntimeConfig(this);
+        }
         String prefix = KhStudioBootstrapManager.getPrefixDir(this).getAbsolutePath();
         String home = KhStudioBootstrapManager.getHomeDir(this).getAbsolutePath();
         String shell = hasLinux ? KhStudioBootstrapManager.getBashFile(this).getAbsolutePath() : "/system/bin/sh";
@@ -490,6 +493,9 @@ public class KhStudioTerminalActivity extends AppCompatActivity implements Termi
                         "PREFIX=" + prefix,
                         "APT_CONFIG=" + prefix + "/etc/apt/khstudio-apt.conf",
                         "TMPDIR=" + prefix + "/tmp",
+                        "SSL_CERT_FILE=" + prefix + "/etc/tls/cert.pem",
+                        "CURL_CA_BUNDLE=" + prefix + "/etc/tls/cert.pem",
+                        "SSL_CERT_DIR=" + prefix + "/etc/tls/certs",
                         "LD_LIBRARY_PATH=" + prefix + "/lib",
                         "PATH=" + prefix + "/bin:" + prefix + "/bin/applets:/system/bin:/system/xbin",
                         "TERM=xterm-256color",

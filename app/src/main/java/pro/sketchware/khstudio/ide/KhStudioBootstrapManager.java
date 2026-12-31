@@ -278,27 +278,87 @@ public class KhStudioBootstrapManager {
         }
     }
 
+    public static void ensureRuntimeConfig(android.content.Context ctx) {
+        try {
+            if (!isInstalled(ctx)) return;
+            writeAptConfig(getPrefixDir(ctx), getHomeDir(ctx));
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void patchScriptPrefix(File f, String prefix) {
+        try {
+            if (f == null || !f.isFile() || f.length() == 0 || f.length() > 128 * 1024) return;
+            boolean wasExec = f.canExecute();
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            try (java.io.FileInputStream fis = new java.io.FileInputStream(f)) {
+                int n;
+                while ((n = fis.read(buf)) != -1) out.write(buf, 0, n);
+            }
+            String text = out.toString("UTF-8");
+            if (!text.startsWith("#!")) return;
+            String oldPrefix = "/data/data/com.termux/files/usr";
+            if (!text.contains(oldPrefix)) return;
+            String patched = text.replace(oldPrefix, prefix);
+            try (FileOutputStream fos = new FileOutputStream(f)) {
+                fos.write(patched.getBytes(StandardCharsets.UTF_8));
+            }
+            if (wasExec) chmod(f, 0755);
+        } catch (Exception ignored) {
+        }
+    }
+
     private static void writeAptConfig(File prefixDir, File homeDir) {
         try {
             File aptDir = new File(prefixDir, "etc/apt");
             if (!aptDir.exists()) aptDir.mkdirs();
+            new File(prefixDir, "tmp").mkdirs();
+            new File(prefixDir, "var/log/apt").mkdirs();
+            new File(prefixDir, "var/lib/apt/lists/partial").mkdirs();
+            new File(prefixDir, "var/cache/apt/archives/partial").mkdirs();
+
             String p = prefixDir.getAbsolutePath();
-            String cfg = ""
-                    + "Dir \"" + p + "\";\n"
-                    + "Dir::State \"" + p + "/var/lib/apt\";\n"
-                    + "Dir::Cache \"" + p + "/var/cache/apt\";\n"
-                    + "Dir::Etc \"" + p + "/etc/apt\";\n"
-                    + "Dir::Bin::Methods \"" + p + "/lib/apt/methods\";\n"
-                    + "Dir::Bin::dpkg \"" + p + "/bin/dpkg\";\n"
-                    + "DPkg::Options { \"--admindir=" + p + "/var/lib/dpkg\"; };\n";
-            try (FileOutputStream fos = new FileOutputStream(new File(aptDir, "khstudio-apt.conf"))) {
-                fos.write(cfg.getBytes(StandardCharsets.UTF_8));
+            StringBuilder cfg = new StringBuilder();
+            cfg.append("Dir \"").append(p).append("\";\n")
+               .append("Dir::State \"").append(p).append("/var/lib/apt\";\n")
+               .append("Dir::State::lists \"").append(p).append("/var/lib/apt/lists\";\n")
+               .append("Dir::State::status \"").append(p).append("/var/lib/dpkg/status\";\n")
+               .append("Dir::Cache \"").append(p).append("/var/cache/apt\";\n")
+               .append("Dir::Cache::archives \"").append(p).append("/var/cache/apt/archives\";\n")
+               .append("Dir::Etc \"").append(p).append("/etc/apt\";\n")
+               .append("Dir::Etc::trusted \"").append(p).append("/etc/apt/trusted.gpg\";\n")
+               .append("Dir::Etc::trustedparts \"").append(p).append("/etc/apt/trusted.gpg.d\";\n")
+               .append("Dir::Log \"").append(p).append("/var/log/apt\";\n")
+               .append("Dir::Bin::Methods \"").append(p).append("/lib/apt/methods\";\n")
+               .append("Dir::Bin::dpkg \"").append(p).append("/bin/dpkg\";\n")
+               .append("Dir::Bin::apt-key \"").append(p).append("/bin/apt-key\";\n");
+            if (new File(prefixDir, "bin/gpgv").exists()) {
+                cfg.append("Dir::Bin::gpgv \"").append(p).append("/bin/gpgv\";\n");
             }
+            cfg.append("DPkg::Options { \"--admindir=").append(p).append("/var/lib/dpkg\"; };\n");
+            if (new File(prefixDir, "etc/tls/cert.pem").exists()) {
+                cfg.append("Acquire::https::CAInfo \"").append(p).append("/etc/tls/cert.pem\";\n");
+            }
+            if (new File(prefixDir, "etc/tls/certs").exists()) {
+                cfg.append("Acquire::https::CAPath \"").append(p).append("/etc/tls/certs\";\n");
+            }
+
+            try (FileOutputStream fos = new FileOutputStream(new File(aptDir, "khstudio-apt.conf"))) {
+                fos.write(cfg.toString().getBytes(StandardCharsets.UTF_8));
+            }
+
+            patchScriptPrefix(new File(prefixDir, "bin/apt-key"), p);
+            patchScriptPrefix(new File(prefixDir, "bin/pkg"), p);
+
             File profile = new File(homeDir, ".bashrc");
             if (!profile.exists()) {
                 String rc = "export PREFIX=\"" + p + "\"\n"
                         + "export APT_CONFIG=\"" + p + "/etc/apt/khstudio-apt.conf\"\n"
-                        + "export TMPDIR=\"" + p + "/tmp\"\n";
+                        + "export TMPDIR=\"" + p + "/tmp\"\n"
+                        + "export SSL_CERT_FILE=\"" + p + "/etc/tls/cert.pem\"\n"
+                        + "export CURL_CA_BUNDLE=\"" + p + "/etc/tls/cert.pem\"\n"
+                        + "export SSL_CERT_DIR=\"" + p + "/etc/tls/certs\"\n";
                 try (FileOutputStream fos = new FileOutputStream(profile)) {
                     fos.write(rc.getBytes(StandardCharsets.UTF_8));
                 }
