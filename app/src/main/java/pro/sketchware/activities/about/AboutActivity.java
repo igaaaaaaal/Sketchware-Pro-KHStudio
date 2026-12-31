@@ -26,6 +26,7 @@ import pro.sketchware.activities.about.fragments.TeamFragment;
 import pro.sketchware.activities.about.models.AboutAppViewModel;
 import pro.sketchware.activities.about.models.AboutResponseModel;
 import pro.sketchware.databinding.ActivityAboutAppBinding;
+import pro.sketchware.khstudio.ide.KhStudioTheme;
 import pro.sketchware.utility.Network;
 
 public class AboutActivity extends BaseAppCompatActivity {
@@ -67,6 +68,27 @@ public class AboutActivity extends BaseAppCompatActivity {
         new TabLayoutMediator(binding.tabLayout, binding.viewPager, (tab, position) -> tab.setText(tabTitles[position])).attach();
 
         // discordButton disembunyikan di KHStudio Code
+        binding.getRoot().setBackgroundColor(KhStudioTheme.bg(this));
+        binding.toolbar.setBackgroundColor(KhStudioTheme.consoleBg(this));
+        binding.toolbar.setTitleTextColor(KhStudioTheme.textPrimary(this));
+        android.graphics.drawable.Drawable navIcon = binding.toolbar.getNavigationIcon();
+        if (navIcon != null) {
+            navIcon = androidx.core.graphics.drawable.DrawableCompat.wrap(navIcon.mutate());
+            androidx.core.graphics.drawable.DrawableCompat.setTint(navIcon, KhStudioTheme.textPrimary(this));
+            binding.toolbar.setNavigationIcon(navIcon);
+        }
+        android.view.ViewParent toolbarParent = binding.toolbar.getParent();
+        if (toolbarParent instanceof android.view.View && toolbarParent != binding.getRoot()) {
+            android.view.View tp = (android.view.View) toolbarParent;
+            if (tp.getClass().getSimpleName().contains("AppBar")) {
+                tp.setBackgroundColor(KhStudioTheme.consoleBg(this));
+            }
+        }
+        binding.tabLayout.setBackgroundColor(KhStudioTheme.consoleBg(this));
+        binding.tabLayout.setTabTextColors(KhStudioTheme.textMuted(this), KhStudioTheme.blueText(this));
+        binding.tabLayout.setSelectedTabIndicatorColor(KhStudioTheme.accent(this));
+        binding.tabLayout.setTabRippleColor(android.content.res.ColorStateList.valueOf(KhStudioTheme.blueBg(this)));
+        binding.viewPager.setBackgroundColor(KhStudioTheme.bg(this));
 
         String toSelect = getIntent().getStringExtra("select");
         if (toSelect != null) {
@@ -95,7 +117,9 @@ public class AboutActivity extends BaseAppCompatActivity {
                 + "  {\"user_username\": \"Toriq\", \"description\": \"KHStudio Code Team\", \"user_img\": \"\", \"is_core_team\": false, \"is_active\": true},"
                 + "  {\"user_username\": \"Faqih\", \"description\": \"KHStudio Code Team\", \"user_img\": \"\", \"is_core_team\": false, \"is_active\": true},"
                 + "  {\"user_username\": \"Adam\", \"description\": \"KHStudio Code Team\", \"user_img\": \"\", \"is_core_team\": false, \"is_active\": true},"
-                + "  {\"user_username\": \"Dimas\", \"description\": \"KHStudio Code Team\", \"user_img\": \"\", \"is_core_team\": false, \"is_active\": true}"
+                + "  {\"user_username\": \"Dimas\", \"description\": \"KHStudio Code Team\", \"user_img\": \"\", \"is_core_team\": false, \"is_active\": true},"
+                + "  {\"user_username\": \"Zhulham\", \"description\": \"KHStudio Code Team\", \"user_img\": \"\", \"is_core_team\": false, \"is_active\": true},"
+                + "  {\"user_username\": \"Yasrin\", \"description\": \"KHStudio Code Team\", \"user_img\": \"\", \"is_core_team\": false, \"is_active\": true}"
                 + "],"
                 + "\"changelog\": ["
                 + "  {\"title\": \"KHStudio Code\", \"description\": \"Custom IDE rebrand with .khstudio storage migration and .khs backup support.\", \"releaseDate\": 1798243200000, \"isBeta\": false, \"isTitled\": true}"
