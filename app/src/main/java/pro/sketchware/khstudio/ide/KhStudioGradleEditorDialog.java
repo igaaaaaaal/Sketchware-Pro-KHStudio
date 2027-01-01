@@ -118,9 +118,9 @@ public class KhStudioGradleEditorDialog {
         title.setSingleLine(true);
         titleRow.addView(title);
 
-        int badgeColor = isDraft ? amberColor : accent;
-        int badgeStroke = isDraft ? withAlpha(amberColor, 0x55) : KhStudioTheme.blueBorder(activity);
-        TextView badge = makePillBadge(activity, isDraft ? "Draft" : "Direct",
+        int badgeColor = greenColor;
+        int badgeStroke = KhStudioTheme.greenBorder(activity);
+        TextView badge = makePillBadge(activity, "Auto-merge",
                 withAlpha(badgeColor, 0x1A), badgeColor, badgeStroke, d1);
         LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -292,7 +292,7 @@ public class KhStudioGradleEditorDialog {
             }
             lineNumbers.setText(sb.toString());
             statusBar.setText("GRADLE  •  UTF-8  •  " + count + " lines  •  " + deps + " deps"
-                    + (isDraft ? "  •  Belum sync" : "")
+                    + "  •  Auto-merge"
                     + (dirty[0] ? "  •  Unsaved" : ""));
         };
 
@@ -403,7 +403,7 @@ public class KhStudioGradleEditorDialog {
             String content = editor.getText() != null ? editor.getText().toString() : "";
             if (writeFile(gradleFile, content)) {
                 dirty[0] = false;
-                Toast.makeText(activity, "Tersimpan ke " + gradleFile.getName(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, "Tersimpan (otomatis di-merge saat build)", Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
             } else {
                 Toast.makeText(activity, "Gagal menyimpan file", Toast.LENGTH_SHORT).show();
@@ -439,9 +439,97 @@ public class KhStudioGradleEditorDialog {
 
     private static File resolveGradleFile(String scId) {
         String id = TextUtils.isEmpty(scId) ? "000" : scId;
-        File base = new File(Environment.getExternalStorageDirectory(), ".khstudio/mysc/" + id + "/app/build.gradle");
-        if (base.exists()) return base;
-        return new File(Environment.getExternalStorageDirectory(), ".khstudio/data/" + id + "/dependencies_khstudio.gradle");
+        return new File(Environment.getExternalStorageDirectory(),
+                ".khstudio/data/" + id + "/dependencies_khstudio.gradle");
+    }
+
+    public static String mergeOverlay(String scId, String baseGradle) {
+        if (TextUtils.isEmpty(baseGradle) || TextUtils.isEmpty(scId)) return baseGradle;
+        File overlayFile = resolveGradleFile(scId);
+        if (!overlayFile.isFile()) return baseGradle;
+        String overlay = readFile(overlayFile);
+        if (TextUtils.isEmpty(overlay.trim())) return baseGradle;
+
+        try {
+            java.util.List<String> repoLines = extractBlockLines(overlay, "repositories");
+            java.util.List<String> depLines = extractBlockLines(overlay, "dependencies");
+            if (repoLines.isEmpty() && depLines.isEmpty()) return baseGradle;
+
+            String result = baseGradle;
+            if (!repoLines.isEmpty()) {
+                result = injectIntoBlock(result, "repositories", "KHStudio Gradle Repositories", repoLines);
+            }
+            if (!depLines.isEmpty()) {
+                result = injectIntoBlock(result, "dependencies", "KHStudio Gradle Dependencies", depLines);
+            }
+            return result;
+        } catch (Throwable t) {
+            android.util.Log.w("KHGradleOverlay", "Skip invalid overlay: " + t.getMessage());
+            return baseGradle;
+        }
+    }
+
+    private static java.util.List<String> extractBlockLines(String src, String blockName) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        Matcher m = Pattern.compile("\\b" + Pattern.quote(blockName) + "\\s*\\{").matcher(src);
+        while (m.find()) {
+            int open = m.end() - 1;
+            int depth = 1;
+            int i = open + 1;
+            while (i < src.length() && depth > 0) {
+                char c = src.charAt(i);
+                if (c == '{') depth++;
+                else if (c == '}') depth--;
+                i++;
+            }
+            if (depth == 0) {
+                String body = src.substring(open + 1, i - 1);
+                for (String raw : body.split("\n")) {
+                    String t = raw.trim();
+                    if (!t.isEmpty() && !t.startsWith("//")) {
+                        out.add(t);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    private static String injectIntoBlock(String base, String blockName, String label, java.util.List<String> lines) {
+        java.util.List<String> toAdd = new java.util.ArrayList<>();
+        String compactBase = base.replaceAll("\\s+", "");
+        for (String line : lines) {
+            String compactLine = line.replaceAll("\\s+", "");
+            if (!compactBase.contains(compactLine)) {
+                toAdd.add(line);
+            }
+        }
+        if (toAdd.isEmpty()) return base;
+
+        StringBuilder block = new StringBuilder();
+        block.append("    // ").append(label).append("\n");
+        for (String line : toAdd) {
+            block.append("    ").append(line).append("\n");
+        }
+        block.append("    // /").append(label).append("\n");
+
+        Matcher m = Pattern.compile("\\b" + Pattern.quote(blockName) + "\\s*\\{").matcher(base);
+        if (m.find()) {
+            int open = m.end() - 1;
+            int depth = 1;
+            int i = open + 1;
+            while (i < base.length() && depth > 0) {
+                char c = base.charAt(i);
+                if (c == '{') depth++;
+                else if (c == '}') depth--;
+                i++;
+            }
+            if (depth == 0) {
+                int closePos = i - 1;
+                return base.substring(0, closePos) + "\n" + block + base.substring(closePos);
+            }
+        }
+        return base + "\n" + blockName + " {\n" + block + "}\n";
     }
 
     private static void addChip(Activity activity, LinearLayout parent, String label, EditText target,
