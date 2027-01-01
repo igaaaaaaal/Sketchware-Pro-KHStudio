@@ -69,7 +69,9 @@
             android:layout_marginBottom="8dp"
             android:hint="@string/msg_search_for_libraries"
             app:defaultMarginsEnabled="false"
-            app:navigationIcon="?attr/homeAsUpIndicator" />
+            app:navigationIcon="?attr/homeAsUpIndicator"
+            app:strokeColor="#1F888888"
+            app:strokeWidth="1dp" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout

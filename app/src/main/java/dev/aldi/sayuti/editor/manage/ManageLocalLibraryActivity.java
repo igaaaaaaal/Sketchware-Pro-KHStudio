@@ -414,6 +414,38 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
         super.onDestroy();
     }
 
+    private static void applySearchBarStroke(
+            com.google.android.material.search.SearchBar bar, int strokeColor, float strokeWidth) {
+        if (applyStrokeToDrawable(bar.getBackground(), strokeColor, strokeWidth)) {
+            return;
+        }
+        try {
+            bar.setStrokeWidth(strokeWidth);
+            bar.setStrokeColor(strokeColor);
+        } catch (NullPointerException ignored) {
+        }
+    }
+
+    private static boolean applyStrokeToDrawable(Drawable drawable, int strokeColor, float strokeWidth) {
+        if (drawable instanceof com.google.android.material.shape.MaterialShapeDrawable) {
+            ((com.google.android.material.shape.MaterialShapeDrawable) drawable)
+                    .setStroke(strokeWidth, android.content.res.ColorStateList.valueOf(strokeColor));
+            return true;
+        }
+        if (drawable instanceof android.graphics.drawable.LayerDrawable) {
+            android.graphics.drawable.LayerDrawable layer =
+                    (android.graphics.drawable.LayerDrawable) drawable;
+            boolean applied = false;
+            for (int i = 0; i < layer.getNumberOfLayers(); i++) {
+                if (applyStrokeToDrawable(layer.getDrawable(i), strokeColor, strokeWidth)) {
+                    applied = true;
+                }
+            }
+            return applied;
+        }
+        return false;
+    }
+
     private void applyKhStudioTheme() {
         KhStudioTheme.applySystemBars(getWindow(), this);
 
@@ -434,8 +466,7 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
         binding.appBarLayout.setStatusBarForeground(new ColorDrawable(bg));
 
         binding.searchBar.setBackgroundColor(surface);
-        binding.searchBar.setStrokeColor(border);
-        binding.searchBar.setStrokeWidth(KhStudioTheme.dp(this, 1));
+        applySearchBarStroke(binding.searchBar, border, KhStudioTheme.dp(this, 1));
         Drawable navIcon = binding.searchBar.getNavigationIcon();
         if (navIcon != null) {
             navIcon = DrawableCompat.wrap(navIcon.mutate());
