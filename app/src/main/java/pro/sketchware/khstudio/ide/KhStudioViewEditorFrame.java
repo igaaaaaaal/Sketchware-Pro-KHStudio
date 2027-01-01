@@ -1,5 +1,8 @@
 package pro.sketchware.khstudio.ide;
 
+import android.graphics.Outline;
+import android.view.ViewOutlineProvider;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -151,16 +154,24 @@ public final class KhStudioViewEditorFrame {
         float screenRight = screenLeft + drawW;
         float screenBottom = screenTop + drawH;
 
+        // Clamp radius agar selalu proporsional terhadap layar mini
+        float maxR = Math.min(drawW, drawH) * 0.14f;
+        float clampedInnerR = Math.min(innerR, maxR);
+        float clampedOuterR = clampedInnerR + bezel;
+
         float curY = screenTop;
         if (showStatus) {
             placeBand(bgStatus, screenLeft, curY, scale);
+            clipBand(bgStatus, 0f, drawW, drawH, clampedInnerR, scale);
             curY += sh * scale;
         }
         if (showToolbar) {
             placeBand(toolbar, screenLeft, curY, scale);
+            clipBand(toolbar, curY - screenTop, drawW, drawH, clampedInnerR, scale);
             curY += th * scale;
         }
         placeBand(viewPane, screenLeft, curY, scale);
+        clipBand(viewPane, curY - screenTop, drawW, drawH, clampedInnerR, scale);
 
         // Pastikan aa tidak muncul sebagai kotak putih nyasar
         if (aa != null) {
@@ -168,11 +179,6 @@ public final class KhStudioViewEditorFrame {
             aa.setElevation(0f);
             aa.setVisibility(View.INVISIBLE);
         }
-
-        // Clamp radius agar selalu proporsional terhadap layar mini
-        float maxR = Math.min(drawW, drawH) * 0.14f;
-        float clampedInnerR = Math.min(innerR, maxR);
-        float clampedOuterR = clampedInnerR + bezel;
 
         backdrop.update(screenLeft, screenTop, screenRight, screenBottom, clampedInnerR);
 
@@ -405,6 +411,73 @@ public final class KhStudioViewEditorFrame {
             float gy = screenRect.bottom - 5.5f * dip;
             auxRect.set(cx - gw / 2f, gy, cx + gw / 2f, gy + gh);
             canvas.drawRoundRect(auxRect, gh / 2f, gh / 2f, gesturePaint);
+        }
+    }
+
+    private static void clipBand(
+            View view,
+            float offsetTopScreen,
+            float drawWScreen,
+            float drawHScreen,
+            float radiusScreen,
+            float fallbackScale
+    ) {
+        if (view == null) return;
+        ViewOutlineProvider current = view.getOutlineProvider();
+        ScreenBandOutlineProvider provider;
+        if (current instanceof ScreenBandOutlineProvider) {
+            provider = (ScreenBandOutlineProvider) current;
+        } else {
+            provider = new ScreenBandOutlineProvider();
+            view.setOutlineProvider(provider);
+        }
+        provider.update(offsetTopScreen, drawWScreen, drawHScreen, radiusScreen, fallbackScale);
+        view.setClipToOutline(true);
+        view.invalidateOutline();
+    }
+
+    private static final class ScreenBandOutlineProvider extends ViewOutlineProvider {
+        private float offsetTopScreen;
+        private float drawWScreen;
+        private float drawHScreen;
+        private float radiusScreen;
+        private float fallbackScale = 1f;
+
+        void update(float offsetTop, float drawW, float drawH, float radius, float fallbackScale) {
+            this.offsetTopScreen = offsetTop;
+            this.drawWScreen = drawW;
+            this.drawHScreen = drawH;
+            this.radiusScreen = radius;
+            this.fallbackScale = fallbackScale > 0.01f ? fallbackScale : 1f;
+        }
+
+        @Override
+        public void getOutline(View view, Outline outline) {
+            float sx = view.getScaleX();
+            float sy = view.getScaleY();
+            if (sx <= 0.01f) sx = fallbackScale;
+            if (sy <= 0.01f) sy = fallbackScale;
+
+            int left = 0;
+            int top = Math.round(-offsetTopScreen / sy);
+            int right = Math.round(drawWScreen / sx);
+            int bottom = Math.round((drawHScreen - offsetTopScreen) / sy);
+
+            int vw = view.getWidth();
+            int vh = view.getHeight();
+            if (vw > 0 && Math.abs(right - vw) <= 2) {
+                right = vw;
+            }
+            if (vh > 0 && Math.abs(bottom - vh) <= 2) {
+                bottom = vh;
+            }
+            if (right <= left || bottom <= top) {
+                outline.setEmpty();
+                return;
+            }
+
+            float radius = Math.max(0f, radiusScreen / Math.min(sx, sy));
+            outline.setRoundRect(left, top, right, bottom, radius);
         }
     }
 }
