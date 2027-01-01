@@ -416,7 +416,9 @@ public class MainActivity extends BasePermissionAppCompatActivity {
             File optOutFile = new File(getFilesDir(), ".skip_all_files_access_notice");
             boolean granted = Environment.isExternalStorageManager();
 
-            if (!optOutFile.exists() && !granted) {
+            if (granted) {
+                ensureKhStudioExportDirs();
+            } else if (!optOutFile.exists()) {
                 MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(this);
                 dialog.setIcon(R.drawable.ic_expire_48dp);
                 dialog.setTitle(R.string.title_android_11_storage_access);
@@ -437,6 +439,32 @@ public class MainActivity extends BasePermissionAppCompatActivity {
                 });
                 dialog.show();
             }
+        } else if (androidx.core.content.ContextCompat.checkSelfPermission(
+                this, android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            ensureKhStudioExportDirs();
+        }
+    }
+
+    private void ensureKhStudioExportDirs() {
+        try {
+            String[] exportDirs = new String[] {
+                a.a.a.wq.o(),
+                a.a.a.wq.getAbsolutePathOf("khstudio" + File.separator + "signed_aab"),
+                a.a.a.wq.getAbsolutePathOf("khstudio" + File.separator + "export_src")
+            };
+            for (String dirPath : exportDirs) {
+                if (dirPath == null || dirPath.isEmpty()) continue;
+                File dir = new File(dirPath);
+                if (!dir.isDirectory()) {
+                    boolean created = !dir.exists() && dir.mkdirs();
+                    if (!created) {
+                        Log.w("KHStudioDirs", "Failed to create dir: " + dirPath);
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            Log.w("KHStudioDirs", "MainActivity mkdir skipped: " + t.getMessage());
         }
     }
 
