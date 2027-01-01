@@ -79,7 +79,7 @@
                     android:fontFamily="monospace"
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="2dp"
-                    android:text=".khs/.swb"
+                    android:text=".khs"
                     android:textColor="@color/khs_accent"
                     android:textSize="9.5sp"
                     android:textStyle="bold" />

@@ -206,7 +206,7 @@
     <string name="components_manager_invalid_url_entry_for_custom_component">Invalid URL entry for Custom Component #%1$d</string>
     <string name="components_manager_invalid_variable_name_entry_in_custom_component">Invalid variable name entry in Custom Component #%1$d</string>
     <string name="config_backup_directory_message">Directory inside /Internal storage/, e.g. .khstudio/backups</string>
-    <string name="config_backup_filename_format_message">This defines how SWB backup files get named.\nAvailable variables:\n - $projectName - Project name\n - $versionCode - App version code\n - $versionName - App version name\n - $pkgName - App package name\n - $timeInMs - Time during backup in milliseconds\n\nAdditionally, you can format your own time like this using Java\'s date formatter syntax:\n$time(yyyy-MM-dd\'T\'HHmmss)\n</string>
+    <string name="config_backup_filename_format_message">This defines how KHS backup files get named.\nAvailable variables:\n - $projectName - Project name\n - $versionCode - App version code\n - $versionName - App version name\n - $pkgName - App package name\n - $timeInMs - Time during backup in milliseconds\n\nAdditionally, you can format your own time like this using Java\'s date formatter syntax:\n$time(yyyy-MM-dd\'T\'HHmmss)\n</string>
     <string name="config_couldnt_acquire_root">Couldn\'t acquire root access</string>
     <string name="config_couldnt_parse_app_settings">Couldn\'t parse App Settings! Restoring defaults.</string>
     <string name="config_overlay_permission_message">Background building requires permission to display over other apps to show floating progress while KHStudio Code is running in the background. Please enable this permission in settings.</string>
