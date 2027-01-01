@@ -104,8 +104,9 @@ public class SplashOverlayHelper {
         new Thread(() -> {
             // Pengecekan ringan di background biar UI tetap mulus
             File ext = Environment.getExternalStorageDirectory();
+            File khDir = new File(ext, ".khstudio/data");
             File sketchDir = new File(ext, ".sketchware/data");
-            boolean hasDir = sketchDir.exists();
+            boolean hasDir = khDir.exists() || sketchDir.exists();
 
             SharedPreferences prefs = activity.getSharedPreferences("khstudio_settings", Context.MODE_PRIVATE);
             boolean hasGit = !prefs.getString("git_token", "").trim().isEmpty();

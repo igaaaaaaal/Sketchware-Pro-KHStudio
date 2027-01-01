@@ -130,7 +130,7 @@ public class ProjectGitDialogHelper {
         for (File c : candidates) {
             if (c.exists()) return c;
         }
-        return candidates[1];
+        return candidates[0];
     }
 
     private static void showCreateRepoDialog(Activity activity, String scId, String appName, String defaultBranch, String token, File dir) {

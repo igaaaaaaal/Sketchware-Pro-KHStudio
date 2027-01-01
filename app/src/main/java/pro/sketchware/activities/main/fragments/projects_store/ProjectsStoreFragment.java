@@ -160,7 +160,7 @@ public class ProjectsStoreFragment extends Fragment {
         for (File c : candidates) {
             if (c.exists()) return c;
         }
-        return candidates[1];
+        return candidates[0];
     }
 
     private void loadGitHubState() {
@@ -524,7 +524,7 @@ public class ProjectsStoreFragment extends Fragment {
         wrap.setPadding(pad, pad / 2, pad, 0);
 
         EditText input = new EditText(ctx);
-        input.setHint("/storage/emulated/0/.sketchware/data/" + scId);
+        input.setHint("/storage/emulated/0/.khstudio/data/" + scId);
         input.setText(currentDir.getAbsolutePath());
         wrap.addView(input);
 
