@@ -82,7 +82,7 @@
                     android:singleLine="true"
                     android:textAppearance="?attr/textAppearanceBodyLarge"
                     android:textColor="?attr/colorPrimary"
-                    tools:text="Sketchware Pro v6.4" />
+                    tools:text="KHStudio Code" />
 
                 <TextView
                     android:id="@+id/tv_release_note"
@@ -130,7 +130,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
-                tools:text="A version that's newer than v6.3.0. That's it." />
+                tools:text="Catatan pembaruan KHStudio Code." />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
