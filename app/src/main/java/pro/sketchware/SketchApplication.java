@@ -44,6 +44,21 @@ public class SketchApplication extends Application {
     public void onCreate() {
         Context appContext = getApplicationContext();
         mApplicationContext = appContext != null ? appContext : this;
+        try {
+            String[] exportDirs = new String[] {
+                a.a.a.wq.o(),
+                a.a.a.wq.getAbsolutePathOf("khstudio" + java.io.File.separator + "signed_aab"),
+                a.a.a.wq.getAbsolutePathOf("khstudio" + java.io.File.separator + "export_src")
+            };
+            for (String dirPath : exportDirs) {
+                java.io.File dir = new java.io.File(dirPath);
+                if (!dir.exists()) {
+                    dir.mkdirs();
+                }
+            }
+        } catch (Throwable t) {
+            android.util.Log.w("KHStudioDirs", "Startup mkdir skipped: " + t.getMessage());
+        }
         SharedPreferences prefs = getSharedPreferences(SHRINKER_PREFS, MODE_PRIVATE);
         String engine = prefs.getString(PREF_ENGINE, null);
         String path = prefs.getString(PREF_PATH, null);

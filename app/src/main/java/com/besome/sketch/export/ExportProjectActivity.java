@@ -525,9 +525,28 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
         String signed_apk_full_path = wq.o();
         export_src_full_path = wq.getAbsolutePathOf("khstudio" + File.separator + "export_src");
 
+        String signed_aab_full_path = wq.getAbsolutePathOf("khstudio" + File.separator + "signed_aab");
+
         /* Check if they exist, if not, create them */
-        file_utility.f(signed_apk_full_path);
-        file_utility.f(export_src_full_path);
+        ensureExportDir(signed_apk_full_path);
+        ensureExportDir(export_src_full_path);
+        ensureExportDir(signed_aab_full_path);
+    }
+
+    private void ensureExportDir(String path) {
+        File dir = new File(path);
+        if (!dir.isDirectory()) {
+            boolean created = !dir.exists() && dir.mkdirs();
+            if (!created) {
+                String reason = dir.exists() ? " (bentrok dengan file)" : " (cek izin akses semua file)";
+                android.util.Log.e("ExportProject", "Failed to create dir: " + path + reason);
+                android.widget.Toast.makeText(
+                    this,
+                    "Gagal membuat folder: " + path + reason,
+                    android.widget.Toast.LENGTH_LONG
+                ).show();
+            }
+        }
     }
 
     private void shareExportedSourceCode() {
