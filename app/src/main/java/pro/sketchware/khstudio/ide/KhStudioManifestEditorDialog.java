@@ -47,7 +47,10 @@ public class KhStudioManifestEditorDialog {
         if (TextUtils.isEmpty(initialContent)) {
             initialContent = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                     + "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n\n"
+                    + "    <!-- Tag di sini otomatis di-merge ke AndroidManifest.xml saat build -->\n"
                     + "    <uses-permission android:name=\"android.permission.INTERNET\" />\n\n"
+                    + "    <application>\n\n"
+                    + "    </application>\n\n"
                     + "</manifest>\n";
         }
 
@@ -222,7 +225,7 @@ public class KhStudioManifestEditorDialog {
                 return;
             }
             if (writeFile(manifestFile, xml)) {
-                Toast.makeText(activity, "Tersimpan ke " + manifestFile.getName(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, "Tersimpan (otomatis di-merge saat build)", Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
             } else {
                 Toast.makeText(activity, "Gagal menyimpan file", Toast.LENGTH_SHORT).show();
@@ -245,9 +248,148 @@ public class KhStudioManifestEditorDialog {
 
     private static File resolveManifestFile(String scId) {
         String id = TextUtils.isEmpty(scId) ? "000" : scId;
-        File base = new File(Environment.getExternalStorageDirectory(), ".khstudio/mysc/" + id + "/app/src/main/AndroidManifest.xml");
-        if (base.exists()) return base;
-        return new File(Environment.getExternalStorageDirectory(), ".khstudio/data/" + id + "/AndroidManifest_khstudio.xml");
+        return new File(Environment.getExternalStorageDirectory(),
+                ".khstudio/data/" + id + "/AndroidManifest_khstudio.xml");
+    }
+
+    public static String mergeOverlay(String scId, String baseXml) {
+        if (TextUtils.isEmpty(baseXml) || TextUtils.isEmpty(scId)) return baseXml;
+        File overlayFile = resolveManifestFile(scId);
+        if (!overlayFile.isFile()) return baseXml;
+        String overlayXml = readFile(overlayFile);
+        if (TextUtils.isEmpty(overlayXml.trim())) return baseXml;
+
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setNamespaceAware(true);
+            org.w3c.dom.Document doc = factory.newDocumentBuilder()
+                    .parse(new InputSource(new StringReader(overlayXml)));
+            org.w3c.dom.Element root = doc.getDocumentElement();
+            if (root == null || !"manifest".equals(root.getTagName())) return baseXml;
+
+            boolean baseHasAndroidNs = baseXml.contains("xmlns:android=");
+            java.util.List<String> manifestEntries = new java.util.ArrayList<>();
+            java.util.List<String> appEntries = new java.util.ArrayList<>();
+
+            org.w3c.dom.NodeList children = root.getChildNodes();
+            for (int i = 0; i < children.getLength(); i++) {
+                org.w3c.dom.Node node = children.item(i);
+                if (node.getNodeType() != org.w3c.dom.Node.ELEMENT_NODE) continue;
+                org.w3c.dom.Element el = (org.w3c.dom.Element) node;
+                String tag = el.getTagName();
+
+                if ("application".equals(tag)) {
+                    org.w3c.dom.NodeList appKids = el.getChildNodes();
+                    for (int j = 0; j < appKids.getLength(); j++) {
+                        org.w3c.dom.Node appNode = appKids.item(j);
+                        if (appNode.getNodeType() != org.w3c.dom.Node.ELEMENT_NODE) continue;
+                        org.w3c.dom.Element appEl = (org.w3c.dom.Element) appNode;
+                        String snippet = serializeNode(appEl, baseHasAndroidNs);
+                        if (!snippet.isEmpty() && !isDuplicateEntry(baseXml, appEl, snippet)) {
+                            appEntries.add(snippet);
+                        }
+                    }
+                } else if (isApplicationChildTag(tag)) {
+                    String snippet = serializeNode(el, baseHasAndroidNs);
+                    if (!snippet.isEmpty() && !isDuplicateEntry(baseXml, el, snippet)) {
+                        appEntries.add(snippet);
+                    }
+                } else {
+                    String snippet = serializeNode(el, baseHasAndroidNs);
+                    if (!snippet.isEmpty() && !isDuplicateEntry(baseXml, el, snippet)) {
+                        manifestEntries.add(snippet);
+                    }
+                }
+            }
+
+            if (manifestEntries.isEmpty() && appEntries.isEmpty()) return baseXml;
+
+            String result = baseXml;
+            String toolsNs = root.getAttributeNS("http://www.w3.org/2000/xmlns/", "tools");
+            if (TextUtils.isEmpty(toolsNs)) toolsNs = root.getAttribute("xmlns:tools");
+            if (!TextUtils.isEmpty(toolsNs) && !result.contains("xmlns:tools=")) {
+                int mIdx = result.indexOf("<manifest");
+                if (mIdx >= 0) {
+                    int pos = mIdx + "<manifest".length();
+                    result = result.substring(0, pos) + " xmlns:tools=\"" + toolsNs + "\"" + result.substring(pos);
+                }
+            }
+
+            if (!manifestEntries.isEmpty()) {
+                String block = "\n" + formatOverlayBlock("KHStudio Direct Manifest", manifestEntries, "    ");
+                java.util.regex.Matcher am = java.util.regex.Pattern.compile("<application[\\s>]").matcher(result);
+                int insertAt = am.find() ? am.start() : result.lastIndexOf("</manifest>");
+                if (insertAt >= 0) {
+                    result = result.substring(0, insertAt) + block + result.substring(insertAt);
+                }
+            }
+
+            if (!appEntries.isEmpty()) {
+                String block = "\n" + formatOverlayBlock("KHStudio Direct Manifest (application)", appEntries, "        ");
+                int appClose = result.lastIndexOf("</application>");
+                if (appClose >= 0) {
+                    result = result.substring(0, appClose) + block + result.substring(appClose);
+                }
+            }
+
+            return result;
+        } catch (Throwable t) {
+            android.util.Log.w("KHManifestOverlay", "Skip invalid overlay: " + t.getMessage());
+            return baseXml;
+        }
+    }
+
+    private static boolean isApplicationChildTag(String tag) {
+        return "activity".equals(tag)
+                || "activity-alias".equals(tag)
+                || "service".equals(tag)
+                || "receiver".equals(tag)
+                || "provider".equals(tag)
+                || "meta-data".equals(tag)
+                || "uses-library".equals(tag)
+                || "uses-native-library".equals(tag);
+    }
+
+    private static boolean isDuplicateEntry(String baseXml, org.w3c.dom.Element el, String snippet) {
+        String tag = el.getTagName();
+        String nameAttr = el.getAttributeNS("http://schemas.android.com/apk/res/android", "name");
+        if (TextUtils.isEmpty(nameAttr)) {
+            nameAttr = el.getAttribute("android:name");
+        }
+        if (!TextUtils.isEmpty(nameAttr)) {
+            String regex = "<" + java.util.regex.Pattern.quote(tag)
+                    + "\\b[^>]*\\bandroid:name\\s*=\\s*\""
+                    + java.util.regex.Pattern.quote(nameAttr) + "\"";
+            return java.util.regex.Pattern.compile(regex).matcher(baseXml).find();
+        }
+        String compactBase = baseXml.replaceAll("\\s+", "");
+        String compactSnippet = snippet.replaceAll("\\s+", "");
+        return !compactSnippet.isEmpty() && compactBase.contains(compactSnippet);
+    }
+
+    private static String serializeNode(org.w3c.dom.Node node, boolean stripAndroidNs) throws Exception {
+        javax.xml.transform.Transformer transformer =
+                javax.xml.transform.TransformerFactory.newInstance().newTransformer();
+        transformer.setOutputProperty(javax.xml.transform.OutputKeys.OMIT_XML_DECLARATION, "yes");
+        transformer.setOutputProperty(javax.xml.transform.OutputKeys.INDENT, "yes");
+        java.io.StringWriter sw = new java.io.StringWriter();
+        transformer.transform(new javax.xml.transform.dom.DOMSource(node),
+                new javax.xml.transform.stream.StreamResult(sw));
+        String out = sw.toString().trim();
+        if (stripAndroidNs) {
+            out = out.replaceAll("\\s+xmlns:android=\"http://schemas\\.android\\.com/apk/res/android\"", "");
+        }
+        return out;
+    }
+
+    private static String formatOverlayBlock(String label, java.util.List<String> entries, String indent) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(indent).append("<!-- ").append(label).append(" -->\n");
+        for (String entry : entries) {
+            sb.append(indent).append(entry.replace("\n", "\n" + indent)).append("\n");
+        }
+        sb.append(indent).append("<!-- /").append(label).append(" -->\n");
+        return sb.toString();
     }
 
     private static void addChip(Activity activity, LinearLayout parent, String label, EditText target, String snippet) {

@@ -978,7 +978,7 @@ public class yq {
             }
         }
 
-        srcCodeBeans.add(new SrcCodeBean("AndroidManifest.xml", CommandBlock.applyCommands("AndroidManifest.xml", ix.a())));
+        srcCodeBeans.add(new SrcCodeBean("AndroidManifest.xml", pro.sketchware.khstudio.ide.KhStudioManifestEditorDialog.mergeOverlay(sc_id, CommandBlock.applyCommands("AndroidManifest.xml", ix.a()))));
         srcCodeBeans.add(new SrcCodeBean("styles.xml", getXMLStyle()));
         srcCodeBeans.add(new SrcCodeBean("colors.xml", getXMLColor()));
         srcCodeBeans.add(new SrcCodeBean("strings.xml", getXMLString()));
@@ -1035,7 +1035,7 @@ public class yq {
             builder.buildBuiltInLibraryInformation();
             Ix ix = new Ix(N, projectFileManager.b(), builder.getBuiltInLibraryManager());
             ix.setYq(this);
-            return CommandBlock.applyCommands("AndroidManifest.xml", ix.a());
+            return pro.sketchware.khstudio.ide.KhStudioManifestEditorDialog.mergeOverlay(sc_id, CommandBlock.applyCommands("AndroidManifest.xml", ix.a()));
         }
 
         for (ProjectFileBean file : files) {
