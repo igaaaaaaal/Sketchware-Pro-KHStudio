@@ -9,8 +9,8 @@ import pro.sketchware.SketchApplication;
 
 public class wq {
 
-    public static final String A = "sketchware" + File.separator + "localization" + File.separator + "strings_provided.xml";
-    public static final String B = "sketchware" + File.separator + "signed_apk";
+    public static final String A = ".khstudio" + File.separator + "localization" + File.separator + "strings_provided.xml";
+    public static final String B = "khstudio" + File.separator + "signed_apk";
     public static final String C = ".khstudio" + File.separator + "keystore";
     public static final String D = ".khstudio" + File.separator + "keystore" + File.separator + "release_key.jks";
     public static final String a = ".khstudio" + File.separator + "libs";
@@ -29,8 +29,8 @@ public class wq {
     public static final String o = ".khstudio" + File.separator + "resources" + File.separator + "sounds";
     public static final String p = ".khstudio" + File.separator + "resources" + File.separator + "fonts";
     public static final String x = ".khstudio" + File.separator + "collection";
-    public static final String y = "sketchware" + File.separator + "localization";
-    public static final String z = "sketchware" + File.separator + "localization" + File.separator + "strings.xml";
+    public static final String y = ".khstudio" + File.separator + "localization";
+    public static final String z = ".khstudio" + File.separator + "localization" + File.separator + "strings.xml";
 
     public static final String EXTRA_SYSTEM_DATA = ".khstudio" + File.separator + "data" + File.separator + "system";
     public static final String CUSTOM_COMPONENT_FILE = EXTRA_SYSTEM_DATA + File.separator + "component.json";

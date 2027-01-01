@@ -373,7 +373,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
             toCompress.add(project_metadata.projectMyscPath);
             String exportedFilename = MapUtils.c(sc_metadata, "my_ws_name") + ".zip";
 
-            String exportedSourcesZipPath = wq.s() + File.separator + "export_src" + File.separator + exportedFilename;
+            String exportedSourcesZipPath = wq.getAbsolutePathOf("khstudio" + File.separator + "export_src") + File.separator + exportedFilename;
             if (file_utility.e(exportedSourcesZipPath)) {
                 file_utility.c(exportedSourcesZipPath);
             }
@@ -519,11 +519,11 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
     }
 
     private void initializeOutputDirectories() {
-        signed_apk_postfix = File.separator + "sketchware" + File.separator + "signed_apk";
-        export_src_postfix = File.separator + "sketchware" + File.separator + "export_src";
+        signed_apk_postfix = File.separator + "khstudio" + File.separator + "signed_apk";
+        export_src_postfix = File.separator + "khstudio" + File.separator + "export_src";
         /* /sdcard/khstudio/signed_apk */
-        String signed_apk_full_path = wq.s() + File.separator + "signed_apk";
-        export_src_full_path = wq.s() + File.separator + "export_src";
+        String signed_apk_full_path = wq.o();
+        export_src_full_path = wq.getAbsolutePathOf("khstudio" + File.separator + "export_src");
 
         /* Check if they exist, if not, create them */
         file_utility.f(signed_apk_full_path);
@@ -752,7 +752,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
 
                     String createdBundlePath = AppBundleCompiler.getDefaultAppBundleOutputFile(project_metadata).getAbsolutePath();
                     String signedAppBundleDirectoryPath = FileUtil.getExternalStorageDir()
-                            + File.separator + "sketchware"
+                            + File.separator + "khstudio"
                             + File.separator + "signed_aab";
                     FileUtil.makeDir(signedAppBundleDirectoryPath);
                     String outputPath = signedAppBundleDirectoryPath + File.separator +
@@ -884,7 +884,7 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
             }
 
             String aabFilename = getCorrectResultFilename(project_metadata.projectName + ".aab");
-            if (buildingAppBundle && new File(Environment.getExternalStorageDirectory(), "sketchware" + File.separator + "signed_aab" + File.separator + aabFilename).exists()) {
+            if (buildingAppBundle && new File(Environment.getExternalStorageDirectory(), "khstudio" + File.separator + "signed_aab" + File.separator + aabFilename).exists()) {
                 MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(activity.get());
                 dialog.setIcon(R.drawable.open_box_48);
                 dialog.setTitle(R.string.title_finished_exporting_aab);
