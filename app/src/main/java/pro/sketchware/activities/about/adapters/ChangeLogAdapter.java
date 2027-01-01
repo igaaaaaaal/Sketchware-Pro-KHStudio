@@ -4,7 +4,10 @@ import static pro.sketchware.utility.UI.advancedCorners;
 import static pro.sketchware.utility.UI.shadAnim;
 
 import android.annotation.SuppressLint;
-import android.graphics.Color;
+import android.content.Context;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import pro.sketchware.khstudio.ide.KhStudioTheme;
 import android.text.util.Linkify;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -41,16 +44,52 @@ public class ChangeLogAdapter extends RecyclerView.Adapter<ChangeLogAdapter.View
         return new ViewHolder(binding);
     }
 
+    private static final Pattern BRAND_PATTERN = Pattern.compile(
+            "(?i)(https?://\\S+)|\\bsketchware(?:[\\s-]+pro)?\\b"
+    );
+
+    private static String sanitizeBrand(String text) {
+        if (text == null || text.isEmpty()) return "";
+        Matcher m = BRAND_PATTERN.matcher(text);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            if (m.group(1) != null) {
+                m.appendReplacement(sb, Matcher.quoteReplacement(m.group(1)));
+            } else {
+                m.appendReplacement(sb, "KHStudio Code");
+            }
+        }
+        m.appendTail(sb);
+        return sb.toString();
+    }
+
     @SuppressLint("SetTextI18n")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         AboutResponseModel.ChangeLogs release = changelog.get(position);
+        Context ctx = holder.itemView.getContext();
+
+        int surface = KhStudioTheme.surface(ctx);
+        int border = KhStudioTheme.border(ctx);
+        int textPrimary = KhStudioTheme.textPrimary(ctx);
+        int textSecondary = KhStudioTheme.textSecondary(ctx);
+        int textMuted = KhStudioTheme.textMuted(ctx);
+        int accent = KhStudioTheme.accent(ctx);
+
+        holder.binding.logBackground.setCardBackgroundColor(surface);
+        holder.binding.logBackground.setStrokeColor(border);
+        holder.binding.tvVariant.setTextColor(textMuted);
+        holder.binding.tvTitle.setTextColor(textPrimary);
+        holder.binding.tvReleaseNote.setTextColor(textMuted);
+        holder.binding.tvSubTitle.setTextColor(textSecondary);
+        holder.binding.tvSubTitle.setLinkTextColor(accent);
+        holder.binding.icArrow.setColorFilter(textMuted);
 
         boolean isTitled = release.isTitled();
         if (isTitled) {
             String titleText = release.getTitle();
             if (titleText != null) {
-                holder.binding.tvTitle.setText(titleText);
+                holder.binding.tvTitle.setText(sanitizeBrand(titleText));
                 holder.binding.tvTitle.setVisibility(View.VISIBLE);
             } else {
                 holder.binding.tvTitle.setText(R.string.change_log_changelog_invalid_title);
@@ -83,7 +122,7 @@ public class ChangeLogAdapter extends RecyclerView.Adapter<ChangeLogAdapter.View
 
         String description = release.getDescription();
         if (description != null) {
-            holder.binding.tvSubTitle.setText(description);
+            holder.binding.tvSubTitle.setText(sanitizeBrand(description));
             Linkify.addLinks(holder.binding.tvSubTitle, Linkify.WEB_URLS);
         } else {
             holder.binding.tvSubTitle.setText(R.string.change_log_changelog_invalid_description);
@@ -109,7 +148,7 @@ public class ChangeLogAdapter extends RecyclerView.Adapter<ChangeLogAdapter.View
         });
 
         if (position == 0) {
-            advancedCorners(holder.binding.viewLeftline, Color.parseColor("#2f55ed"));
+            advancedCorners(holder.binding.viewLeftline, accent);
         } else {
             holder.binding.viewLeftline.setBackground(null);
         }
