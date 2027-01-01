@@ -225,8 +225,8 @@ public class KhStudioGradleEditorDialog {
         editor.setGravity(Gravity.TOP | Gravity.START);
         editor.setPadding(dp(activity, 12), dp(activity, 12), dp(activity, 16), dp(activity, 28));
         editor.setHorizontallyScrolling(true);
-        editor.setLineSpacing(dp(activity, 3.5f), 1f);
-        lineNumbers.setLineSpacing(dp(activity, 3.5f), 1f);
+        editor.setLineSpacing(dp(activity, 4), 1f);
+        lineNumbers.setLineSpacing(dp(activity, 4), 1f);
         editor.setText(initialContent);
 
         hScroll.addView(editor, new FrameLayout.LayoutParams(
