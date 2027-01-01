@@ -490,7 +490,6 @@ public class ManageLocalLibraryActivity extends BaseAppCompatActivity {
             }
         }
 
-        binding.searchView.setBackgroundColor(surface);
         binding.searchList.setBackgroundColor(bg);
         binding.tvEmptySearch.setTextColor(textMuted);
         EditText searchEdit = binding.searchView.getEditText();
